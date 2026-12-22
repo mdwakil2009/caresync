@@ -390,11 +390,7 @@ function CareSyncLogo() {
     </motion.div>
   );
 }
-
-// -----------------------------------------------------------------------------
-// Role Badge
-// -----------------------------------------------------------------------------
-
+//Role Badge 
 function RoleBadge({ role }: { role: UserRole }) {
   const shouldReduceMotion = useReducedMotion();
 

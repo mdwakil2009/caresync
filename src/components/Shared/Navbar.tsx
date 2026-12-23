@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   AnimatePresence,
   motion,
@@ -24,11 +24,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useSession, signOut } from "@/lib/auth-client";
 
 // Types
 
@@ -64,7 +61,7 @@ const roleStyles: Record<UserRole, string> = {
   User: "bg-emerald-50 text-emerald-700 ring-emerald-600/10",
 };
 
-// Reusable motion variants
+// Motion variants
 
 const headerVariants: Variants = {
   hidden: { opacity: 0, y: -8 },
@@ -75,7 +72,6 @@ const headerVariants: Variants = {
   },
 };
 
-// Staggered entrance for navigation items.
 const navContainerVariants: Variants = {
   hidden: {},
   visible: {
@@ -95,33 +91,31 @@ const navItemVariants: Variants = {
   },
 };
 
-// Dropdown entrance and exit.
 const dropdownVariants: Variants = {
   hidden: { opacity: 0, y: 8, scale: 0.97 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.18, ease: "easeOut" },
+    transition: { duration: 0.2, ease: "easeOut" },
   },
   exit: {
     opacity: 0,
     y: 6,
-    scale: 0.97,
+    scale: 0.98,
     transition: { duration: 0.14, ease: "easeIn" },
   },
 };
 
-// Staggered dropdown items.
 const dropdownListVariants: Variants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.04, delayChildren: 0.04 },
+    transition: { staggerChildren: 0.04, delayChildren: 0.03 },
   },
 };
 
 const dropdownItemVariants: Variants = {
-  hidden: { opacity: 0, x: -6 },
+  hidden: { opacity: 0, x: -5 },
   visible: {
     opacity: 1,
     x: 0,
@@ -129,7 +123,6 @@ const dropdownItemVariants: Variants = {
   },
 };
 
-// Mobile navigation entrance.
 const mobileMenuVariants: Variants = {
   hidden: { opacity: 0, height: 0 },
   visible: {
@@ -150,7 +143,6 @@ const mobileMenuVariants: Variants = {
   },
 };
 
-// Mobile links enter one after another.
 const mobileListVariants: Variants = {
   hidden: {},
   visible: {
@@ -167,20 +159,14 @@ const mobileItemVariants: Variants = {
   },
 };
 
-// Reusable spring settings for interactive elements.
 const springHover = {
   type: "spring" as const,
   stiffness: 350,
   damping: 28,
 };
 
-const springTap = {
-  type: "spring" as const,
-  stiffness: 400,
-  damping: 30,
-};
-
 // Helpers
+
 function getRoleLabel(role: UserRole) {
   return role === "User" ? "Patient" : role;
 }
@@ -191,10 +177,16 @@ function getDashboardLink(role: UserRole) {
   return "/dashboard/patient";
 }
 
-function getAppointmentLink(role: UserRole) {
-  return role === "Operator"
-    ? "/dashboard/operator/queue"
-    : "/dashboard/patient/appointments";
+function getAppointmentLink(role: UserRole): string | null {
+  if (role === "Operator") {
+    return "/dashboard/operator/queue";
+  }
+
+  if (role === "User") {
+    return "/dashboard/patient/appointments";
+  }
+
+  return null;
 }
 
 function getInitials(name: string) {
@@ -216,6 +208,7 @@ function isLinkActive(pathname: string, href: string) {
 }
 
 // CareSync Logo
+
 function CareSyncLogo() {
   const shouldReduceMotion = useReducedMotion();
 
@@ -225,7 +218,6 @@ function CareSyncLogo() {
       whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
       transition={springHover}
     >
-      {/* Subtle breathing glow behind the logo. */}
       {!shouldReduceMotion && (
         <motion.span
           aria-hidden="true"
@@ -249,20 +241,12 @@ function CareSyncLogo() {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="h-10 w-12 shrink-0"
-          whileHover={
-            shouldReduceMotion ? undefined : { rotate: -3 }
-          }
+          whileHover={shouldReduceMotion ? undefined : { rotate: -3 }}
           transition={springHover}
           aria-hidden="true"
         >
           <defs>
-            <linearGradient
-              id="care-heart"
-              x1="42"
-              y1="42"
-              x2="70"
-              y2="65"
-            >
+            <linearGradient id="care-heart" x1="42" y1="42" x2="70" y2="65">
               <stop stopColor="#1746A2" />
               <stop offset="1" stopColor="#0D9488" />
             </linearGradient>
@@ -294,7 +278,6 @@ function CareSyncLogo() {
             strokeLinecap="round"
           />
 
-          {/* Heart pulse. */}
           <motion.path
             d="M56 65L43 53C35 45 46 36 56 47C66 36 77 45 69 53L56 65Z"
             fill="url(#care-heart)"
@@ -305,11 +288,7 @@ function CareSyncLogo() {
               transformBox: "fill-box",
               transformOrigin: "center",
             }}
-            animate={
-              shouldReduceMotion
-                ? undefined
-                : { scale: [1, 1.08, 1] }
-            }
+            animate={shouldReduceMotion ? undefined : { scale: [1, 1.08, 1] }}
             transition={{
               duration: 1.6,
               repeat: Infinity,
@@ -335,7 +314,6 @@ function CareSyncLogo() {
 
         <span className="flex flex-col">
           <span className="flex items-center gap-1.5 text-[22px] font-extrabold leading-none tracking-[-1.2px]">
-            {/* Wordmark shimmer on hover. */}
             <motion.span
               className="bg-gradient-to-r from-[#1746A2] via-[#0D9488] to-[#1746A2] bg-[length:200%_100%] bg-clip-text text-transparent"
               whileHover={
@@ -348,7 +326,6 @@ function CareSyncLogo() {
               CareSync
             </motion.span>
 
-            {/* Live pulse dot. */}
             <span className="relative flex h-2 w-2">
               <motion.span
                 className="absolute h-full w-full rounded-full bg-emerald-400"
@@ -366,15 +343,11 @@ function CareSyncLogo() {
               <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
             </span>
 
-            {/* Verified micro-badge. */}
             <motion.span
               aria-label="Verified healthcare platform"
               className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-blue-50 text-[#1746A2] opacity-0 transition-opacity group-hover:opacity-100"
-              initial={false}
               whileHover={
-                shouldReduceMotion
-                  ? undefined
-                  : { scale: 1.15, rotate: 8 }
+                shouldReduceMotion ? undefined : { scale: 1.15, rotate: 8 }
               }
               transition={springHover}
             >
@@ -390,38 +363,29 @@ function CareSyncLogo() {
     </motion.div>
   );
 }
-//Role Badge 
+
+// Role Badge
+
 function RoleBadge({ role }: { role: UserRole }) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.span
       key={role}
-      initial={
-        shouldReduceMotion ? false : { opacity: 0, scale: 0.8 }
-      }
+      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={springHover}
       whileHover={shouldReduceMotion ? undefined : { y: -1 }}
-      className={`group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 ring-inset ${roleStyles[role]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 ring-inset ${roleStyles[role]}`}
     >
-      <motion.span
-        className="flex"
-        whileHover={
-          shouldReduceMotion
-            ? undefined
-            : { rotate: [0, -8, 8, 0] }
-        }
-        transition={{ duration: 0.3 }}
-      >
-        <ShieldCheck size={12} />
-      </motion.span>
+      <ShieldCheck size={12} />
       {getRoleLabel(role)}
     </motion.span>
   );
 }
 
 // Animated Navigation Link
+
 type AnimatedNavLinkProps = {
   name: string;
   href: string;
@@ -483,12 +447,9 @@ function AnimatedNavLink({
         href={href}
         aria-current={active ? "page" : undefined}
         className={`group relative flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[12px] font-semibold transition-colors duration-200 2xl:px-3 2xl:text-[13px] ${
-          active
-            ? "text-[#1746A2]"
-            : "text-slate-600 hover:text-[#1746A2]"
+          active ? "text-[#1746A2]" : "text-slate-600 hover:text-[#1746A2]"
         }`}
       >
-        {/* Hover background and active pill share the same layout. */}
         {active ? (
           <motion.span
             layoutId="caresync-active-link"
@@ -512,24 +473,10 @@ function AnimatedNavLink({
           {isAI && (
             <motion.span
               className="flex items-center gap-0.5 rounded-full bg-[#1746A2]/10 px-1.5 py-0.5 text-[8px] font-extrabold text-[#1746A2]"
-              whileHover={
-                shouldReduceMotion
-                  ? undefined
-                  : { scale: 1.08, boxShadow: "0 0 12px rgba(23,70,162,0.18)" }
-              }
+              whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
               transition={springHover}
             >
-              <motion.span
-                className="flex"
-                whileHover={
-                  shouldReduceMotion
-                    ? undefined
-                    : { rotate: 15, scale: 1.15 }
-                }
-                transition={springHover}
-              >
-                <Sparkles size={9} />
-              </motion.span>
+              <Sparkles size={9} />
               AI
             </motion.span>
           )}
@@ -548,6 +495,7 @@ function AnimatedNavLink({
 }
 
 // Account Menu Item
+
 type AccountMenuItemProps = {
   href: string;
   icon: React.ReactNode;
@@ -567,25 +515,29 @@ function AccountMenuItem({
         href={href}
         role="menuitem"
         onClick={onClick}
-        className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-[#1746A2]/[0.06] hover:text-[#1746A2]"
+        className="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-all duration-200 hover:bg-[#1746A2]/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2]"
       >
-        <motion.span
-          className="flex"
-          whileHover={{ x: 3 }}
-          transition={springHover}
-        >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition-all duration-200 group-hover:bg-[#1746A2]/10 group-hover:text-[#1746A2]">
           {icon}
-        </motion.span>
-        {children}
+        </span>
+
+        <span className="min-w-0 flex-1 text-[12px] font-bold text-slate-700 transition-colors group-hover:text-[#1746A2]">
+          {children}
+        </span>
+
+        <ArrowRight
+          size={13}
+          className="shrink-0 text-slate-300 opacity-0 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100"
+        />
       </Link>
     </motion.div>
   );
 }
 
 // User Dropdown
+
 type UserDropdownProps = {
   user: NavbarUser;
-  onLogout?: () => Promise<void> | void;
   loggingOut: boolean;
   onLogoutClick: () => void;
   initials: string;
@@ -597,7 +549,6 @@ type UserDropdownProps = {
 function UserDropdown({
   user,
   loggingOut,
-  onLogout,
   onLogoutClick,
   initials,
   profileMenuOpen,
@@ -605,11 +556,13 @@ function UserDropdown({
   profileRef,
 }: UserDropdownProps) {
   const shouldReduceMotion = useReducedMotion();
-
   const closeMenu = () => setProfileMenuOpen(false);
+  const appointmentLink = getAppointmentLink(user.role);
 
   return (
     <div ref={profileRef} className="relative">
+      {/* Profile Trigger */}
+
       <motion.button
         type="button"
         onClick={() => setProfileMenuOpen(!profileMenuOpen)}
@@ -619,45 +572,43 @@ function UserDropdown({
         whileHover={shouldReduceMotion ? undefined : { y: -1 }}
         whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
         transition={springHover}
-        className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 py-1.5 pl-1.5 pr-3 transition-colors hover:border-[#1746A2]/30 hover:bg-[#1746A2]/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2]"
+        className={`group flex items-center gap-2 rounded-full border py-1 pl-1 pr-2.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2] ${
+          profileMenuOpen
+            ? "border-[#1746A2]/30 bg-white shadow-md shadow-[#1746A2]/[0.08]"
+            : "border-slate-200 bg-white/80 hover:border-[#1746A2]/30 hover:bg-white hover:shadow-md"
+        }`}
       >
-        <motion.span
-          className="relative flex rounded-full"
-          animate={
-            profileMenuOpen && !shouldReduceMotion
-              ? { boxShadow: ["0 0 0 0px rgba(23,70,162,0.15)", "0 0 0 5px rgba(23,70,162,0)"] }
-              : { boxShadow: "0 0 0 0px rgba(23,70,162,0)" }
-          }
-          transition={{
-            duration: 1.4,
-            repeat: profileMenuOpen && !shouldReduceMotion ? Infinity : 0,
-          }}
-        >
-          <Avatar className="h-8 w-8">
+        <span className="relative">
+          <Avatar className="h-10 w-10 ring-2 ring-white">
             <AvatarImage src={user.image} alt={user.name} />
-            <AvatarFallback className="bg-[#1746A2]/10 text-xs font-bold text-[#1746A2]">
+            <AvatarFallback className="bg-gradient-to-br from-[#1746A2]/15 to-[#0D9488]/15 text-[11px] font-extrabold text-[#1746A2]">
               {initials}
             </AvatarFallback>
           </Avatar>
-        </motion.span>
 
-        <span className="text-left">
-          <span className="block max-w-[100px] truncate text-xs font-bold text-slate-800">
+          <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full border-2 border-white bg-emerald-500" />
+        </span>
+
+        <span className="min-w-0 text-left">
+          <span className="block max-w-[120px] truncate text-[13px] font-bold text-slate-800">
             {user.name}
           </span>
-          <span className="text-[10px] font-medium text-slate-500">
+
+          <span className="mt-0.5 block text-[11px] font-semibold text-slate-500">
             {getRoleLabel(user.role)}
           </span>
         </span>
 
         <motion.span
-          className="flex text-slate-500"
           animate={{ rotate: profileMenuOpen ? 180 : 0 }}
           transition={springHover}
+          className="ml-0.5 flex text-slate-400 transition-colors group-hover:text-[#1746A2]"
         >
           <ChevronDown size={14} />
         </motion.span>
       </motion.button>
+
+      {/* Compact Dropdown Panel */}
 
       <AnimatePresence initial={false}>
         {profileMenuOpen && (
@@ -668,100 +619,109 @@ function UserDropdown({
             exit={shouldReduceMotion ? undefined : "exit"}
             role="menu"
             aria-label="Account menu"
-            className="absolute right-0 top-[calc(100%+12px)] z-50 w-64 origin-top-right overflow-hidden rounded-2xl border border-slate-200/70 bg-white/95 shadow-xl shadow-slate-900/10 backdrop-blur-xl"
+            className="absolute right-0 top-[calc(100%+10px)] z-[60] w-[280px] origin-top-right overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/[0.12]"
           >
-            <div className="border-b border-slate-100 bg-slate-50/80 p-4">
-              <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10">
+            {/* Top Accent */}
+
+            <div className="h-[3px] w-full bg-gradient-to-r from-[#1746A2] via-[#0D9488] to-[#1746A2]" />
+
+            {/* Compact User Information */}
+
+            <div className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-br from-[#1746A2]/[0.045] via-white to-[#0D9488]/[0.05] px-3.5 py-3">
+              <div className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-[#1746A2]/[0.06] blur-2xl" />
+
+              <div className="relative flex items-center gap-2.5">
+                <Avatar className="h-12 w-12 shrink-0 ring-2 ring-white shadow-sm">
                   <AvatarImage src={user.image} alt={user.name} />
-                  <AvatarFallback className="bg-[#1746A2]/10 font-bold text-[#1746A2]">
+                  <AvatarFallback className="bg-gradient-to-br from-[#1746A2]/15 to-[#0D9488]/15 text-xs font-extrabold text-[#1746A2]">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
 
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-900">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12px] font-extrabold text-slate-900">
                     {user.name}
                   </p>
-                  <p className="truncate text-xs text-slate-500">
+
+                  <p className="mt-0.5 truncate text-[10px] text-slate-500">
                     {user.email}
                   </p>
-                </div>
-              </div>
 
-              <div className="mt-3">
-                <RoleBadge role={user.role} />
+                  <div className="mt-1.5">
+                    <RoleBadge role={user.role} />
+                  </div>
+                </div>
+
+                <span
+                  className="flex h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+                  title="Active account"
+                />
               </div>
             </div>
+
+            {/* Navigation Items */}
 
             <motion.div
               variants={dropdownListVariants}
               initial="hidden"
               animate="visible"
-              className="space-y-1 p-2"
+              className="space-y-0.5 p-2"
             >
               <AccountMenuItem
                 href={getDashboardLink(user.role)}
-                icon={<LayoutDashboard size={17} />}
+                icon={<LayoutDashboard size={16} />}
                 onClick={closeMenu}
               >
                 Dashboard
               </AccountMenuItem>
 
-              <AccountMenuItem
-                href={getAppointmentLink(user.role)}
-                icon={<CalendarDays size={17} />}
-                onClick={closeMenu}
-              >
-                {user.role === "Operator"
-                  ? "Schedule Queue"
-                  : "My Appointments"}
-              </AccountMenuItem>
+              {appointmentLink && (
+                <AccountMenuItem
+                  href={appointmentLink}
+                  icon={<CalendarDays size={16} />}
+                  onClick={closeMenu}
+                >
+                  {user.role === "Operator"
+                    ? "Schedule Queue"
+                    : "My Appointments"}
+                </AccountMenuItem>
+              )}
 
               <AccountMenuItem
                 href="/profile"
-                icon={<Settings size={17} />}
+                icon={<Settings size={16} />}
                 onClick={closeMenu}
               >
                 Profile Settings
               </AccountMenuItem>
-
-              <motion.div
-                variants={dropdownItemVariants}
-                className="my-1 border-t border-slate-100"
-              />
-
-              <motion.div variants={dropdownItemVariants}>
-                <motion.button
-                  type="button"
-                  role="menuitem"
-                  onClick={onLogoutClick}
-                  disabled={!onLogout || loggingOut}
-                  whileHover={
-                    shouldReduceMotion
-                      ? undefined
-                      : { backgroundColor: "rgba(254,242,242,1)" }
-                  }
-                  whileTap={
-                    shouldReduceMotion ? undefined : { scale: 0.98 }
-                  }
-                  className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <motion.span
-                    className="flex"
-                    whileHover={
-                      shouldReduceMotion
-                        ? undefined
-                        : { x: [0, -2, 2, 0] }
-                    }
-                    transition={{ duration: 0.3 }}
-                  >
-                    <LogOut size={17} />
-                  </motion.span>
-                  {loggingOut ? "Logging out..." : "Logout"}
-                </motion.button>
-              </motion.div>
             </motion.div>
+
+            {/* Logout Section */}
+
+            <div className="border-t border-slate-100 bg-slate-50/70 p-2">
+              <motion.button
+                type="button"
+                role="menuitem"
+                onClick={onLogoutClick}
+                disabled={loggingOut}
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                className="group flex w-full items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left transition-all duration-200 hover:border-red-100 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-500 transition-colors group-hover:bg-red-100">
+                  <LogOut size={16} />
+                </span>
+
+                <span className="flex-1 text-[12px] font-bold text-red-600">
+                  {loggingOut ? "Logging out..." : "Logout"}
+                </span>
+
+                <ArrowRight
+                  size={13}
+                  className="text-red-300 transition-transform group-hover:translate-x-1"
+                />
+              </motion.button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -770,9 +730,9 @@ function UserDropdown({
 }
 
 // Mobile Menu
+
 type MobileMenuProps = {
   user: NavbarUser | null;
-  onLogout?: () => Promise<void> | void;
   loggingOut: boolean;
   onLogoutClick: () => void;
   initials: string;
@@ -783,7 +743,6 @@ type MobileMenuProps = {
 
 function MobileMenu({
   user,
-  onLogout,
   loggingOut,
   onLogoutClick,
   initials,
@@ -792,8 +751,9 @@ function MobileMenu({
   pathname,
 }: MobileMenuProps) {
   const shouldReduceMotion = useReducedMotion();
-
   const closeMenu = () => setMobileMenuOpen(false);
+
+  const appointmentLink = user ? getAppointmentLink(user.role) : null;
 
   return (
     <AnimatePresence initial={false}>
@@ -863,8 +823,10 @@ function MobileMenu({
                 transition={springHover}
                 className="space-y-2"
               >
-                <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
-                  <Avatar className="h-10 w-10">
+                {/* Mobile User Information */}
+
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-gradient-to-br from-[#1746A2]/[0.04] to-[#0D9488]/[0.04] p-3">
+                  <Avatar className="h-11 w-11 ring-2 ring-white">
                     <AvatarImage src={user.image} alt={user.name} />
                     <AvatarFallback className="bg-[#1746A2]/10 font-bold text-[#1746A2]">
                       {initials}
@@ -892,16 +854,18 @@ function MobileMenu({
                   Dashboard
                 </Link>
 
-                <Link
-                  href={getAppointmentLink(user.role)}
-                  onClick={closeMenu}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-[#1746A2]/[0.06] hover:text-[#1746A2]"
-                >
-                  <CalendarDays size={18} />
-                  {user.role === "Operator"
-                    ? "Schedule Queue"
-                    : "My Appointments"}
-                </Link>
+                {appointmentLink && (
+                  <Link
+                    href={appointmentLink}
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-[#1746A2]/[0.06] hover:text-[#1746A2]"
+                  >
+                    <CalendarDays size={18} />
+                    {user.role === "Operator"
+                      ? "Schedule Queue"
+                      : "My Appointments"}
+                  </Link>
+                )}
 
                 <Link
                   href="/profile"
@@ -915,8 +879,8 @@ function MobileMenu({
                 <button
                   type="button"
                   onClick={onLogoutClick}
-                  disabled={!onLogout || loggingOut}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={loggingOut}
+                  className="flex w-full items-center gap-3 rounded-xl border border-transparent px-4 py-3 text-sm font-semibold text-red-600 transition-colors hover:border-red-100 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <LogOut size={18} />
                   {loggingOut ? "Logging out..." : "Logout"}
@@ -931,11 +895,31 @@ function MobileMenu({
 }
 
 // Main Navbar
-export default function Navbar({
-  user = null,
-  onLogout,
-}: NavbarProps) {
+
+export default function Navbar({ user: propUser = null }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const { data: session, isPending } = useSession();
+  const sessionUser = session?.user;
+
+  // Better Auth session is the source of truth.
+  // Use the prop user only while the session is loading.
+
+  const user: NavbarUser | null = sessionUser
+    ? {
+        name: sessionUser.name || "Patient",
+        email: sessionUser.email,
+        role:
+          sessionUser.role === "Admin" || sessionUser.role === "Operator"
+            ? sessionUser.role
+            : "User",
+        image: sessionUser.image || undefined,
+      }
+    : isPending
+      ? propUser
+      : null;
+
   const shouldReduceMotion = useReducedMotion();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -948,7 +932,8 @@ export default function Navbar({
 
   const initials = user ? getInitials(user.name) : "CS";
 
-  // Scroll shadow and keyboard dismissal.
+  // Scroll shadow and keyboard dismissal
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 8);
@@ -963,7 +948,10 @@ export default function Navbar({
 
     handleScroll();
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
@@ -972,13 +960,15 @@ export default function Navbar({
     };
   }, []);
 
-  // Close menus after route navigation.
+  // Close menus after route navigation
+
   useEffect(() => {
     setMobileMenuOpen(false);
     setProfileMenuOpen(false);
   }, [pathname]);
 
-  // Close profile dropdown when clicking outside.
+  // Close profile dropdown on outside click
+
   useEffect(() => {
     const handleOutsideClick = (event: PointerEvent) => {
       if (
@@ -996,24 +986,40 @@ export default function Navbar({
     };
   }, []);
 
-  // Announcement closes only until the component is refreshed.
+  // Announcement dismissal
+
   const dismissAnnouncement = () => {
     setAnnouncementVisible(false);
   };
 
-  // Preserve the existing logout callback and toast behavior.
+  // Better Auth Logout
+
   const handleLogout = async () => {
-    if (!onLogout || loggingOut) return;
+    if (loggingOut) return;
 
     try {
       setLoggingOut(true);
-      await onLogout();
 
-      toast.success("Logged out successfully.");
+      const { error } = await signOut();
+
+      if (error) {
+        throw new Error(error.message || "Logout failed.");
+      }
+
       setProfileMenuOpen(false);
       setMobileMenuOpen(false);
-    } catch {
-      toast.error("Logout failed. Please try again.");
+
+      toast.success("Logged out successfully.");
+
+      router.replace("");
+      router.refresh();
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Logout failed. Please try again.";
+
+      toast.error(message);
     } finally {
       setLoggingOut(false);
     }
@@ -1031,14 +1037,11 @@ export default function Navbar({
       }`}
     >
       {/* Announcement Bar */}
+
       <AnimatePresence initial={false}>
         {announcementVisible && (
           <motion.div
-            initial={
-              shouldReduceMotion
-                ? false
-                : { opacity: 0, y: -6 }
-            }
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={
               shouldReduceMotion
@@ -1048,7 +1051,6 @@ export default function Navbar({
             transition={{ duration: 0.22, ease: "easeOut" }}
             className="relative overflow-hidden bg-gradient-to-r from-[#1746A2] via-[#1E3A8A] to-[#1746A2] text-white"
           >
-            {/* Transform-based shimmer sweep. */}
             {!shouldReduceMotion && (
               <motion.div
                 aria-hidden="true"
@@ -1067,7 +1069,10 @@ export default function Navbar({
                 {!shouldReduceMotion && (
                   <motion.span
                     className="absolute h-full w-full rounded-full bg-emerald-300"
-                    animate={{ scale: [1, 2, 1], opacity: [0.6, 0, 0.6] }}
+                    animate={{
+                      scale: [1, 2, 1],
+                      opacity: [0.6, 0, 0.6],
+                    }}
                     transition={{
                       duration: 1.8,
                       repeat: Infinity,
@@ -1075,6 +1080,7 @@ export default function Navbar({
                     }}
                   />
                 )}
+
                 <span className="relative h-2 w-2 rounded-full bg-emerald-300" />
               </span>
 
@@ -1092,13 +1098,9 @@ export default function Navbar({
                 onClick={dismissAnnouncement}
                 aria-label="Dismiss announcement"
                 whileHover={
-                  shouldReduceMotion
-                    ? undefined
-                    : { scale: 1.12, rotate: 90 }
+                  shouldReduceMotion ? undefined : { scale: 1.12, rotate: 90 }
                 }
-                whileTap={
-                  shouldReduceMotion ? undefined : { scale: 0.9 }
-                }
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
                 transition={springHover}
                 className="absolute right-4 rounded-full p-1 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
@@ -1110,10 +1112,12 @@ export default function Navbar({
       </AnimatePresence>
 
       {/* Main Navigation */}
+
       <div className="mx-auto flex h-[66px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <CareSyncLogo />
 
         {/* Desktop Links */}
+
         <motion.nav
           aria-label="Main navigation"
           variants={navContainerVariants}
@@ -1133,8 +1137,11 @@ export default function Navbar({
         </motion.nav>
 
         {/* Desktop Authentication */}
+
         <div className="hidden items-center gap-3 xl:flex">
-          {!user ? (
+          {isPending ? (
+            <div className="h-10 w-28 animate-pulse rounded-full bg-slate-100" />
+          ) : !user ? (
             <>
               <motion.div
                 whileHover={shouldReduceMotion ? undefined : { y: -1 }}
@@ -1150,23 +1157,21 @@ export default function Navbar({
               </motion.div>
 
               <motion.div
-                whileHover={
-                  shouldReduceMotion ? undefined : { y: -2 }
-                }
-                whileTap={
-                  shouldReduceMotion ? undefined : { scale: 0.97 }
-                }
+                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                 transition={springHover}
                 className="group relative overflow-hidden rounded-full shadow-md shadow-[#1746A2]/20 hover:shadow-lg hover:shadow-[#1746A2]/25"
               >
-                {/* Register button shine sweep. */}
                 {!shouldReduceMotion && (
                   <motion.span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent"
                     initial={{ x: "-150%" }}
                     whileHover={{ x: "300%" }}
-                    transition={{ duration: 0.65, ease: "easeInOut" }}
+                    transition={{
+                      duration: 0.65,
+                      ease: "easeInOut",
+                    }}
                   />
                 )}
 
@@ -1188,7 +1193,6 @@ export default function Navbar({
           ) : (
             <UserDropdown
               user={user}
-              onLogout={onLogout}
               loggingOut={loggingOut}
               onLogoutClick={handleLogout}
               initials={initials}
@@ -1200,6 +1204,7 @@ export default function Navbar({
         </div>
 
         {/* Mobile Toggle */}
+
         <motion.button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -1234,9 +1239,9 @@ export default function Navbar({
       </div>
 
       {/* Mobile Navigation */}
+
       <MobileMenu
         user={user}
-        onLogout={onLogout}
         loggingOut={loggingOut}
         onLogoutClick={handleLogout}
         initials={initials}
@@ -1245,7 +1250,8 @@ export default function Navbar({
         pathname={pathname}
       />
 
-      {/* Scroll-aware bottom gradient accent. */}
+      {/* Bottom Gradient Accent */}
+
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-[#1746A2]/35 to-transparent"

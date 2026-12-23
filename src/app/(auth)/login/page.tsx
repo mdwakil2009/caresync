@@ -1,38 +1,179 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
+  AnimatePresence, motion, useReducedMotion,
 } from "framer-motion";
 import {
-  HeartPulse,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  ShieldCheck,
-  Check,
-  CalendarDays,
-  Mail,
-  LockKeyhole,
-  Users,
-  Award,
-  Stethoscope,
+  ArrowRight, Award, BarChart3, CalendarDays, Check, Eye, EyeOff, HeartPulse,
+  LockKeyhole, Mail, Plus, ShieldCheck, Stethoscope, Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 
-const HERO_IMAGE =
-  "https://images.unsplash.com/vector-1761644446701-751de8c95afe?q=80&w=2258&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+import { signIn } from "@/lib/auth-client";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const inputClass =
-  "h-10.5 w-full rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 text-[13px] font-medium text-slate-800 outline-none transition-all duration-200 placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10";
+  "h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-[13px] font-medium text-slate-800 outline-none transition-all duration-200 placeholder:font-normal placeholder:text-slate-400 hover:border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
 
-const labelClass = "mb-1.5 block text-[12px] font-semibold text-slate-700";
+const labelClass = "mb-1.5 block text-[12px] font-bold text-[#0B1C4A]";
+
+/* ---------- BrandLogo ---------- */
+
+function BrandLogo() {
+  return (
+    <Link href="/" className="relative flex w-fit items-center gap-3">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/30">
+        <HeartPulse size={23} />
+      </div>
+      <div>
+        <span className="block text-[22px] font-extrabold leading-6 tracking-tight text-[#0B1C4A]">
+          CareSync
+        </span>
+        <span className="block text-[9px] font-semibold uppercase tracking-[0.2em] text-blue-600">
+          Healthcare Platform
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/* ---------- DoctorArt ---------- */
+
+/*
+ * Original vector doctor with soft shading.
+ * To use a rendered 3D PNG instead, put it in /public and replace the <svg> with:
+ *   <img src="/doctor-3d.png" alt="Healthcare professional" className={className} />
+ */
+function DoctorArt({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 360 520" className={className} role="img" aria-label="Healthcare professional" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <radialGradient id="skin" cx="42%" cy="35%" r="75%">
+          <stop offset="0" stopColor="#FFDCC2" />
+          <stop offset=".65" stopColor="#F5BC94" />
+          <stop offset="1" stopColor="#DD9670" />
+        </radialGradient>
+        <linearGradient id="coat" x1="0" x2="1">
+          <stop offset="0" stopColor="#D5E3F5" />
+          <stop offset=".25" stopColor="#FFFFFF" />
+          <stop offset=".75" stopColor="#F6F9FE" />
+          <stop offset="1" stopColor="#C9DAF0" />
+        </linearGradient>
+        <radialGradient id="hair" cx="40%" cy="25%" r="80%">
+          <stop offset="0" stopColor="#7A4A32" />
+          <stop offset="1" stopColor="#2E1A12" />
+        </radialGradient>
+        <linearGradient id="shirt" y1="0" y2="1" x1="0" x2="0">
+          <stop offset="0" stopColor="#C7E0FF" />
+          <stop offset="1" stopColor="#8FBBF3" />
+        </linearGradient>
+      </defs>
+
+      {/* neck, coat, shirt */}
+      <path d="M150 190h60v62q-30 28-60 0z" fill="url(#skin)" />
+      <path d="M150 208q30 24 60 0v14q-30 22-60 0z" fill="#C9805C" opacity=".35" />
+      <path d="M36 520V330q4-64 66-80l48-20h60l48 20q62 16 66 80v190z" fill="url(#coat)" />
+      <path d="M150 230l30 120 30-120-30 22z" fill="url(#shirt)" />
+      <path d="M150 230l30 22-20 20-18-28zM210 230l-30 22 20 20 18-28z" fill="#E4F0FF" />
+      <path d="M171 254h18l-4 14 9 68-14 18-14-18 9-68z" fill="#1E4FA8" />
+      <path d="M148 232l-36 24 16 32-12 14 64 120-30-120zM212 232l36 24-16 32 12 14-64 120 30-120z" fill="#FFFFFF" stroke="#C5D6EE" strokeWidth="2" />
+
+      {/* stethoscope */}
+      <g fill="none" stroke="#33415C" strokeWidth="7" strokeLinecap="round">
+        <path d="M137 238c-26 30-30 70-24 112" />
+        <path d="M223 238c22 30 28 60 24 92" />
+        <path d="M232 372c-4-30 4-42 15-42s20 14 15 42" strokeWidth="5" />
+      </g>
+      <circle cx="113" cy="362" r="17" fill="#8C9BB5" stroke="#33415C" strokeWidth="6" />
+      <circle cx="113" cy="362" r="6" fill="#DCE5F2" />
+
+      {/* crossed arms */}
+      <path d="M46 368q-8 54 30 70l150-4 12-52-132 6-18-48z" fill="url(#coat)" stroke="#BFD2EC" strokeWidth="2" />
+      <path d="M314 368q8 58-34 74l-156 8-14-46 134-20 30-40z" fill="url(#coat)" stroke="#BFD2EC" strokeWidth="2" />
+      <path d="M238 388q26-14 42-2 6 10-8 14l8 6q0 12-20 14l-24 2z" fill="url(#skin)" />
+      <path d="M110 404q-24-8-36 6-2 12 14 12-4 12 14 14l22-4z" fill="url(#skin)" />
+
+      {/* head */}
+      <g transform="translate(180 204) scale(.86) translate(-180 -204)">
+      <ellipse cx="112" cy="136" rx="13" ry="19" fill="url(#skin)" />
+      <ellipse cx="248" cy="136" rx="13" ry="19" fill="url(#skin)" />
+      <path d="M112 112q0-70 68-70t68 70q0 56-24 82-20 22-44 22t-44-22q-24-26-24-82z" fill="url(#skin)" />
+      <path d="M108 128q-16-70 30-92 28-26 74-12 44 4 46 48 0 30-10 56-2-42-22-60-36 18-82 6-24 12-24 54z" fill="url(#hair)" />
+      <path d="M137 108q14-9 29-2M194 106q15-7 29 2" stroke="#3B2216" strokeWidth="6" fill="none" strokeLinecap="round" />
+      <g fill="#2B1A14">
+        <ellipse cx="153" cy="133" rx="7" ry="9" />
+        <ellipse cx="207" cy="133" rx="7" ry="9" />
+      </g>
+      <g fill="#fff">
+        <circle cx="156" cy="129" r="2.5" />
+        <circle cx="210" cy="129" r="2.5" />
+      </g>
+      <g fill="#9CCBFF" fillOpacity=".12" stroke="#1F2A44" strokeWidth="4">
+        <rect x="129" y="115" width="46" height="38" rx="15" />
+        <rect x="185" y="115" width="46" height="38" rx="15" />
+        <path d="M175 130q5-5 10 0M129 128l-14-3M231 128l14-3" fill="none" />
+      </g>
+      <path d="M180 142q-9 21 2 22" stroke="#C9805C" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <path d="M160 180q20 14 40 0" fill="none" stroke="#A9533F" strokeWidth="4" strokeLinecap="round" />
+
+      </g>
+    </svg>
+  );
+}
+
+/* ---------- MedicalScene ---------- */
+
+/* Doctor in an arched frame with two floating glass cards. Shown from 1280px up. */
+function MedicalScene() {
+  const reduceMotion = useReducedMotion();
+  const float = (delay: number) => ({
+    animate: reduceMotion ? undefined : { y: [0, -7, 0] },
+    transition: { duration: 6, delay, repeat: Infinity, ease: "easeInOut" as const },
+  });
+  const card =
+    "absolute rounded-2xl border border-white/80 bg-white/90 shadow-[0_20px_40px_-15px_rgba(10,26,63,0.35)] backdrop-blur-xl";
+
+  return (
+    <div className="pointer-events-none relative hidden min-w-0 flex-1 items-end justify-center xl:flex">
+      <div className="relative mb-3 h-[min(100%,680px)] w-full max-w-[420px]">
+        <div className="absolute inset-x-3 bottom-0 top-[7%] overflow-hidden rounded-b-[32px] rounded-t-full bg-gradient-to-b from-sky-400 via-blue-600 to-[#102D6B] shadow-[0_35px_70px_-30px_rgba(29,78,216,0.65)]">
+          <div className="absolute left-1/2 top-10 aspect-square w-[82%] -translate-x-1/2 rounded-full border border-white/20" />
+          <div className="absolute left-1/2 top-20 aspect-square w-[60%] -translate-x-1/2 rounded-full bg-white/10" />
+          <DoctorArt className="absolute inset-x-0 bottom-0 h-[88%] w-full drop-shadow-[0_12px_24px_rgba(4,12,40,0.35)]" />
+        </div>
+
+        <Plus size={24} className="absolute left-4 top-[10%] text-blue-400" aria-hidden="true" />
+
+        <motion.div {...float(0)} aria-hidden="true" className={`${card} right-0 top-[18%] flex items-center gap-2.5 p-2.5 pr-4`}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
+            <HeartPulse size={19} />
+          </span>
+          <span>
+            <span className="block text-[10px] font-medium text-slate-500">Heart Rate</span>
+            <span className="text-[16px] font-extrabold text-[#0A1A3F]">72 <small className="text-[10px]">bpm</small></span>
+          </span>
+        </motion.div>
+
+        <motion.div {...float(1.5)} aria-hidden="true" className={`${card} left-0 top-[34%] w-32 p-2.5`}>
+          <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#0A1A3F]">
+            <BarChart3 size={13} className="text-blue-600" />
+            Health Stats
+          </p>
+          <svg viewBox="0 0 140 44" className="mt-1 w-full">
+            <path d="M2 36C18 8 34 16 46 27s26 14 40-2 26 4 34-3 10-14 18-19" fill="none" stroke="#2563EB" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- HeroPanel ---------- */
 
 const features: {
   icon: LucideIcon;
@@ -55,6 +196,103 @@ const features: {
     description: "Your personal information stays protected.",
   },
 ];
+
+const stats = [
+  { icon: Users, title: "Care", text: "Patient focused", color: "text-blue-600" },
+  { icon: Award, title: "Trust", text: "Verified experts", color: "text-teal-600" },
+  { icon: ShieldCheck, title: "Secure", text: "Privacy focused", color: "text-amber-500" },
+];
+
+function HeroPanel() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <aside className="relative hidden min-h-0 overflow-hidden lg:flex lg:h-dvh lg:flex-col">
+      {/* soft background: two glows and a fine dot grid */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(37_99_235/0.13)_1px,transparent_0)] [background-size:22px_22px] [mask-image:linear-gradient(135deg,black,transparent_55%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-sky-200/50 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 right-1/4 h-96 w-96 rounded-full bg-teal-200/40 blur-3xl" />
+
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col px-7 py-5 xl:px-10 [@media(max-height:700px)]:py-4">
+        <BrandLogo />
+
+        <div className="flex min-h-0 flex-1 gap-6 pt-3">
+          <div className="flex min-h-0 w-full max-w-[420px] flex-col justify-center overflow-y-auto [scrollbar-width:none] xl:w-[360px] xl:shrink-0 2xl:w-[420px]">
+            <div className="my-auto py-1">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 py-1.5 pl-2.5 pr-3.5 shadow-sm backdrop-blur [@media(max-height:700px)]:mb-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15" />
+                <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-800">
+                  Connected Healthcare Platform
+                </span>
+              </div>
+
+              <h2 className="text-[clamp(28px,min(3vw,5.6vh),50px)] font-extrabold leading-[1.06] tracking-[-0.04em] text-[#0A1A3F]">
+                Your health.
+                <br />
+                Your journey.
+                <br />
+                <span className="bg-gradient-to-r from-blue-700 via-blue-500 to-teal-500 bg-clip-text text-transparent">
+                  Better connected.
+                </span>
+              </h2>
+              <p className="mt-3 max-w-[350px] text-[12.5px] leading-[1.65] text-slate-600 [@media(max-height:700px)]:mt-2">
+                Welcome back to CareSync. Discover trusted healthcare
+                professionals, manage appointments and stay connected with
+                your healthcare journey.
+              </p>
+
+              <div className="mt-4 divide-y divide-slate-100 rounded-2xl border border-white bg-white/75 px-3.5 shadow-[0_18px_45px_-20px_rgba(30,64,175,0.28)] backdrop-blur-xl [@media(max-height:700px)]:mt-3">
+                {features.map(({ icon: Icon, title, description }) => (
+                  <div key={title} className="group flex items-center gap-3 py-2.5 [@media(max-height:700px)]:py-1.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-md shadow-blue-500/25">
+                      <Icon size={17} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[13px] font-bold text-[#0A1A3F]">{title}</h3>
+                      <p className="text-[11px] leading-4 text-slate-500">{description}</p>
+                    </div>
+                    <ArrowRight size={14} className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-600" />
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 grid grid-cols-3 divide-x divide-blue-200/70 [@media(max-height:700px)]:mt-3">
+                {stats.map(({ icon: Icon, title, text, color }) => (
+                  <div key={title} className="px-3 first:pl-1">
+                    <div className="flex items-center gap-1.5 text-[#0A1A3F]">
+                      <Icon size={15} className={color} />
+                      <span className="text-[15px] font-extrabold tracking-tight">{title}</span>
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-slate-500">{text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <MedicalScene />
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-blue-200/60 pt-3">
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {["Patient-first care", "Trusted specialists", "Privacy focused"].map((item) => (
+              <span key={item} className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-600">
+                <Check size={11} strokeWidth={3} className="text-emerald-600" />
+                {item}
+              </span>
+            ))}
+          </div>
+          <p className="flex items-center gap-1.5 text-[10px] text-slate-500">
+            <ShieldCheck size={12} />
+            Your Health, Our Priority.
+          </p>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+/* ---------- Login form parts ---------- */
 
 function GoogleIcon() {
   return (
@@ -91,16 +329,32 @@ function GoogleAuthButton({
 }) {
   const [loading, setLoading] = useState(false);
 
-  const handleGoogleClick = () => {
+  const handleGoogleClick = async () => {
     if (loading) return;
 
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    toast.info("Google sign-in will be available soon.", {
-      description: "Google authentication has not been connected yet.",
-    });
+      const { error } = await signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
 
-    setLoading(false);
+      if (error) {
+        toast.error(error.message || "Google sign-in failed.");
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error("Google login error:", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to continue with Google."
+      );
+
+      setLoading(false);
+    }
   };
 
   return (
@@ -111,14 +365,15 @@ function GoogleAuthButton({
       whileHover={reduceMotion ? undefined : { y: -2, scale: 1.01 }}
       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       transition={{ duration: 0.2 }}
-      className="flex h-10.5 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white text-[12px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/10"
+      className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white text-[12px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/10 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {loading ? (
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
       ) : (
         <GoogleIcon />
       )}
-      Continue with Google
+
+      {loading ? "Connecting to Google..." : "Continue with Google"}
     </motion.button>
   );
 }
@@ -178,7 +433,11 @@ function PasswordInput({
   );
 }
 
+/* ---------- Login page ---------- */
+
 export default function LoginPage() {
+  const router = useRouter();
+
   const reduceMotion = useReducedMotion();
   const shouldReduceMotion = reduceMotion ?? false;
 
@@ -188,12 +447,12 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (loading) return;
 
-    const normalizedEmail = email.trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       toast.error("Please enter a valid email address.");
@@ -205,374 +464,66 @@ export default function LoginPage() {
       return;
     }
 
-    setLoading(true);
-
     try {
-      // Better Auth login integration will be added here.
-      toast.info("Login authentication is not connected yet.", {
-        description: "Your form is ready for Better Auth integration.",
+      setLoading(true);
+
+      const { data, error } = await signIn.email({
+        email: normalizedEmail,
+        password,
+        rememberMe,
+        callbackURL: "/",
       });
+
+      if (error) {
+        toast.error(
+          error.message || "Invalid email or password. Please try again."
+        );
+        return;
+      }
+
+      if (!data) {
+        toast.error("Login failed. Please try again.");
+        return;
+      }
+
+      toast.success("Welcome back to CareSync!");
+
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Login error:", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#F3F6FB] font-sans lg:grid lg:h-dvh lg:min-h-0 lg:grid-cols-[0.9fr_1.1fr] lg:overflow-hidden">
+    <main className="min-h-screen bg-gradient-to-br from-[#F4F9FF] via-[#E3F0FF] to-[#D3E8FF] font-sans lg:grid lg:h-dvh lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_470px] lg:overflow-hidden xl:grid-cols-[minmax(0,1fr)_500px] 2xl:grid-cols-[minmax(0,1fr)_560px]">
+      <HeroPanel />
 
-      {/* LEFT HERO PANEL */}
-
-      <motion.aside
-        initial={shouldReduceMotion ? false : { opacity: 0, x: -35 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.75, ease }}
-        className="relative hidden h-dvh min-h-0 overflow-hidden lg:sticky lg:top-0 lg:flex"
-      >
-        <img
-          src={HERO_IMAGE}
-          alt="Healthcare professional"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-
-        <div className="absolute inset-0 bg-gradient-to-b from-[#07172F]/75 via-[#102D63]/65 to-[#06172F]/95" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#07172F]/40 via-transparent to-transparent" />
-
-        <motion.div
-          animate={
-            shouldReduceMotion
-              ? {}
-              : {
-                  x: [0, 25, -15, 0],
-                  y: [0, -20, 15, 0],
-                  scale: [1, 1.12, 0.95, 1],
-                }
-          }
-          transition={{
-            duration: 18,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute -left-36 bottom-20 h-[420px] w-[420px] rounded-full bg-blue-400/20 blur-[100px]"
-        />
-
-        <motion.div
-          animate={
-            shouldReduceMotion
-              ? {}
-              : {
-                  x: [0, -18, 12, 0],
-                  y: [0, 18, -12, 0],
-                  scale: [1, 1.1, 0.92, 1],
-                }
-          }
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute -right-24 top-20 h-72 w-72 rounded-full bg-teal-400/15 blur-[100px]"
-        />
-
-        <div className="relative z-10 flex h-full min-h-0 w-full flex-col px-6 py-5 xl:px-9 xl:py-6 2xl:px-11 2xl:py-7">
-
-          {/* BRAND */}
-
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.2, ease }}
-          >
-            <Link href="/" className="flex w-fit items-center gap-3">
-              <motion.div
-                whileHover={
-                  shouldReduceMotion ? undefined : { rotate: -8, scale: 1.08 }
-                }
-                transition={{ duration: 0.25 }}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white shadow-lg backdrop-blur-xl xl:h-11 xl:w-11"
-              >
-                <HeartPulse size={23} />
-              </motion.div>
-
-              <div>
-                <span className="block text-[21px] font-bold tracking-tight text-white xl:text-[23px]">
-                  CareSync
-                </span>
-                <span className="block text-[9px] font-semibold uppercase tracking-[0.22em] text-blue-200/70">
-                  Healthcare Platform
-                </span>
-              </div>
-            </Link>
-          </motion.div>
-
-          {/* HERO CONTENT */}
-
-          <div className="flex min-h-0 flex-1 flex-col justify-center py-4 xl:py-5">
-            <motion.div
-              initial={
-                shouldReduceMotion
-                  ? false
-                  : { opacity: 0, y: 15, scale: 0.96 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.25, ease }}
-              className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur-xl xl:mb-5"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-
-              <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-blue-100 xl:text-[10px]">
-                Connected Healthcare Platform
-              </span>
-            </motion.div>
-
-            <h1 className="text-[clamp(29px,3vw,44px)] font-bold leading-[1.08] tracking-[-0.035em] text-white 2xl:text-[48px]">
-              Your health.
-              <br />
-              Your journey.
-              <br />
-              <span className="bg-gradient-to-r from-sky-300 via-cyan-200 to-teal-300 bg-clip-text text-transparent">
-                Better connected.
-              </span>
-            </h1>
-
-            <p className="mt-3 max-w-[420px] text-[11px] leading-5 text-blue-100/80 xl:mt-4 xl:text-[13px] xl:leading-6">
-              Welcome back to CareSync. Discover trusted healthcare
-              professionals, manage appointments and stay connected with
-              your healthcare journey.
-            </p>
-
-            {/* FEATURES */}
-
-            <div className="mt-5 space-y-2 xl:mt-6 xl:space-y-2.5">
-              {features.map((item, index) => {
-                const Icon = item.icon;
-
-                return (
-                  <motion.div
-                    key={item.title}
-                    initial={
-                      shouldReduceMotion ? false : { opacity: 0, y: 18 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: shouldReduceMotion ? 0 : 0.45 + index * 0.12,
-                      ease,
-                    }}
-                    whileHover={
-                      shouldReduceMotion ? undefined : { x: 6, scale: 1.015 }
-                    }
-                    className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-2.5 backdrop-blur-xl transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.12] xl:p-3"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/10 text-sky-200 transition-colors group-hover:bg-white/20 xl:h-10 xl:w-10">
-                      <Icon size={18} />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3 className="text-[12px] font-semibold text-white xl:text-[13px]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-0.5 text-[10px] leading-4 text-blue-100/65 xl:text-[11px] xl:leading-5">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <ArrowRight
-                      size={15}
-                      className="ml-auto shrink-0 text-white/35 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-white"
-                    />
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            {/* TRUST STATISTICS */}
-
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.85, ease }}
-              className="mt-5 grid max-w-[440px] grid-cols-3 gap-2 border-t border-white/15 pt-4 [@media(max-height:760px)]:hidden"
-            >
-              <div>
-                <div className="flex items-center gap-2 text-white">
-                  <Users size={16} className="text-sky-300" />
-                  <span className="text-[15px] font-bold xl:text-[17px]">
-                    Care
-                  </span>
-                </div>
-                <p className="mt-1 text-[9px] text-blue-100/60 xl:text-[10px]">
-                  Patient focused
-                </p>
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2 text-white">
-                  <Award size={16} className="text-teal-300" />
-                  <span className="text-[15px] font-bold xl:text-[17px]">
-                    Trust
-                  </span>
-                </div>
-                <p className="mt-1 text-[9px] text-blue-100/60 xl:text-[10px]">
-                  Verified experts
-                </p>
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2 text-white">
-                  <ShieldCheck size={16} className="text-amber-300" />
-                  <span className="text-[15px] font-bold xl:text-[17px]">
-                    Secure
-                  </span>
-                </div>
-                <p className="mt-1 text-[9px] text-blue-100/60 xl:text-[10px]">
-                  Privacy focused
-                </p>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* HERO FOOTER */}
-
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.9, ease }}
-            className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3"
-          >
-            <div className="flex flex-wrap gap-x-3 gap-y-1.5">
-              {[
-                "Patient-first care",
-                "Trusted specialists",
-                "Privacy focused",
-              ].map((item) => (
-                <span
-                  key={item}
-                  className="flex items-center gap-1.5 text-[9px] font-medium text-blue-100/70 xl:text-[10px]"
-                >
-                  <Check size={11} className="text-emerald-300" />
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            <p className="flex items-center gap-1.5 text-[9px] text-blue-100/50">
-              <ShieldCheck size={12} />
-              Your Health, Our Priority.
-            </p>
-          </motion.div>
-        </div>
-      </motion.aside>
-
-      {/* MOBILE BRAND */}
-
-      <motion.header
-        initial={shouldReduceMotion ? false : { opacity: 0, y: -15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, ease }}
-        className="relative overflow-hidden bg-[#102D63] px-5 py-4 sm:px-8 lg:hidden"
-      >
-        <motion.div
-          animate={
-            shouldReduceMotion
-              ? {}
-              : {
-                  x: [0, 15, -10, 0],
-                  y: [0, -10, 10, 0],
-                }
-          }
-          transition={{
-            duration: 12,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute -right-12 -top-16 h-44 w-44 rounded-full bg-blue-400/20 blur-3xl"
-        />
-
-        <Link href="/" className="relative flex w-fit items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
-            <HeartPulse size={22} />
-          </div>
-
-          <div>
-            <span className="block text-xl font-bold tracking-tight text-white">
-              CareSync
-            </span>
-            <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-blue-200/70">
-              Healthcare Platform
-            </span>
-          </div>
-        </Link>
-
-        <p className="relative mt-2 max-w-sm text-[11px] leading-5 text-blue-100/80">
-          Better healthcare, connected care. Welcome back to your
-          healthcare journey.
+      <header className="px-5 py-5 sm:px-8 lg:hidden">
+        <BrandLogo />
+        <p className="mt-3 max-w-sm text-[12px] leading-5 text-slate-600">
+          Better healthcare, connected care. Welcome back to your healthcare journey.
         </p>
-      </motion.header>
+      </header>
 
-      {/* RIGHT LOGIN PANEL */}
-
+      {/* RIGHT LOGIN CARD: only this area scrolls on laptop screens */}
       <motion.section
         initial={shouldReduceMotion ? false : { opacity: 0, x: 35 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{
-          duration: 0.75,
-          delay: 0.12,
-          ease,
-        }}
-        className="relative flex min-h-screen min-w-0 flex-col overflow-x-hidden bg-white px-4 py-5 sm:px-7 md:px-10 lg:h-dvh lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-8 lg:py-5 xl:px-12 2xl:px-14"
+        transition={{ duration: 0.75, delay: 0.12, ease }}
+        className="min-w-0 px-3 pb-6 sm:px-6 lg:h-dvh lg:min-h-0 lg:py-4 lg:pl-0 lg:pr-5"
       >
-        {/* BACKGROUND DECORATIONS */}
-
-        <motion.div
-          animate={
-            shouldReduceMotion
-              ? {}
-              : {
-                  scale: [1, 1.15, 1],
-                  x: [0, 15, 0],
-                  y: [0, 10, 0],
-                }
-          }
-          transition={{
-            duration: 16,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="pointer-events-none fixed -right-28 -top-28 h-72 w-72 rounded-full bg-blue-100/50 blur-3xl"
-        />
-
-        <motion.div
-          animate={
-            shouldReduceMotion
-              ? {}
-              : {
-                  scale: [1, 1.1, 1],
-                  x: [0, -12, 0],
-                  y: [0, -10, 0],
-                }
-          }
-          transition={{
-            duration: 18,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="pointer-events-none fixed -bottom-28 left-1/2 h-72 w-72 rounded-full bg-teal-100/40 blur-3xl"
-        />
-
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.6,
-            delay: 0.25,
-            ease,
-          }}
-          className="relative mx-auto my-auto w-full max-w-[400px] py-3"
-        >
-
+        <div className="mx-auto w-full max-w-[540px] overflow-hidden rounded-[28px] border border-white bg-white/95 shadow-2xl shadow-blue-900/10 lg:h-full">
+          <div className="px-5 py-6 [scrollbar-color:#BFDBFE_transparent] [scrollbar-width:thin] sm:px-8 lg:h-full lg:flex lg:flex-col lg:overflow-y-auto lg:overscroll-contain">
+          <div className="mx-auto my-auto w-full max-w-[400px]">
           {/* HEADING */}
 
           <div className="mb-5">
@@ -589,7 +540,7 @@ export default function LoginPage() {
               </span>
             </div>
 
-            <h1 className="text-[26px] font-bold tracking-tight text-slate-900 sm:text-[29px]">
+            <h1 className="text-[26px] font-extrabold tracking-tight text-[#0B1C4A] sm:text-[29px]">
               Sign in to your account
             </h1>
 
@@ -618,7 +569,7 @@ export default function LoginPage() {
                 <Mail
                   size={16}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors duration-200 group-focus-within:text-blue-600"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 transition-colors duration-200 group-focus-within:text-blue-600"
                 />
 
                 <input
@@ -645,7 +596,7 @@ export default function LoginPage() {
               <div className="mb-1.5 flex items-center justify-between">
                 <label
                   htmlFor="password"
-                  className="text-[12px] font-semibold text-slate-700"
+                  className="text-[12px] font-bold text-[#0B1C4A]"
                 >
                   Password
                 </label>
@@ -680,7 +631,7 @@ export default function LoginPage() {
                 </span>
               </label>
 
-              <span className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400">
+              <span className="flex items-center gap-1.5 text-[10px] font-medium text-slate-500">
                 <ShieldCheck size={13} className="text-teal-600" />
                 Secure login
               </span>
@@ -702,7 +653,7 @@ export default function LoginPage() {
                 }
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                 transition={{ duration: 0.2 }}
-                className="group flex h-10.5 w-full items-center justify-center gap-2 rounded-xl bg-[#1746A2] text-[12px] font-semibold text-white shadow-lg shadow-blue-900/15 transition-all duration-200 hover:bg-[#123B8C] hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-teal-400 text-[13px] font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-105 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -726,7 +677,7 @@ export default function LoginPage() {
 
           <div className="my-4 flex items-center gap-3">
             <span className="h-px flex-1 bg-slate-200" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Or continue with
             </span>
             <span className="h-px flex-1 bg-slate-200" />
@@ -755,11 +706,13 @@ export default function LoginPage() {
           <div className="mt-4 flex items-center justify-center gap-2 text-center">
             <ShieldCheck size={13} className="shrink-0 text-teal-600" />
 
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-slate-500">
               Your information is handled securely by CareSync.
             </p>
           </div>
-        </motion.div>
+          </div>
+          </div>
+        </div>
       </motion.section>
     </main>
   );

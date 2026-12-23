@@ -36,6 +36,7 @@ type NavbarUser = {
   email: string;
   role: UserRole;
   image?: string;
+  doctorStatus?: string | null;
 };
 
 type NavbarProps = {
@@ -59,6 +60,19 @@ const roleStyles: Record<UserRole, string> = {
   Admin: "bg-violet-50 text-violet-700 ring-violet-600/10",
   Operator: "bg-blue-50 text-[#1746A2] ring-blue-600/10",
   User: "bg-emerald-50 text-emerald-700 ring-emerald-600/10",
+};
+
+// Case-insensitive so a role edited directly in MongoDB ("admin",
+// "OPERATOR", ...) still maps to the canonical badge instead of "User".
+const normalizeRole = (role: unknown): UserRole => {
+  if (typeof role !== "string") return "User";
+
+  const value = role.trim().toLowerCase();
+
+  if (value === "admin") return "Admin";
+  if (value === "operator") return "Operator";
+
+  return "User";
 };
 
 // Motion variants
@@ -366,21 +380,34 @@ function CareSyncLogo() {
 
 // Role Badge
 
-function RoleBadge({ role }: { role: UserRole }) {
+type RoleBadgeProps = {
+  role: UserRole;
+  pending?: boolean;
+};
+
+function RoleBadge({ role, pending = false }: RoleBadgeProps) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <motion.span
-      key={role}
-      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={springHover}
-      whileHover={shouldReduceMotion ? undefined : { y: -1 }}
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 ring-inset ${roleStyles[role]}`}
-    >
-      <ShieldCheck size={12} />
-      {getRoleLabel(role)}
-    </motion.span>
+    <span className="inline-flex flex-col items-start gap-1">
+      <motion.span
+        key={role}
+        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={springHover}
+        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 ring-inset ${roleStyles[role]}`}
+      >
+        <ShieldCheck size={12} />
+        {role}
+      </motion.span>
+
+      {pending && (
+        <span className="pl-1 text-[9px] font-semibold text-amber-600">
+          Verification Pending
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -648,7 +675,13 @@ function UserDropdown({
                   </p>
 
                   <div className="mt-1.5">
-                    <RoleBadge role={user.role} />
+                    <RoleBadge
+                      role={user.role}
+                      pending={
+                        user.role === "User" &&
+                        user.doctorStatus === "pending"
+                      }
+                    />
                   </div>
                 </div>
 
@@ -842,7 +875,13 @@ function MobileMenu({
                     </p>
                   </div>
 
-                  <RoleBadge role={user.role} />
+                  <RoleBadge
+                    role={user.role}
+                    pending={
+                      user.role === "User" &&
+                      user.doctorStatus === "pending"
+                    }
+                  />
                 </div>
 
                 <Link
@@ -910,11 +949,9 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
     ? {
         name: sessionUser.name || "Patient",
         email: sessionUser.email,
-        role:
-          sessionUser.role === "Admin" || sessionUser.role === "Operator"
-            ? sessionUser.role
-            : "User",
+        role: normalizeRole(sessionUser.role),
         image: sessionUser.image || undefined,
+        doctorStatus: sessionUser.doctorStatus ?? null,
       }
     : isPending
       ? propUser

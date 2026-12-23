@@ -44,6 +44,13 @@ export const auth = betterAuth({
         defaultValue: "User",
         input: false,
       },
+      // Set by the backend only (doctor approval flow). input:false keeps a
+      // registration request from writing it.
+      doctorStatus: {
+        type: "string",
+        required: false,
+        input: false,
+      },
       phone: {
         type: "string",
         required: false,

@@ -97,7 +97,6 @@ const SelectItem = React.forwardRef<
     ref={ref}
     className={`relative flex w-full cursor-pointer select-none items-center rounded-md py-2.5 pl-3 pr-9 text-sm outline-none transition focus:bg-[#E8F4F3] focus:text-[#193F5B] data-[highlighted]:bg-[#E8F4F3] data-[highlighted]:text-[#193F5B] data-[state=checked]:bg-[#378A88] data-[state=checked]:font-semibold data-[state=checked]:text-white dark:focus:bg-[#1B3B3A] dark:focus:text-teal-100 dark:data-[highlighted]:bg-[#1B3B3A] dark:data-[highlighted]:text-teal-100 dark:data-[state=checked]:bg-[#2C706E] ${className}`}
     {...props}
-    ref={ref}
   >
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     <span className="absolute right-3 flex h-4 w-4 items-center justify-center">

@@ -1,0 +1,80 @@
+
+import type {
+  DashboardActivityItem,
+  DashboardStat,
+} from "./shared.types";
+
+export type AdminDoctorStatus = "pending" | "approved" | "rejected";
+
+export type AdminUserStatus = "active" | "suspended";
+
+/** Shape of a doctor verification request once the review flow lands. */
+export type AdminVerificationRequest = {
+  id: string;
+  doctorName: string;
+  specialization: string;
+  bmdcNumber: string;
+  submittedAt: string;
+  status: AdminDoctorStatus;
+};
+
+/** Shape of a registered platform user once user management lands. */
+export type AdminUserRecord = {
+  id: string;
+  name: string;
+  email: string;
+  role: "User" | "Operator" | "Admin";
+  status: AdminUserStatus;
+  createdAt: string;
+};
+
+/** Shape of a doctor profile once doctor management is connected. */
+export type AdminDoctorRecord = {
+  id: string;
+  name: string;
+  email: string;
+  specialization: string;
+  bmdcNumber: string;
+  status: AdminDoctorStatus;
+  createdAt: string;
+};
+
+/** Shape of a platform appointment once appointment data is connected. */
+export type AdminAppointmentRecord = {
+  id: string;
+  patientName: string;
+  doctorName: string;
+  scheduledAt: string;
+  status: "pending" | "confirmed" | "completed" | "cancelled";
+};
+
+/** Shape of a platform transaction once payments are connected. */
+export type AdminTransaction = {
+  id: string;
+  reference: string;
+  amount: number;
+  currency: string;
+  method: string;
+  status: "pending" | "completed" | "refunded";
+  createdAt: string;
+};
+
+/** Shape of a clinical department once departments are managed. */
+export type AdminDepartment = {
+  id: string;
+  name: string;
+  specialists: number;
+  isActive: boolean;
+};
+
+/**
+ * State consumed by the admin overview page.
+ * Arrays stay empty until the real data layer is connected — no mock data.
+ */
+export type AdminDashboardState = {
+  stats: DashboardStat[];
+  pendingVerifications: AdminVerificationRequest[];
+  recentAppointments: AdminAppointmentRecord[];
+  recentActivity: DashboardActivityItem[];
+  isLoading: boolean;
+};

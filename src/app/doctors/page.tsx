@@ -121,6 +121,10 @@ function formatFee(fee?: number) {
   return `৳${fee.toLocaleString("en-BD")}`;
 }
 
+// Search page driven by `searchParams` and an uncached API fetch — it renders
+// per request, so it is opted out of static-shell/instant validation.
+export const instant = false;
+
 export default async function DoctorsPage({
   searchParams,
 }: {
@@ -687,7 +691,7 @@ export default async function DoctorsPage({
               </h3>
 
               <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-slate-500 dark:text-slate-400">
-                We couldn't find any doctors matching your search. Try
+                We couldn&apos;t find any doctors matching your search. Try
                 adjusting your filters or searching another specialty.
               </p>
 

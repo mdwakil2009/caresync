@@ -337,7 +337,7 @@ function GoogleAuthButton({
 
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: "/dashboard",
       });
 
       if (error) {
@@ -471,7 +471,7 @@ export default function LoginPage() {
         email: normalizedEmail,
         password,
         rememberMe,
-        callbackURL: "/",
+        callbackURL: "/dashboard",
       });
 
       if (error) {
@@ -488,7 +488,7 @@ export default function LoginPage() {
 
       toast.success("Welcome back to CareSync!");
 
-      router.replace("/");
+      router.replace("/dashboard");
       router.refresh();
     } catch (error) {
       console.error("Login error:", error);

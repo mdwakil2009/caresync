@@ -193,7 +193,7 @@
       try {
         const { error } = await signIn.social({
           provider: "google",
-          callbackURL: "/",
+          callbackURL: "/dashboard",
         });
 
         if (error) {
@@ -1792,7 +1792,7 @@
             description: "Your application is waiting for admin approval.",
           });
 
-          window.location.assign("/");
+          window.location.assign("/dashboard");
           return;
         }
 
@@ -1801,7 +1801,7 @@
           description: "Welcome to CareSync.",
         });
 
-        window.location.assign("/");
+        window.location.assign("/dashboard");
       } catch (error) {
         const message =
           error instanceof Error

@@ -965,6 +965,16 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  // Close menus after route navigation (state adjusted during render, which
+  // React recommends over resetting state inside an effect).
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    setMobileMenuOpen(false);
+    setProfileMenuOpen(false);
+  }
+
   const profileRef = useRef<HTMLDivElement>(null);
 
   const initials = user ? getInitials(user.name) : "CS";
@@ -996,13 +1006,6 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-
-  // Close menus after route navigation
-
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setProfileMenuOpen(false);
-  }, [pathname]);
 
   // Close profile dropdown on outside click
 

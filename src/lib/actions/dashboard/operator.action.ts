@@ -152,3 +152,99 @@ export async function createDoctorSlot(input: {
     };
   }
 }
+
+ 
+// Update Doctor Slot
+export async function updateDoctorSlot(
+  slotId: string,
+  input: {
+    date: string;
+    startTime: string;
+    endTime: string;
+    fee: number;
+    mode: "online" | "in-person";
+  },
+) {
+  try {
+    const tokenData = await auth.api.getToken({
+      headers: await headers(),
+    });
+
+    if (!tokenData?.token) {
+      throw new Error("Authentication token not found. Please login again.");
+    }
+
+    const response = await fetch(`${BASE_URL}/api/slots/${slotId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenData.token}`,
+      },
+      body: JSON.stringify(input),
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to update slot.");
+    }
+
+    return {
+      success: true,
+      message: data.message || "Slot updated successfully.",
+    };
+  } catch (error) {
+    console.error("Update Doctor Slot Error:", error);
+
+    return {
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Failed to update slot.",
+    };
+  }
+}
+
+// Delete Doctor Slot
+export async function deleteDoctorSlot(slotId: string) {
+  try {
+    const tokenData = await auth.api.getToken({
+      headers: await headers(),
+    });
+
+    if (!tokenData?.token) {
+      throw new Error("Authentication token not found. Please login again.");
+    }
+
+    const response = await fetch(`${BASE_URL}/api/slots/${slotId}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${tokenData.token}`,
+      },
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to delete slot.");
+    }
+
+    return {
+      success: true,
+      message: data.message || "Slot deleted successfully.",
+    };
+  } catch (error) {
+    console.error("Delete Doctor Slot Error:", error);
+
+    return {
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Failed to delete slot.",
+    };
+  }
+}

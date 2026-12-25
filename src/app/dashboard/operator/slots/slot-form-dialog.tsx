@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import {
   CalendarDays,
@@ -12,6 +12,7 @@ import {
   Plus,
   Banknote,
   Loader2,
+  Pencil,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -19,12 +20,30 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createDoctorSlot } from "@/lib/actions/dashboard/operator.action";
-
+import {
+  createDoctorSlot,
+  updateDoctorSlot,
+} from "@/lib/actions/dashboard/operator.action";
 
 type ConsultationMode = "online" | "in-person";
 
-export function SlotFormDialog() {
+export type DoctorSlot = {
+  _id?: string;
+  id?: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  fee: number;
+  mode: ConsultationMode;
+  status?: string;
+};
+
+type Props = {
+  slot?: DoctorSlot;
+  trigger?: ReactElement;
+};
+
+export function SlotFormDialog({ slot, trigger }: Props) {
   const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -36,6 +55,8 @@ export function SlotFormDialog() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const isEditing = Boolean(slot);
+
   const today = new Date().toLocaleDateString("en-CA");
 
   const resetForm = () => {
@@ -45,6 +66,21 @@ export function SlotFormDialog() {
     setFee("");
     setMode("online");
     setError("");
+  };
+
+  const openDialog = () => {
+    if (slot) {
+      setDate(slot.date?.slice(0, 10) || "");
+      setStartTime(slot.startTime || "");
+      setEndTime(slot.endTime || "");
+      setFee(String(slot.fee ?? ""));
+      setMode(slot.mode || "online");
+      setError("");
+    } else {
+      resetForm();
+    }
+
+    setIsOpen(true);
   };
 
   const closeDialog = () => {
@@ -89,23 +125,38 @@ export function SlotFormDialog() {
     setIsSubmitting(true);
 
     try {
-      const result = await createDoctorSlot({
+      const input = {
         date,
         startTime,
         endTime,
         fee: consultationFee,
         mode,
-      });
+      };
+
+      const slotId = slot?._id || slot?.id;
+
+      const result = isEditing
+        ? slotId
+          ? await updateDoctorSlot(slotId, input)
+          : { success: false, message: "Slot ID not found." }
+        : await createDoctorSlot(input);
 
       if (!result.success) {
-        setError(result.message || "Failed to create slot.");
-        toast.error(result.message || "Failed to create slot.");
+        setError(result.message || "Failed to save slot.");
+        toast.error(result.message || "Failed to save slot.");
         return;
       }
 
-      toast.success("Slot created successfully!", {
-        description: "Your consultation slot is now available.",
-      });
+      toast.success(
+        isEditing
+          ? "Slot updated successfully!"
+          : "Slot created successfully!",
+        {
+          description: isEditing
+            ? "Your consultation slot has been updated."
+            : "Your consultation slot is now available.",
+        }
+      );
 
       setIsOpen(false);
       resetForm();
@@ -126,15 +177,21 @@ export function SlotFormDialog() {
 
   return (
     <>
-      {/* Add New Slot */}
-      <Button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#3978ed] px-3.5 text-xs font-semibold text-white transition hover:bg-[#2865d8]"
-      >
-        <Plus size={16} />
-        Add New Slot
-      </Button>
+      {/* Add New Slot / Edit Slot Trigger */}
+      {trigger ? (
+        <span onClick={openDialog} className="inline-flex">
+          {trigger}
+        </span>
+      ) : (
+        <Button
+          type="button"
+          onClick={openDialog}
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#3978ed] px-3.5 text-xs font-semibold text-white transition hover:bg-[#2865d8]"
+        >
+          <Plus size={16} />
+          Add New Slot
+        </Button>
+      )}
 
       {isOpen && (
         <div
@@ -159,14 +216,18 @@ export function SlotFormDialog() {
             <div className="sticky top-0 z-10 flex shrink-0 items-start justify-between border-b border-border bg-background px-4 py-3.5">
               <div>
                 <div className="mb-2 flex size-8 items-center justify-center rounded-lg bg-[#3978ed]/10 text-[#3978ed]">
-                  <CalendarDays size={17} />
+                  {isEditing ? (
+                    <Pencil size={17} />
+                  ) : (
+                    <CalendarDays size={17} />
+                  )}
                 </div>
 
                 <h2
                   id="slot-dialog-title"
                   className="text-base font-bold text-foreground"
                 >
-                  Create New Slot
+                  {isEditing ? "Update Slot" : "Create New Slot"}
                 </h2>
 
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -426,12 +487,16 @@ export function SlotFormDialog() {
                 {isSubmitting ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />
-                    Creating...
+                    {isEditing ? "Updating..." : "Creating..."}
                   </>
                 ) : (
                   <>
-                    <Plus size={14} />
-                    Create Slot
+                    {isEditing ? (
+                      <Pencil size={14} />
+                    ) : (
+                      <Plus size={14} />
+                    )}
+                    {isEditing ? "Update Slot" : "Create Slot"}
                   </>
                 )}
               </Button>

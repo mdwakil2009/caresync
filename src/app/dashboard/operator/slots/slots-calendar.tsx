@@ -2,6 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   ChevronLeft,
@@ -13,16 +14,34 @@ import {
   CircleDashed,
   CheckCircle2,
   CalendarRange,
+  Pencil,
+  Trash2,
+  Loader2,
 } from "lucide-react";
 
-type Slot = {
-  _id?: string;
-  id?: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  fee: number;
-  mode: "online" | "in-person";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+import {
+  deleteDoctorSlot,
+} from "@/lib/actions/dashboard/operator.action";
+
+import {
+  SlotFormDialog,
+  type DoctorSlot,
+} from "./slot-form-dialog";
+
+type Slot = DoctorSlot & {
   status: string;
 };
 
@@ -134,8 +153,13 @@ function getStatusStyle(status: string) {
 }
 
 export function SlotsCalendar({ slots }: Props) {
+  const router = useRouter();
+
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedDate, setSelectedDate] = useState(getDhakaToday);
+
+  const [slotToDelete, setSlotToDelete] = useState<Slot | null>(null);
+  const [deletingSlotId, setDeletingSlotId] = useState<string | null>(null);
 
   const calendarDays = useMemo(
     () => getCalendarDays(monthOffset),
@@ -196,6 +220,43 @@ export function SlotsCalendar({ slots }: Props) {
 
     if (firstDay) {
       setSelectedDate(firstDay.date);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!slotToDelete) return;
+
+    const slotId = slotToDelete._id || slotToDelete.id;
+
+    if (!slotId) {
+      toast.error("Slot ID not found.");
+      return;
+    }
+
+    setDeletingSlotId(slotId);
+
+    try {
+      const result = await deleteDoctorSlot(slotId);
+
+      if (!result.success) {
+        toast.error(result.message || "Failed to delete slot.");
+        return;
+      }
+
+      toast.success("Slot deleted successfully!", {
+        description: "Your consultation slot has been removed.",
+      });
+
+      setSlotToDelete(null);
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong.",
+      );
+    } finally {
+      setDeletingSlotId(null);
     }
   };
 
@@ -459,7 +520,7 @@ export function SlotsCalendar({ slots }: Props) {
                     slot.id ||
                     `${slot.date}-${slot.startTime}-${index}`
                   }
-                  className="rounded-xl border border-border bg-background p-3.5 transition hover:border-[#3978ed]/40 hover:shadow-sm"
+                  className="group rounded-xl border border-border bg-background p-3.5 transition duration-200 hover:border-[#3978ed]/40 hover:shadow-md"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -506,6 +567,43 @@ export function SlotsCalendar({ slots }: Props) {
                       ৳{slot.fee}
                     </span>
                   </div>
+
+                  {/* Edit & Delete Actions */}
+                  {slot.status === "available" && (
+                    <div className="mt-3 flex items-center justify-between border-t border-dashed border-border pt-3">
+                      <span className="text-[10px] font-medium text-muted-foreground">
+                        Manage Slot
+                      </span>
+
+                      <div className="flex items-center gap-2">
+                        <SlotFormDialog
+                          slot={slot}
+                          trigger={
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1.5 rounded-lg border-[#3978ed]/20 px-2.5 text-[10px] font-semibold text-[#3978ed] transition hover:border-[#3978ed] hover:bg-[#3978ed]/[0.07] hover:text-[#3978ed]"
+                            >
+                              <Pencil size={12} />
+                              Edit
+                            </Button>
+                          }
+                        />
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSlotToDelete(slot)}
+                          className="h-8 gap-1.5 rounded-lg border-red-200 px-2.5 text-[10px] font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                        >
+                          <Trash2 size={12} />
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -528,6 +626,74 @@ export function SlotsCalendar({ slots }: Props) {
           )}
         </div>
       </div>
+
+      {/* Delete Confirmation Alert Dialog */}
+      <AlertDialog
+        open={Boolean(slotToDelete)}
+        onOpenChange={(open) => {
+          if (!open && !deletingSlotId) {
+            setSlotToDelete(null);
+          }
+        }}
+      >
+        <AlertDialogContent className="max-w-[400px] rounded-2xl p-5">
+          <AlertDialogHeader>
+            <div className="mb-2 flex size-11 items-center justify-center rounded-xl bg-red-50 text-red-600">
+              <Trash2 size={20} />
+            </div>
+
+            <AlertDialogTitle className="text-base font-bold">
+              Delete Consultation Slot?
+            </AlertDialogTitle>
+
+            <AlertDialogDescription className="text-xs leading-5">
+              Are you sure you want to delete this consultation slot?
+
+              {slotToDelete && (
+                <span className="mt-2 block rounded-lg border border-border bg-muted/40 p-3 text-xs font-medium text-foreground">
+                  {formatFullDate(slotToDelete.date)}
+                  <span className="mt-1 block text-muted-foreground">
+                    {formatTime(slotToDelete.startTime)} -{" "}
+                    {formatTime(slotToDelete.endTime)}
+                  </span>
+                </span>
+              )}
+
+              <span className="mt-2 block text-red-600">
+                This action cannot be undone.
+              </span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter className="mt-2 gap-2 sm:gap-2">
+            <AlertDialogCancel
+              disabled={Boolean(deletingSlotId)}
+              className="h-9 rounded-lg text-xs font-semibold"
+            >
+              Cancel
+            </AlertDialogCancel>
+
+            <Button
+              type="button"
+              disabled={Boolean(deletingSlotId)}
+              onClick={handleDelete}
+              className="h-9 gap-1.5 rounded-lg bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700"
+            >
+              {deletingSlotId ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 size={14} />
+                  Delete Slot
+                </>
+              )}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

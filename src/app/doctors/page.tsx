@@ -17,7 +17,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { getDoctors } from "@/lib/actions/doctor.action";
+
 
 import {
   Select,
@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getDoctors } from "@/lib/actions/dashboard/operator.action";
 
 type SearchParams = {
   search?: string;

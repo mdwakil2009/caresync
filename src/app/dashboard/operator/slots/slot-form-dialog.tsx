@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   Clock3,
@@ -9,7 +10,8 @@ import {
   Video,
   X,
   Plus,
-  IndianRupee,
+  Banknote,
+  Loader2,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -17,10 +19,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { createDoctorSlot } from "@/lib/actions/dashboard/operator.action";
+
 
 type ConsultationMode = "online" | "in-person";
 
 export function SlotFormDialog() {
+  const router = useRouter();
+
   const [isOpen, setIsOpen] = useState(false);
   const [date, setDate] = useState("");
   const [startTime, setStartTime] = useState("");
@@ -28,10 +34,36 @@ export function SlotFormDialog() {
   const [fee, setFee] = useState("");
   const [mode, setMode] = useState<ConsultationMode>("online");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const today = new Date().toLocaleDateString("en-CA");
+
+  const resetForm = () => {
+    setDate("");
+    setStartTime("");
+    setEndTime("");
+    setFee("");
+    setMode("online");
+    setError("");
+  };
+
+  const closeDialog = () => {
+    if (isSubmitting) return;
+
+    setIsOpen(false);
+    resetForm();
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
+
+    if (date < today) {
+      const message = "Please select today or a future date.";
+      setError(message);
+      toast.error(message);
+      return;
+    }
 
     if (startTime >= endTime) {
       const message = "End time must be later than start time.";
@@ -45,20 +77,51 @@ export function SlotFormDialog() {
       return;
     }
 
-    const message =
-      "Form validation successful. Database integration will be added in the next step.";
+    const consultationFee = Number(fee);
 
-    setError(message);
+    if (!Number.isFinite(consultationFee) || consultationFee <= 0) {
+      const message = "Please enter a valid consultation fee.";
+      setError(message);
+      toast.error(message);
+      return;
+    }
 
-    toast.success("Slot validation successful!", {
-      description:
-        "Your form is valid. Database integration will be added in the next step.",
-    });
-  };
+    setIsSubmitting(true);
 
-  const closeDialog = () => {
-    setIsOpen(false);
-    setError("");
+    try {
+      const result = await createDoctorSlot({
+        date,
+        startTime,
+        endTime,
+        fee: consultationFee,
+        mode,
+      });
+
+      if (!result.success) {
+        setError(result.message || "Failed to create slot.");
+        toast.error(result.message || "Failed to create slot.");
+        return;
+      }
+
+      toast.success("Slot created successfully!", {
+        description: "Your consultation slot is now available.",
+      });
+
+      setIsOpen(false);
+      resetForm();
+
+      router.refresh();
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Something went wrong.";
+
+      setError(message);
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -77,7 +140,12 @@ export function SlotFormDialog() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-3 backdrop-blur-[3px]"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeDialog();
+            if (
+              event.target === event.currentTarget &&
+              !isSubmitting
+            ) {
+              closeDialog();
+            }
           }}
         >
           {/* Dialog */}
@@ -111,6 +179,7 @@ export function SlotFormDialog() {
                 variant="ghost"
                 size="icon"
                 onClick={closeDialog}
+                disabled={isSubmitting}
                 aria-label="Close dialog"
                 className="size-7 rounded-lg text-muted-foreground hover:bg-muted"
               >
@@ -120,6 +189,7 @@ export function SlotFormDialog() {
 
             {/* Scrollable Form Body */}
             <form
+              id="slot-form"
               onSubmit={handleSubmit}
               className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5"
             >
@@ -141,7 +211,9 @@ export function SlotFormDialog() {
                   <Input
                     id="slot-date"
                     type="date"
+                    min={today}
                     required
+                    disabled={isSubmitting}
                     value={date}
                     onChange={(event) => setDate(event.target.value)}
                     className="h-9 rounded-lg border-border bg-background pl-9 text-[11px] focus-visible:border-[#3978ed] focus-visible:ring-[#3978ed]/10"
@@ -174,8 +246,11 @@ export function SlotFormDialog() {
                         id="start-time"
                         type="time"
                         required
+                        disabled={isSubmitting}
                         value={startTime}
-                        onChange={(event) => setStartTime(event.target.value)}
+                        onChange={(event) =>
+                          setStartTime(event.target.value)
+                        }
                         className="h-9 rounded-lg border-border bg-background pl-8 text-[11px] focus-visible:border-[#3978ed] focus-visible:ring-[#3978ed]/10"
                       />
                     </div>
@@ -199,8 +274,11 @@ export function SlotFormDialog() {
                         id="end-time"
                         type="time"
                         required
+                        disabled={isSubmitting}
                         value={endTime}
-                        onChange={(event) => setEndTime(event.target.value)}
+                        onChange={(event) =>
+                          setEndTime(event.target.value)
+                        }
                         className="h-9 rounded-lg border-border bg-background pl-8 text-[11px] focus-visible:border-[#3978ed] focus-visible:ring-[#3978ed]/10"
                       />
                     </div>
@@ -218,7 +296,7 @@ export function SlotFormDialog() {
                 </Label>
 
                 <div className="relative">
-                  <IndianRupee
+                  <Banknote
                     size={14}
                     className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                   />
@@ -228,6 +306,7 @@ export function SlotFormDialog() {
                     type="number"
                     min="1"
                     required
+                    disabled={isSubmitting}
                     placeholder="Enter fee in BDT"
                     value={fee}
                     onChange={(event) => setFee(event.target.value)}
@@ -251,6 +330,7 @@ export function SlotFormDialog() {
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={isSubmitting}
                     onClick={() => setMode("online")}
                     aria-pressed={mode === "online"}
                     className={`h-auto justify-start gap-2 rounded-lg p-2 text-left ${
@@ -283,6 +363,7 @@ export function SlotFormDialog() {
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={isSubmitting}
                     onClick={() => setMode("in-person")}
                     aria-pressed={mode === "in-person"}
                     className={`h-auto justify-start gap-2 rounded-lg p-2 text-left ${
@@ -316,19 +397,12 @@ export function SlotFormDialog() {
               {/* Validation Message */}
               {error && (
                 <p
-                  role="status"
-                  className={`rounded-lg px-2.5 py-2 text-[10px] leading-4 ${
-                    error.startsWith("Form validation")
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-red-50 text-red-600"
-                  }`}
+                  role="alert"
+                  className="rounded-lg bg-red-50 px-2.5 py-2 text-[10px] leading-4 text-red-600"
                 >
                   {error}
                 </p>
               )}
-
-              {/* Small Screen Actions */}
-              <div className="h-0 sm:hidden" />
             </form>
 
             {/* Sticky Footer */}
@@ -337,6 +411,7 @@ export function SlotFormDialog() {
                 type="button"
                 variant="outline"
                 onClick={closeDialog}
+                disabled={isSubmitting}
                 className="h-8 rounded-lg border-border px-4 text-[11px] font-semibold text-foreground hover:bg-muted"
               >
                 Cancel
@@ -345,14 +420,20 @@ export function SlotFormDialog() {
               <Button
                 type="submit"
                 form="slot-form"
-                onClick={(event) => {
-                  const form = event.currentTarget.form;
-                  form?.requestSubmit();
-                }}
+                disabled={isSubmitting}
                 className="h-8 gap-1.5 rounded-lg bg-[#3978ed] px-4 text-[11px] font-semibold text-white hover:bg-[#2865d8]"
               >
-                <Plus size={14} />
-                Validate Slot
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <Plus size={14} />
+                    Create Slot
+                  </>
+                )}
               </Button>
             </div>
           </div>

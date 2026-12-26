@@ -9,6 +9,7 @@ import type {
   AppointmentDoctorSummary,
   AppointmentRecord,
 } from "@/types/appointments";
+import { PatientPayment } from "@/types/dashboard/patient.types";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -867,6 +868,79 @@ export async function getMyAppointments(): Promise<{
       success: false,
       appointments: [],
       message: "We couldn't load your appointments right now.",
+    };
+  }
+}
+// G
+ // Get the logged-in patient's payment history from appointments.
+export async function getMyPaymentHistory(): Promise<{
+  success: boolean;
+  payments: PatientPayment[];
+  message?: string;
+}> {
+  try {
+    const tokenData = await auth.api.getToken({
+      headers: await headers(),
+    });
+
+    if (!tokenData?.token) {
+      return {
+        success: false,
+        payments: [],
+        message: "Please sign in as a patient to view your payments.",
+      };
+    }
+
+    const response = await fetch(`${BASE_URL}/api/appointments/my`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${tokenData.token}`,
+      },
+      cache: "no-store",
+    });
+
+    const data = await readJsonSafely<ApiPayload>(response);
+
+    if (response.ok && data?.success && Array.isArray(data.data)) {
+      const appointments = data.data as AppointmentRecord[];
+
+      const payments: PatientPayment[] = appointments
+        .filter((appointment) => appointment.paymentStatus === "Paid")
+        .map((appointment) => ({
+          id: appointment._id,
+          reference:
+            appointment.bookingReference || appointment._id,
+          description: appointment.doctor?.name
+            ? `Consultation with ${appointment.doctor.name}`
+            : "Consultation payment",
+          amount: appointment.paidAmount ?? appointment.fee,
+          currency: "BDT",
+          status: "paid",
+          createdAt: String(
+            appointment.paidAt ||
+              appointment.createdAt ||
+              appointment.date,
+          ),
+        }));
+
+      return {
+        success: true,
+        payments,
+      };
+    }
+
+    return {
+      success: false,
+      payments: [],
+      message: data?.message || "We couldn't load your payment history.",
+    };
+  } catch (error) {
+    console.error("Get My Payment History Error:", error);
+
+    return {
+      success: false,
+      payments: [],
+      message: "We couldn't load your payment history.",
     };
   }
 }

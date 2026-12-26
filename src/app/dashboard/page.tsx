@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { getDashboardPath, normalizeSessionRole } from "@/config/dashboard";
 import { useSession } from "@/lib/auth-client";
-import { DashboardShellSkeleton } from "@/components/dashboard/shared/DashboardLoading";
+import DashboardShellSkeleton from "@/components/dashboard/shared/DashboardLoading";
 
 /**
  * `/dashboard` resolves each visitor to their own role dashboard based on

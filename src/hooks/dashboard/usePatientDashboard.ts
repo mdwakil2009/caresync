@@ -1,5 +1,5 @@
+
 import {
-  Activity,
   CalendarDays,
   CheckCircle2,
   Clock3,
@@ -82,9 +82,7 @@ function createEmptyStats(): PatientDashboardState["stats"] {
   ];
 }
 
-function createRecentActivity(
-  appointments: AppointmentRecord[],
-) {
+function createRecentActivity(appointments: AppointmentRecord[]) {
   return appointments
     .flatMap((appointment) => {
       const doctorName = appointment.doctor?.name
@@ -154,7 +152,7 @@ export async function getPatientDashboard(): Promise<PatientDashboardState> {
     const appointments = result.appointments;
     const now = Date.now();
 
-    const upcomingAppointments: PatientAppointment[] = appointments
+    const upcomingRecords = appointments
       .filter((appointment) => {
         const status = normalizeStatus(appointment.status);
         const endTimestamp = getSlotEndTimestamp(
@@ -173,7 +171,11 @@ export async function getPatientDashboard(): Promise<PatientDashboardState> {
         (a, b) =>
           getSlotStartTimestamp(a.date, a.startTime) -
           getSlotStartTimestamp(b.date, b.startTime),
-      )
+      );
+
+    const upcomingCount = upcomingRecords.length;
+
+    const upcomingAppointments: PatientAppointment[] = upcomingRecords
       .slice(0, 4)
       .map((appointment) => {
         const startTimestamp = getSlotStartTimestamp(
@@ -224,7 +226,7 @@ export async function getPatientDashboard(): Promise<PatientDashboardState> {
       },
       {
         title: "Upcoming",
-        value: upcomingAppointments.length.toLocaleString("en-BD"),
+        value: upcomingCount.toLocaleString("en-BD"),
         description: "Consultations scheduled ahead.",
         icon: Clock3,
         tone: "blue",

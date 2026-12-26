@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
@@ -52,6 +51,10 @@ export const auth = betterAuth({
         input: false,
       },
       phone: {
+        type: "string",
+        required: false,
+      },
+      bio: {
         type: "string",
         required: false,
       },

@@ -78,3 +78,27 @@ export type AdminDashboardState = {
   recentActivity: DashboardActivityItem[];
   isLoading: boolean;
 };
+export type AdminDoctorVerificationResponse = {
+  id: string;
+  userId: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    image: string | null;
+    role: "User" | "Operator" | "Admin";
+    doctorStatus: string | null;
+  } | null;
+  degree: string;
+  specialization: string;
+  bmdcNumber: string;
+  experience: number;
+  consultationFee: number;
+  clinicName: string;
+  clinicAddress: string;
+  bio: string;
+  status: "pending" | "approved" | "rejected";
+  isVerified: boolean;
+  createdAt: string;
+  updatedAt: string;
+};

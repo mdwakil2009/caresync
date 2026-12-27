@@ -2,6 +2,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { ElementType, ReactNode, ChangeEvent, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
@@ -35,27 +36,112 @@ import {
   updateMyDoctorProfile,
 } from "@/lib/actions/dashboard/profile.action";
 
-type DoctorProfileFormProps = {
-  doctor: {
-    id: string;
-    degree: string;
-    specialization: string;
-    bmdcNumber: string;
-    experience: number;
-    consultationFee: number;
-    clinicName: string;
-    clinicAddress: string;
-    bio?: string;
-    status: string;
-    isVerified: boolean;
-    user?: {
-      name: string;
-      email: string;
-      image?: string | null;
-      phone?: string;
-    };
+type DoctorProfile = {
+  id: string;
+  degree: string;
+  specialization: string;
+  bmdcNumber: string;
+  experience: number;
+  consultationFee: number;
+  clinicName: string;
+  clinicAddress: string;
+  bio?: string;
+  status: string;
+  isVerified: boolean;
+  user?: {
+    name: string;
+    email: string;
+    image?: string | null;
+    phone?: string;
   };
 };
+
+type DoctorProfileFormProps = {
+  doctor: DoctorProfile;
+};
+
+type SectionHeadingProps = {
+  icon: ElementType;
+  title: string;
+  description: string;
+  number: string;
+};
+
+type FieldLabelProps = {
+  htmlFor: string;
+  icon: ElementType;
+  children: ReactNode;
+  required?: boolean;
+  suffix?: ReactNode;
+};
+
+const inputClass =
+  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-[#193F5B] shadow-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-[#378A88] focus-visible:ring-4 focus-visible:ring-[#378A88]/10 disabled:bg-slate-50 disabled:opacity-100";
+
+const sectionClass =
+  "rounded-2xl border border-[#E5ECE9] bg-white p-5 shadow-[0_2px_12px_rgba(25,63,91,0.025)] sm:p-7";
+
+function SectionHeading({
+  icon: Icon,
+  title,
+  description,
+  number,
+}: SectionHeadingProps) {
+  return (
+    <div className="mb-7 flex items-start gap-4 border-b border-slate-100 pb-5">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4F0] text-[#0D6046]">
+        <Icon className="size-5" />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-base font-bold tracking-tight text-[#193F5B] sm:text-lg">
+            {title}
+          </h3>
+
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold tracking-wider text-slate-400">
+            {number}
+          </span>
+        </div>
+
+        <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
+          {description}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function FieldLabel({
+  htmlFor,
+  icon: Icon,
+  children,
+  required = false,
+  suffix,
+}: FieldLabelProps) {
+  return (
+    <div className="mb-2.5 flex min-h-5 items-center justify-between gap-2">
+      <label
+        htmlFor={htmlFor}
+        className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-[#193F5B]"
+      >
+        <Icon className="size-4 shrink-0 text-[#378A88]" />
+        <span>{children}</span>
+        {required && <span className="text-red-500">*</span>}
+      </label>
+
+      {suffix}
+    </div>
+  );
+}
+
+function FormField({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return <div className="min-w-0">{children}</div>;
+}
 
 export default function DoctorProfileForm({
   doctor,
@@ -101,7 +187,7 @@ export default function DoctorProfileForm({
     .join("");
 
   const handleImageChange = async (
-    event: React.ChangeEvent<HTMLInputElement>,
+    event: ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
 
@@ -142,9 +228,7 @@ export default function DoctorProfileForm({
     }
   };
 
-  const handleSubmit = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!name.trim()) {
@@ -236,76 +320,16 @@ export default function DoctorProfileForm({
         ? "border-red-200 bg-red-50 text-red-600"
         : "border-amber-200 bg-amber-50 text-amber-700";
 
-  const inputClass =
-    "h-12 rounded-xl border-slate-200 bg-white px-4 text-sm text-[#193F5B] shadow-none transition placeholder:text-slate-400 focus-visible:border-[#378A88] focus-visible:ring-4 focus-visible:ring-[#378A88]/10";
-
-  const sectionClass =
-    "rounded-2xl border border-[#E5ECE9] bg-white p-5 sm:p-7";
-
-  const SectionHeading = ({
-    icon: Icon,
-    title,
-    description,
-    number,
-  }: {
-    icon: React.ElementType;
-    title: string;
-    description: string;
-    number: string;
-  }) => (
-    <div className="mb-7 flex items-start gap-4">
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4F0] text-[#0D6046]">
-        <Icon className="size-5" />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-lg font-bold tracking-tight text-[#193F5B]">
-            {title}
-          </h3>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold tracking-wider text-slate-400">
-            {number}
-          </span>
-        </div>
-        <p className="mt-1 text-sm leading-6 text-slate-500">
-          {description}
-        </p>
-      </div>
-    </div>
-  );
-
-  const FieldLabel = ({
-    htmlFor,
-    icon: Icon,
-    children,
-    required = false,
-  }: {
-    htmlFor: string;
-    icon: React.ElementType;
-    children: React.ReactNode;
-    required?: boolean;
-  }) => (
-    <label
-      htmlFor={htmlFor}
-      className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold text-[#193F5B]"
-    >
-      <Icon className="size-4 text-[#378A88]" />
-      {children}
-      {required && <span className="text-red-500">*</span>}
-    </label>
-  );
-
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-7 pb-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 pb-8 sm:space-y-7">
       {/* Profile Header */}
-      <div className="overflow-hidden rounded-2xl border border-[#DCEAE5] bg-white">
+      <div className="overflow-hidden rounded-2xl border border-[#DCEAE5] bg-white shadow-[0_4px_24px_rgba(25,63,91,0.04)]">
         <div className="relative h-32 overflow-hidden bg-[#193F5B] sm:h-40">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(55,138,136,0.45),transparent_35%),linear-gradient(115deg,#193F5B,#0D6046)]" />
           <div className="absolute -right-8 -top-24 size-64 rounded-full border border-white/10" />
           <div className="absolute -right-2 -top-16 size-48 rounded-full border border-white/10" />
-          <div className="absolute bottom-0 left-8 h-px w-36 bg-white/20" />
 
-          <div className="absolute left-6 top-6 flex items-center gap-2 text-xs font-semibold tracking-[0.15em] text-white/70 sm:left-8">
+          <div className="absolute left-6 top-6 flex items-center gap-2 text-[11px] font-semibold tracking-[0.15em] text-white/75 sm:left-8">
             <Stethoscope className="size-4" />
             CARESYNC / DOCTOR PROFILE
           </div>
@@ -364,6 +388,7 @@ export default function DoctorProfileForm({
                   <BriefcaseMedical className="size-3.5 text-[#378A88]" />
                   {specialization || "Medical Professional"}
                 </span>
+
                 <span className="inline-flex items-center gap-1.5">
                   <GraduationCap className="size-3.5 text-[#378A88]" />
                   {degree || "Qualification"}
@@ -396,6 +421,7 @@ export default function DoctorProfileForm({
                 <ImagePlus className="size-4" />
                 {isUploading ? "Uploading photo..." : "Change profile photo"}
               </button>
+
               <p className="mt-1 text-[11px] text-slate-400">
                 JPG or PNG · Maximum 5MB
               </p>
@@ -419,7 +445,7 @@ export default function DoctorProfileForm({
           />
 
           <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
-            <div>
+            <FormField>
               <FieldLabel htmlFor="doctor-name" icon={UserRound} required>
                 Full Name
               </FieldLabel>
@@ -432,9 +458,9 @@ export default function DoctorProfileForm({
                 maxLength={100}
                 className={inputClass}
               />
-            </div>
+            </FormField>
 
-            <div>
+            <FormField>
               <FieldLabel htmlFor="doctor-email" icon={Mail}>
                 Email Address
               </FieldLabel>
@@ -443,14 +469,14 @@ export default function DoctorProfileForm({
                 type="email"
                 value={doctor.user?.email || ""}
                 disabled
-                className="h-12 rounded-xl border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 shadow-none disabled:cursor-not-allowed disabled:opacity-100"
+                className={inputClass}
               />
               <p className="mt-2 text-[11px] text-slate-400">
                 Registered email cannot be changed here.
               </p>
-            </div>
+            </FormField>
 
-            <div className="md:col-span-2">
+            <FormField>
               <FieldLabel htmlFor="doctor-phone" icon={Phone}>
                 Phone Number
               </FieldLabel>
@@ -462,7 +488,7 @@ export default function DoctorProfileForm({
                 placeholder="Enter your phone number"
                 className={inputClass}
               />
-            </div>
+            </FormField>
           </div>
         </section>
 
@@ -476,7 +502,7 @@ export default function DoctorProfileForm({
           />
 
           <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
-            <div>
+            <FormField>
               <FieldLabel htmlFor="doctor-degree" icon={GraduationCap} required>
                 Medical Degree
               </FieldLabel>
@@ -489,9 +515,9 @@ export default function DoctorProfileForm({
                 maxLength={150}
                 className={inputClass}
               />
-            </div>
+            </FormField>
 
-            <div>
+            <FormField>
               <FieldLabel
                 htmlFor="doctor-specialization"
                 icon={Stethoscope}
@@ -508,9 +534,9 @@ export default function DoctorProfileForm({
                 maxLength={150}
                 className={inputClass}
               />
-            </div>
+            </FormField>
 
-            <div>
+            <FormField>
               <FieldLabel htmlFor="doctor-bmdc" icon={Award} required>
                 BMDC Registration Number
               </FieldLabel>
@@ -523,9 +549,9 @@ export default function DoctorProfileForm({
                 maxLength={100}
                 className={inputClass}
               />
-            </div>
+            </FormField>
 
-            <div>
+            <FormField>
               <FieldLabel htmlFor="doctor-experience" icon={Clock3} required>
                 Years of Experience
               </FieldLabel>
@@ -539,15 +565,22 @@ export default function DoctorProfileForm({
                 required
                 className={inputClass}
               />
-            </div>
+            </FormField>
 
-            <div className="md:col-span-2">
-              <FieldLabel htmlFor="doctor-fee" icon={Wallet} required>
+            <FormField>
+              <FieldLabel
+                htmlFor="doctor-fee"
+                icon={Wallet}
+                required
+                suffix={
+                  <span className="text-[11px] font-medium text-slate-400">
+                    BDT (৳)
+                  </span>
+                }
+              >
                 Consultation Fee
-                <span className="ml-auto text-[11px] font-medium text-slate-400">
-                  BDT (৳)
-                </span>
               </FieldLabel>
+
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#378A88]">
                   ৳
@@ -563,7 +596,7 @@ export default function DoctorProfileForm({
                   className={`${inputClass} pl-9`}
                 />
               </div>
-            </div>
+            </FormField>
           </div>
         </section>
 
@@ -577,7 +610,7 @@ export default function DoctorProfileForm({
           />
 
           <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
-            <div>
+            <FormField>
               <FieldLabel htmlFor="doctor-clinic" icon={Building2} required>
                 Clinic / Hospital Name
               </FieldLabel>
@@ -590,9 +623,9 @@ export default function DoctorProfileForm({
                 maxLength={150}
                 className={inputClass}
               />
-            </div>
+            </FormField>
 
-            <div>
+            <FormField>
               <FieldLabel htmlFor="doctor-address" icon={MapPin} required>
                 Clinic Address
               </FieldLabel>
@@ -605,7 +638,7 @@ export default function DoctorProfileForm({
                 maxLength={250}
                 className={inputClass}
               />
-            </div>
+            </FormField>
           </div>
         </section>
 
@@ -626,6 +659,7 @@ export default function DoctorProfileForm({
               >
                 About You
               </label>
+
               <span className="text-xs font-medium tabular-nums text-slate-400">
                 {bio.length}/500
               </span>
@@ -638,7 +672,7 @@ export default function DoctorProfileForm({
               placeholder="Write a short professional introduction about your medical experience, expertise and approach to patient care..."
               rows={6}
               maxLength={500}
-              className="min-h-36 resize-y rounded-xl border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-[#193F5B] shadow-none placeholder:text-slate-400 focus-visible:border-[#378A88] focus-visible:ring-4 focus-visible:ring-[#378A88]/10"
+              className="min-h-36 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-[#193F5B] shadow-none placeholder:text-slate-400 transition-all focus-visible:border-[#378A88] focus-visible:ring-4 focus-visible:ring-[#378A88]/10"
             />
           </div>
         </section>
@@ -649,6 +683,7 @@ export default function DoctorProfileForm({
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0D6046]">
               <ShieldCheck className="size-5" />
             </div>
+
             <div>
               <p className="text-sm font-bold text-[#193F5B]">
                 Your profile is protected

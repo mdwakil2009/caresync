@@ -183,3 +183,135 @@ export async function uploadProfileImage(formData: FormData) {
     };
   }
 }
+export type UpdateDoctorProfileInput = {
+  degree: string;
+  specialization: string;
+  bmdcNumber: string;
+  experience: number;
+  consultationFee: number;
+  clinicName: string;
+  clinicAddress: string;
+  bio: string;
+};
+
+export async function updateMyDoctorProfile(
+  input: UpdateDoctorProfileInput,
+) {
+  try {
+    const requestHeaders = await headers();
+
+    const session = await auth.api
+      .getSession({ headers: requestHeaders })
+      .catch(() => null);
+
+    if (!session?.user) {
+      return {
+        success: false,
+        message: "Please sign in to update your doctor profile.",
+      };
+    }
+
+    const tokenData = await auth.api.getToken({
+      headers: requestHeaders,
+    });
+
+    if (!tokenData?.token) {
+      return {
+        success: false,
+        message: "Authentication token not found. Please login again.",
+      };
+    }
+
+    const response = await fetch(`${BASE_URL}/api/doctors/profile`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenData.token}`,
+      },
+      body: JSON.stringify(input),
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      return {
+        success: false,
+        message: data.message || "Failed to update doctor profile.",
+      };
+    }
+
+    return {
+      success: true,
+      message: data.message || "Doctor profile updated successfully.",
+      doctor: data.doctor,
+    };
+  } catch (error) {
+    console.error("Update Doctor Profile Error:", error);
+
+    return {
+      success: false,
+      message: "Failed to update doctor profile. Please try again.",
+    };
+  }
+}
+export async function getMyDoctorProfile() {
+  try {
+    const requestHeaders = await headers();
+
+    const session = await auth.api
+      .getSession({ headers: requestHeaders })
+      .catch(() => null);
+
+    if (!session?.user) {
+      return {
+        success: false,
+        message: "Please sign in to view your doctor profile.",
+        doctor: null,
+      };
+    }
+
+    const tokenData = await auth.api.getToken({
+      headers: requestHeaders,
+    });
+
+    if (!tokenData?.token) {
+      return {
+        success: false,
+        message: "Authentication token not found. Please login again.",
+        doctor: null,
+      };
+    }
+
+    const response = await fetch(`${BASE_URL}/api/doctors/profile`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${tokenData.token}`,
+      },
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      return {
+        success: false,
+        message: data.message || "Failed to fetch doctor profile.",
+        doctor: null,
+      };
+    }
+
+    return {
+      success: true,
+      doctor: data.doctor,
+    };
+  } catch (error) {
+    console.error("Get Doctor Profile Error:", error);
+
+    return {
+      success: false,
+      message: "Failed to fetch doctor profile.",
+      doctor: null,
+    };
+  }
+}

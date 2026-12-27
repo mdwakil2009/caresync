@@ -48,15 +48,20 @@ export type AdminAppointmentRecord = {
   status: "pending" | "confirmed" | "completed" | "cancelled";
 };
 
-/** Shape of a platform transaction once payments are connected. */
+/** Shape of a platform payment transaction from the backend. */
 export type AdminTransaction = {
-  id: string;
-  reference: string;
+  _id: string;
+  appointmentId: string;
+  bookingReference: string;
+  patientName: string;
+  doctorId: string | null;
   amount: number;
   currency: string;
-  method: string;
-  status: "pending" | "completed" | "refunded";
-  createdAt: string;
+  paymentStatus: string;
+  transactionId: string | null;
+  stripeSessionId: string | null;
+  paidAt: string | null;
+  createdAt: string | null;
 };
 
 /** Shape of a clinical department once departments are managed. */
@@ -78,6 +83,7 @@ export type AdminDashboardState = {
   recentActivity: DashboardActivityItem[];
   isLoading: boolean;
 };
+
 export type AdminDoctorVerificationResponse = {
   id: string;
   userId: string;

@@ -1,5 +1,6 @@
 
 import { authClient } from "@/lib/auth-client";
+import type { AdminTransaction } from "@/types/dashboard/admin.types";
 
 export type AdminAnalyticsData = {
   totalUsers: number;
@@ -41,4 +42,33 @@ export async function getAdminAnalytics(): Promise<AdminAnalyticsData> {
   }
 
   return result.data as AdminAnalyticsData;
+}
+
+export async function getAllPaymentsForAdmin(): Promise<AdminTransaction[]> {
+  if (!API_URL) {
+    throw new Error("Backend API URL is not configured.");
+  }
+
+  const { data, error } = await authClient.token();
+
+  if (error || !data?.token) {
+    throw new Error("Unable to retrieve authentication token.");
+  }
+
+  const response = await fetch(`${API_URL}/api/appointments/admin/payments` ,{
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${data.token}`,
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Failed to load payment transactions.");
+  }
+
+  return result.data as AdminTransaction[];
 }

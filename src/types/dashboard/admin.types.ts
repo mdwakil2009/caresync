@@ -64,18 +64,6 @@ export type AdminTransaction = {
   createdAt: string | null;
 };
 
-/** Shape of a clinical department once departments are managed. */
-export type AdminDepartment = {
-  id: string;
-  name: string;
-  specialists: number;
-  isActive: boolean;
-};
-
-/**
- * State consumed by the admin overview page.
- * Arrays stay empty until the real data layer is connected — no mock data.
- */
 export type AdminDashboardState = {
   stats: DashboardStat[];
   pendingVerifications: AdminVerificationRequest[];
@@ -105,6 +93,16 @@ export type AdminDoctorVerificationResponse = {
   bio: string;
   status: "pending" | "approved" | "rejected";
   isVerified: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+/** Shape of a clinical department managed by admin. */
+export type AdminDepartment = {
+  _id: string;
+  name: string;
+  description: string;
+  specialists: number;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 };

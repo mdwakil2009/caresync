@@ -944,3 +944,50 @@ export async function getMyPaymentHistory(): Promise<{
     };
   }
 }
+// Get logged-in doctor's patients
+export async function getMyPatients() {
+  try {
+    const tokenData = await auth.api.getToken({
+      headers: await headers(),
+    });
+
+    if (!tokenData?.token) {
+      throw new Error("Authentication token not found. Please login again.");
+    }
+
+    const response = await fetch(
+      `${BASE_URL}/api/appointments/my-patients`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${tokenData.token}`,
+        },
+        cache: "no-store",
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to fetch patients.");
+    }
+
+    return {
+      success: true,
+      patients: data.data || [],
+      count: data.data?.length || 0,
+    };
+  } catch (error) {
+    console.error("Get My Patients Error:", error);
+
+    return {
+      success: false,
+      patients: [],
+      count: 0,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch patients.",
+    };
+  }
+}

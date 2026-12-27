@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
 
-import DashboardProfileTabs from "@/components/dashboard/shared/DashboardProfileTabs";
+import type { Metadata } from "next";
+import AdminProfileContent from "./AdminProfileContent";
+
 
 export const metadata: Metadata = {
   title: "My Profile",
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminProfilePage() {
-  return <DashboardProfileTabs role="admin" />;
+  return <AdminProfileContent />;
 }

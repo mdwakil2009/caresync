@@ -991,3 +991,68 @@ export async function getMyPatients() {
     };
   }
 }
+// Get logged-in doctor's earnings and analytics
+export async function getOperatorAnalytics() {
+  try {
+    const tokenData = await auth.api.getToken({
+      headers: await headers(),
+    });
+
+    if (!tokenData?.token) {
+      throw new Error("Authentication token not found. Please login again.");
+    }
+
+    const response = await fetch(
+      `${BASE_URL}/api/appointments/analytics/operator`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${tokenData.token}`,
+        },
+        cache: "no-store",
+      },
+    );
+
+    const data = await readJsonSafely<{
+      success: boolean;
+      message?: string;
+      data?: {
+        totalAppointments: number;
+        totalRevenue: number;
+        monthlyAppointments: {
+          year: number;
+          month: number;
+          total: number;
+        }[];
+      };
+    }>(response);
+
+    if (!response.ok || !data?.success) {
+      throw new Error(data?.message || "Failed to fetch operator analytics.");
+    }
+
+    return {
+      success: true,
+      analytics: data.data || {
+        totalAppointments: 0,
+        totalRevenue: 0,
+        monthlyAppointments: [],
+      },
+    };
+  } catch (error) {
+    console.error("Get Operator Analytics Error:", error);
+
+    return {
+      success: false,
+      analytics: {
+        totalAppointments: 0,
+        totalRevenue: 0,
+        monthlyAppointments: [],
+      },
+      message:
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch operator analytics.",
+    };
+  }
+}

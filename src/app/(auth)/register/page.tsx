@@ -193,7 +193,7 @@
       try {
         const { error } = await signIn.social({
           provider: "google",
-          callbackURL: "/dashboard",
+          callbackURL: "/",
         });
 
         if (error) {

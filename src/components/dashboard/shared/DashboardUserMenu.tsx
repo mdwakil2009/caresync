@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -47,63 +46,71 @@ export default function DashboardUserMenu({
     <DropdownMenu>
       {/* User Trigger */}
       <DropdownMenuTrigger
-        className="group flex items-center gap-2 rounded-lg border border-transparent p-1 pr-2 outline-none transition-colors duration-200 hover:border-slate-200 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand/30 data-popup-open:border-slate-200 data-popup-open:bg-slate-50"
+        className="group flex items-center gap-2.5 rounded-2xl border border-transparent p-1 pr-1 outline-none transition-all duration-200 hover:border-[#e2ecec] hover:bg-[#f6fafa] focus-visible:ring-2 focus-visible:ring-[#378a88]/35 data-popup-open:border-[#e2ecec] data-popup-open:bg-[#f6fafa] sm:pr-2.5"
         aria-label="Open account menu"
       >
-        <Avatar className="size-8 border border-slate-200">
-          {user.image ? (
-            <AvatarImage src={user.image} alt={user.name} />
-          ) : null}
-          <AvatarFallback className="bg-brand/10 text-[11px] font-bold text-brand">
-            {getInitials(user.name)}
-          </AvatarFallback>
-        </Avatar>
+        <span className="relative">
+          <Avatar className="size-9 border-2 border-white shadow-[0_8px_18px_-10px_rgba(25,63,91,0.5)] ring-1 ring-[#dce9e9]">
+            {user.image ? (
+              <AvatarImage src={user.image} alt={user.name} />
+            ) : null}
+            <AvatarFallback className="bg-[#eaf3f3] text-[11px] font-bold text-[#193f5b]">
+              {getInitials(user.name)}
+            </AvatarFallback>
+          </Avatar>
+          <span
+            className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-400"
+            aria-hidden="true"
+          />
+        </span>
 
         {showName && (
           <span className="hidden min-w-0 text-left xl:block">
-            <span className="block truncate text-xs font-semibold leading-tight text-slate-800">
+            <span className="block truncate text-[12.5px] leading-tight font-semibold text-[#16303f]">
               {getFirstName(user.name)}
             </span>
-            <span className="mt-0.5 block truncate text-[10px] text-slate-500">
+            <span className="mt-0.5 block truncate text-[10.5px] font-medium text-[#6b838e]">
               {config.label}
             </span>
           </span>
         )}
 
-        <ChevronDown
-          className="hidden size-3 shrink-0 text-slate-400 transition-transform duration-200 group-data-popup-open:rotate-180 sm:block"
-          aria-hidden="true"
-        />
+        <span className="hidden size-6 items-center justify-center rounded-lg bg-[#f3f8f8] text-[#7b929d] transition-colors group-hover:bg-white sm:flex">
+          <ChevronDown
+            className="size-3.5 shrink-0 transition-transform duration-200 group-data-popup-open:rotate-180"
+            aria-hidden="true"
+          />
+        </span>
       </DropdownMenuTrigger>
 
       {/* Dropdown Panel */}
       <DropdownMenuContent
         align={align}
-        sideOffset={8}
-        className="w-[250px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/8 duration-150"
+        sideOffset={10}
+        className="w-[276px] rounded-2xl border-[#e2ecec] p-2"
       >
         {/* Profile Information */}
-        <DropdownMenuLabel className="rounded-lg bg-slate-50 p-2.5 font-normal">
-          <div className="flex items-center gap-2.5">
-            <Avatar className="size-10 shrink-0 border border-white shadow-sm ring-1 ring-slate-200">
+        <DropdownMenuLabel className="rounded-xl border border-[#e2ecec] bg-gradient-to-br from-[#f6fafa] to-[#eaf3f3] p-3 font-normal">
+          <div className="flex items-center gap-3">
+            <Avatar className="size-11 shrink-0 border-2 border-white shadow-sm ring-1 ring-[#dce9e9]">
               {user.image ? (
                 <AvatarImage src={user.image} alt={user.name} />
               ) : null}
-              <AvatarFallback className="bg-brand/10 text-xs font-bold text-brand">
+              <AvatarFallback className="bg-[#eaf3f3] text-xs font-bold text-[#193f5b]">
                 {getInitials(user.name)}
               </AvatarFallback>
             </Avatar>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-slate-900">
+              <p className="truncate text-[13px] font-semibold text-[#16303f]">
                 {user.name}
               </p>
-              <p className="mt-0.5 truncate text-[10px] text-slate-500">
+              <p className="mt-0.5 truncate text-[11px] text-[#6b838e]">
                 {user.email}
               </p>
 
               <span
-                className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold ring-1 ${config.badgeClassName}`}
+                className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${config.badgeClassName}`}
               >
                 <config.roleIcon className="size-2.5" aria-hidden="true" />
                 {config.label}
@@ -113,51 +120,55 @@ export default function DashboardUserMenu({
         </DropdownMenuLabel>
 
         {/* Account Section */}
-        <div className="p-1.5">
-          <p className="px-2 pb-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="p-1 pt-2">
+          <p className="px-2.5 pb-1.5 text-[10px] font-bold tracking-[0.12em] text-[#8aa0aa] uppercase">
             Account
           </p>
 
           <DropdownMenuItem
             render={<Link href={profileHref} />}
-            className="group/item flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-xs font-medium text-slate-700 outline-none transition-colors hover:bg-brand/5 focus:bg-brand/5 focus:text-brand"
+            className="group/item flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-[13px] font-medium text-[#35505e] outline-none transition-colors hover:bg-[#eaf3f3] focus:bg-[#eaf3f3] focus:text-[#193f5b]"
           >
-            <span className="flex size-7 items-center justify-center rounded-md bg-slate-100 text-slate-500 transition-colors group-hover/item:bg-brand/10 group-hover/item:text-brand">
-              <UserRound className="size-3.5" />
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#f1f7f7] text-[#5c7482] transition-colors group-hover/item:bg-white group-hover/item:text-[#2c706e] group-hover/item:shadow-sm">
+              <UserRound className="size-4" />
             </span>
 
             <span className="flex-1">Profile Settings</span>
 
-            <ArrowUpRight className="size-3 text-slate-300 transition-colors group-hover/item:text-brand" />
+            <ArrowUpRight className="size-3.5 text-[#a4b7be] transition-colors group-hover/item:text-[#2c706e]" />
           </DropdownMenuItem>
         </div>
 
-        <DropdownMenuSeparator className="mx-1 bg-slate-100" />
+        <DropdownMenuSeparator className="mx-1 bg-[#eef4f4]" />
 
         {/* Account Security */}
-        <div className="flex items-center gap-2 px-2.5 py-2">
-          <ShieldCheck className="size-3.5 text-brand" />
-          <span className="text-[10px] font-medium text-slate-500">
+        <div className="flex items-center gap-2 px-3 py-2.5">
+          <ShieldCheck className="size-4 text-[#2c706e]" />
+          <span className="text-[11px] font-medium text-[#6b838e]">
             CareSync Account
           </span>
+          <span
+            className="ml-auto size-1.5 rounded-full bg-emerald-400"
+            aria-hidden="true"
+          />
         </div>
 
-        <DropdownMenuSeparator className="mx-1 bg-slate-100" />
+        <DropdownMenuSeparator className="mx-1 bg-[#eef4f4]" />
 
         {/* Logout */}
-        <div className="p-1.5">
+        <div className="p-1 pt-2">
           <DropdownMenuItem
             variant="destructive"
             disabled={isLoggingOut}
             onClick={() => logout()}
-            className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-xs font-semibold text-red-600 outline-none transition-colors hover:bg-red-50 focus:bg-red-50 focus:text-red-600"
+            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-[13px] font-semibold text-red-600 outline-none transition-colors hover:bg-red-50 focus:bg-red-50 focus:text-red-600"
           >
-            <span className="flex size-7 items-center justify-center rounded-md bg-red-50 text-red-500">
-              <LogOut className="size-3.5" />
+            <span className="flex size-8 items-center justify-center rounded-lg bg-red-50 text-red-500">
+              <LogOut className="size-4" />
             </span>
 
             <span className="flex-1">
-              {isLoggingOut ? "Logging out…" : "Log out"}
+              {isLoggingOut ? "Logging out..." : "Log out"}
             </span>
           </DropdownMenuItem>
         </div>

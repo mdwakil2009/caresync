@@ -1,7 +1,7 @@
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 import "./globals.css";
 
@@ -43,6 +43,8 @@ export default function RootLayout({
           position="top-right"
           richColors
           closeButton
+          offset={20}
+          mobileOffset={14}
         />
       </body>
     </html>

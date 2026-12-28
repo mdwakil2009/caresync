@@ -13,7 +13,7 @@ const TabsList = React.forwardRef<
   <BaseTabs.List
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-start gap-1 rounded-lg bg-slate-100 p-1",
+      "inline-flex items-center justify-start gap-1 rounded-xl border border-[#e2ecec] bg-[#eaf3f3]/70 p-1",
       className,
     )}
     {...props}
@@ -28,9 +28,9 @@ const TabsTrigger = React.forwardRef<
   <BaseTabs.Tab
     ref={ref}
     className={cn(
-      "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md px-4 text-sm font-medium text-slate-600 transition-colors",
-      "hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 disabled:pointer-events-none disabled:opacity-50",
-      "[&[data-active]]:bg-white [&[data-active]]:text-slate-900 [&[data-active]]:shadow-sm",
+      "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg px-4 text-[13px] font-medium text-[#5c7482] transition-all duration-200",
+      "hover:text-[#193f5b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378a88]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:pointer-events-none disabled:opacity-50",
+      "[&[data-active]]:bg-white [&[data-active]]:font-semibold [&[data-active]]:text-[#193f5b] [&[data-active]]:shadow-[0_6px_16px_-10px_rgba(25,63,91,0.45)]",
       className,
     )}
     {...props}
@@ -45,7 +45,7 @@ const TabsContent = React.forwardRef<
   <BaseTabs.Panel
     ref={ref}
     className={cn(
-      "mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+      "mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378a88]/40",
       className,
     )}
     {...props}

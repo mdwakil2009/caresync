@@ -76,10 +76,10 @@ type FieldLabelProps = {
 };
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-[#193F5B] shadow-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-[#378A88] focus-visible:ring-4 focus-visible:ring-[#378A88]/10 disabled:bg-slate-50 disabled:opacity-100";
+  "h-12 w-full rounded-xl border-[#d5e3e3] bg-[#fbfdfd] px-4 text-sm text-[#16303f] shadow-none transition-all placeholder:text-[#8ea4ae] hover:border-[#b9d4d3] focus-visible:border-[#378a88] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[#378a88]/20 disabled:border-[#e2ecec] disabled:bg-[#f4f8f8] disabled:text-[#7c939e] disabled:opacity-100";
 
 const sectionClass =
-  "rounded-2xl border border-[#E5ECE9] bg-white p-5 shadow-[0_2px_12px_rgba(25,63,91,0.025)] sm:p-7";
+  "rounded-2xl border border-[#e2ecec] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:p-7";
 
 function SectionHeading({
   icon: Icon,
@@ -88,23 +88,23 @@ function SectionHeading({
   number,
 }: SectionHeadingProps) {
   return (
-    <div className="mb-7 flex items-start gap-4 border-b border-slate-100 pb-5">
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4F0] text-[#0D6046]">
+    <div className="mb-7 flex items-start gap-4 border-b border-[#eef4f4] pb-5">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
         <Icon className="size-5" />
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-bold tracking-tight text-[#193F5B] sm:text-lg">
+          <h3 className="text-base font-bold tracking-tight text-[#16303f] sm:text-lg">
             {title}
           </h3>
 
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold tracking-wider text-slate-400">
+          <span className="rounded-md bg-[#f1f6f6] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#7b929d]">
             {number}
           </span>
         </div>
 
-        <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
+        <p className="mt-1 text-xs leading-5 text-[#6b838e] sm:text-[13px]">
           {description}
         </p>
       </div>
@@ -123,9 +123,9 @@ function FieldLabel({
     <div className="mb-2.5 flex min-h-5 items-center justify-between gap-2">
       <label
         htmlFor={htmlFor}
-        className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-[#193F5B]"
+        className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-[#193f5b]"
       >
-        <Icon className="size-4 shrink-0 text-[#378A88]" />
+        <Icon className="size-4 shrink-0 text-[#378a88]" />
         <span>{children}</span>
         {required && <span className="text-red-500">*</span>}
       </label>
@@ -315,30 +315,39 @@ export default function DoctorProfileForm({
 
   const statusClass =
     doctor.status === "approved"
-      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      ? "border-emerald-200/70 bg-emerald-50 text-emerald-700"
       : doctor.status === "rejected"
-        ? "border-red-200 bg-red-50 text-red-600"
-        : "border-amber-200 bg-amber-50 text-amber-700";
+        ? "border-red-200/70 bg-red-50 text-red-600"
+        : "border-amber-200/70 bg-amber-50 text-amber-700";
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 pb-8 sm:space-y-7">
       {/* Profile Header */}
-      <div className="overflow-hidden rounded-2xl border border-[#DCEAE5] bg-white shadow-[0_4px_24px_rgba(25,63,91,0.04)]">
-        <div className="relative h-32 overflow-hidden bg-[#193F5B] sm:h-40">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(55,138,136,0.45),transparent_35%),linear-gradient(115deg,#193F5B,#0D6046)]" />
-          <div className="absolute -right-8 -top-24 size-64 rounded-full border border-white/10" />
-          <div className="absolute -right-2 -top-16 size-48 rounded-full border border-white/10" />
+      <div className="overflow-hidden rounded-3xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_18px_40px_-28px_rgba(25,63,91,0.4)]">
+        <div className="cs-hero-mesh relative h-28 overflow-hidden sm:h-32">
+          <div
+            className="absolute -top-16 -right-8 size-56 rounded-full border border-white/10"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -top-8 -right-2 size-40 rounded-full border border-white/10"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -bottom-20 -left-10 size-48 rounded-full bg-white/5 blur-2xl"
+            aria-hidden="true"
+          />
 
-          <div className="absolute left-6 top-6 flex items-center gap-2 text-[11px] font-semibold tracking-[0.15em] text-white/75 sm:left-8">
+          <div className="absolute top-5 left-5 flex items-center gap-2 text-[10.5px] font-bold tracking-[0.16em] text-white/80 sm:left-7">
             <Stethoscope className="size-4" />
             CARESYNC / DOCTOR PROFILE
           </div>
         </div>
 
-        <div className="px-5 pb-6 sm:px-8">
+        <div className="px-5 pb-6 sm:px-7">
           <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end">
             <div className="relative size-24 shrink-0 sm:size-28">
-              <div className="flex size-full items-center justify-center overflow-hidden rounded-2xl border-[5px] border-white bg-[#0D6046] text-3xl font-bold text-white shadow-lg">
+              <div className="flex size-full items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-gradient-to-br from-[#193f5b] to-[#2c706e] text-2xl font-bold text-white shadow-[0_18px_36px_-18px_rgba(25,63,91,0.6)]">
                 {profileImage ? (
                   <img
                     src={profileImage}
@@ -355,7 +364,7 @@ export default function DoctorProfileForm({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading || isSaving}
                 aria-label="Upload profile photo"
-                className="absolute -bottom-2 -right-2 flex size-9 items-center justify-center rounded-xl border-2 border-white bg-[#0D6046] text-white shadow-md transition hover:bg-[#094B36] disabled:opacity-60"
+                className="absolute -right-2 -bottom-2 flex size-9 items-center justify-center rounded-xl border-2 border-white bg-[#2c706e] text-white shadow-md transition hover:bg-[#245e5c] disabled:opacity-60"
               >
                 {isUploading ? (
                   <LoaderCircle className="size-4 animate-spin" />
@@ -366,37 +375,37 @@ export default function DoctorProfileForm({
             </div>
 
             <div className="min-w-0 flex-1 pb-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-2xl font-bold tracking-tight text-[#193F5B] sm:text-3xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-xl font-bold tracking-tight text-[#193f5b] sm:text-2xl">
                   {name || "Doctor Profile"}
                 </h2>
 
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold ${statusClass}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusClass}`}
                 >
                   <CheckCircle2 className="size-3.5" />
                   {statusLabel}
                 </span>
               </div>
 
-              <p className="mt-1.5 break-all text-sm text-slate-500">
+              <p className="mt-1.5 text-sm break-all text-[#6b838e]">
                 {doctor.user?.email}
               </p>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <BriefcaseMedical className="size-3.5 text-[#378A88]" />
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-[#4e6773]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2ecec] bg-[#f6fafa] px-2.5 py-1">
+                  <BriefcaseMedical className="size-3.5 text-[#378a88]" />
                   {specialization || "Medical Professional"}
                 </span>
 
-                <span className="inline-flex items-center gap-1.5">
-                  <GraduationCap className="size-3.5 text-[#378A88]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2ecec] bg-[#f6fafa] px-2.5 py-1">
+                  <GraduationCap className="size-3.5 text-[#378a88]" />
                   {degree || "Qualification"}
                 </span>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#DCEAE5] bg-[#F5FAF7] px-3 py-2 text-xs font-semibold text-[#0D6046] sm:self-end">
+            <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#d6e8e6] bg-[#f3f9f8] px-3.5 py-2.5 text-xs font-semibold text-[#2c706e] sm:self-end">
               <ShieldCheck className="size-4" />
               Secure Account
             </div>
@@ -410,24 +419,24 @@ export default function DoctorProfileForm({
             className="hidden"
           />
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#eef4f4] pt-4">
             <div>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading || isSaving}
-                className="inline-flex items-center gap-2 text-xs font-bold text-[#0D6046] transition hover:text-[#378A88] disabled:opacity-50"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-[#2c706e] transition hover:text-[#193f5b] disabled:opacity-50"
               >
                 <ImagePlus className="size-4" />
                 {isUploading ? "Uploading photo..." : "Change profile photo"}
               </button>
 
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-[11px] text-[#8aa0aa]">
                 JPG or PNG · Maximum 5MB
               </p>
             </div>
 
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#8aa0aa]">
               Keep your professional information up to date.
             </p>
           </div>
@@ -471,7 +480,7 @@ export default function DoctorProfileForm({
                 disabled
                 className={inputClass}
               />
-              <p className="mt-2 text-[11px] text-slate-400">
+              <p className="mt-2 text-[11px] text-[#8aa0aa]">
                 Registered email cannot be changed here.
               </p>
             </FormField>
@@ -573,7 +582,7 @@ export default function DoctorProfileForm({
                 icon={Wallet}
                 required
                 suffix={
-                  <span className="text-[11px] font-medium text-slate-400">
+                  <span className="text-[11px] font-medium text-[#8aa0aa]">
                     BDT (৳)
                   </span>
                 }
@@ -582,7 +591,7 @@ export default function DoctorProfileForm({
               </FieldLabel>
 
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#378A88]">
+                <span className="absolute top-1/2 left-4 -translate-y-1/2 text-sm font-bold text-[#378a88]">
                   ৳
                 </span>
                 <Input
@@ -655,12 +664,12 @@ export default function DoctorProfileForm({
             <div className="mb-2.5 flex items-center justify-between gap-3">
               <label
                 htmlFor="doctor-bio"
-                className="text-[13px] font-semibold text-[#193F5B]"
+                className="text-[13px] font-semibold text-[#193f5b]"
               >
                 About You
               </label>
 
-              <span className="text-xs font-medium tabular-nums text-slate-400">
+              <span className="text-xs font-medium text-[#8aa0aa] tabular-nums">
                 {bio.length}/500
               </span>
             </div>
@@ -672,23 +681,23 @@ export default function DoctorProfileForm({
               placeholder="Write a short professional introduction about your medical experience, expertise and approach to patient care..."
               rows={6}
               maxLength={500}
-              className="min-h-36 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-[#193F5B] shadow-none placeholder:text-slate-400 transition-all focus-visible:border-[#378A88] focus-visible:ring-4 focus-visible:ring-[#378A88]/10"
+              className="min-h-36 w-full resize-y rounded-xl border-[#d5e3e3] bg-[#fbfdfd] px-4 py-3 text-sm leading-6 text-[#16303f] shadow-none transition-all placeholder:text-[#8ea4ae] hover:border-[#b9d4d3] focus-visible:border-[#378a88] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[#378a88]/20"
             />
           </div>
         </section>
 
         {/* Save Actions */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-[#DCEAE5] bg-[#F5FAF7] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <div className="flex items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0D6046]">
+        <div className="flex flex-col gap-4 rounded-2xl border border-[#d6e8e6] bg-gradient-to-r from-[#eef7f6] to-[#f8fbfb] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div className="flex items-start gap-3.5">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#2c706e] shadow-sm ring-1 ring-[#2c706e]/10">
               <ShieldCheck className="size-5" />
             </div>
 
             <div>
-              <p className="text-sm font-bold text-[#193F5B]">
+              <p className="text-sm font-semibold text-[#193f5b]">
                 Your profile is protected
               </p>
-              <p className="mt-1 max-w-md text-xs leading-5 text-slate-500">
+              <p className="mt-1 max-w-md text-xs leading-5 text-[#5c7482]">
                 Verification status and account permissions can only be
                 managed by CareSync administrators.
               </p>
@@ -698,18 +707,18 @@ export default function DoctorProfileForm({
           <Button
             type="submit"
             disabled={isSaving || isUploading}
-            className="h-12 shrink-0 rounded-xl bg-[#0D6046] px-7 font-semibold text-white shadow-sm transition hover:bg-[#094B36] disabled:opacity-70"
+            className="h-12 shrink-0 rounded-xl px-7 font-semibold"
           >
             {isSaving ? (
               <>
-                <LoaderCircle className="mr-2 size-4 animate-spin" />
+                <LoaderCircle className="size-4 animate-spin" />
                 Saving Changes...
               </>
             ) : (
               <>
-                <Save className="mr-2 size-4" />
+                <Save className="size-4" />
                 Save Changes
-                <ArrowUpRight className="ml-2 size-4" />
+                <ArrowUpRight className="size-4" />
               </>
             )}
           </Button>

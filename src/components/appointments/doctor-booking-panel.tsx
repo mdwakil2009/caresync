@@ -9,12 +9,13 @@ import {
   ArrowRight,
   Ban,
   CalendarDays,
+  Check,
   CheckCircle2,
-  ChevronsDown,
   CircleCheck,
   CircleSlash,
-  Clock3,
-  CreditCard,
+  ChevronLeft,
+  ChevronRight,
+  MessageCircle,
   FileText,
   Loader2,
   LockKeyhole,
@@ -26,7 +27,6 @@ import {
   ShieldCheck,
   UserRound,
   Video,
-  Wallet,
 } from "lucide-react";
 
 import { createAppointmentCheckout } from "@/lib/actions/dashboard/operator.action";
@@ -90,7 +90,6 @@ const SLOT_STATE_META: Record<
   {
     label: string;
     icon: typeof CircleCheck;
-    badge: string;
     dot: string;
     card: string;
   }
@@ -98,23 +97,20 @@ const SLOT_STATE_META: Record<
   available: {
     label: "Available",
     icon: CircleCheck,
-    badge: "bg-emerald-50 text-[#0D6046]",
-    dot: "bg-[#0D6046]",
-    card: "border-[#378A88]/25 bg-white hover:border-[#378A88] hover:bg-[#F6FAF9]",
+    dot: "bg-[#5B45D6]",
+    card: "border-[#1F1A3D]/12 bg-white text-[#1F1A3D] hover:border-[#5B45D6] hover:bg-[#F4F2FF]",
   },
   booked: {
     label: "Booked",
     icon: CircleSlash,
-    badge: "bg-red-50 text-red-700",
     dot: "bg-red-500",
-    card: "cursor-not-allowed border-red-200/70 bg-red-50/40",
+    card: "cursor-not-allowed border-red-200 bg-red-50/60 text-slate-500",
   },
   unavailable: {
     label: "Unavailable",
     icon: Ban,
-    badge: "bg-slate-100 text-slate-500",
     dot: "bg-slate-400",
-    card: "cursor-not-allowed border-slate-200 bg-slate-50",
+    card: "cursor-not-allowed border-dashed border-slate-300 bg-slate-100/70 text-slate-500",
   },
 };
 
@@ -166,11 +162,20 @@ function validateBookingFields(values: {
 }
 
 const inputClassName = (invalid: boolean) =>
-  `w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#193F5B] shadow-sm transition-colors placeholder:text-[#9AA8A5] focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${
+  `w-full rounded-xl border bg-white px-3 py-2 text-base text-[#1F1A3D] transition placeholder:text-[#9491A8] focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 sm:text-sm ${
     invalid
-      ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-      : "border-[#DCE7E4] focus:border-[#378A88] focus:ring-[#378A88]/20"
+      ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+      : "border-[#1F1A3D]/15 focus:border-[#5B45D6] focus:ring-[#5B45D6]/15"
   }`;
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B45D6] focus-visible:ring-offset-2";
+
+const labelClassName = "block text-xs font-bold text-[#1F1A3D]";
+
+const primaryButton = `inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#FF7A59] px-4 py-2 text-sm font-bold text-[#1F1A3D] transition hover:bg-[#FF8F73] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 ${focusRing}`;
+
+const backButton = `inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-[#1F1A3D]/15 px-4 text-sm font-bold hover:border-[#5B45D6] disabled:opacity-50 ${focusRing}`;
 
 export default function DoctorBookingPanel({
   doctor,
@@ -199,7 +204,10 @@ export default function DoctorBookingPanel({
 
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
-  const slotListRef = useRef<HTMLDivElement | null>(null);
+  const [step, setStep] = useState(1);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const dateStripRef = useRef<HTMLDivElement | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const effectiveNow = Math.max(clientNow, serverNow);
@@ -213,35 +221,6 @@ export default function DoctorBookingPanel({
 
     return () => window.clearInterval(timer);
   }, []);
-
-  // Keep a pre-selected slot (e.g. from the legacy ?slot= redirect) visible
-  // inside the scrollable slot list without scrolling the whole page.
-  useEffect(() => {
-    if (!selectedSlotId) return;
-
-    const container = slotListRef.current;
-    if (!container) return;
-
-    const selectedElement = container.querySelector<HTMLElement>(
-      'button[data-selected="true"]',
-    );
-    if (!selectedElement) return;
-
-    const containerRect = container.getBoundingClientRect();
-    const elementRect = selectedElement.getBoundingClientRect();
-    const stickyHeaderOffset = 36;
-
-    if (
-      elementRect.top < containerRect.top + stickyHeaderOffset ||
-      elementRect.bottom > containerRect.bottom
-    ) {
-      container.scrollTop +=
-        elementRect.top -
-        containerRect.top -
-        container.clientHeight / 2 +
-        elementRect.height / 2;
-    }
-  }, [selectedSlotId]);
 
   const slotEntries = useMemo<SlotEntry[]>(
     () =>
@@ -285,6 +264,31 @@ export default function DoctorBookingPanel({
     }),
     [slotEntries],
   );
+
+  // Show the day the person picked; otherwise the day of the pre-selected slot
+  // (e.g. from ?slot=), otherwise the first day that still has an open time.
+  const activeDay =
+    slotDays.find((day) => day.date === pickedDate) ??
+    slotDays.find((day) =>
+      day.entries.some((entry) => entry.slot._id === selectedSlotId),
+    ) ??
+    slotDays.find((day) => day.availableCount > 0) ??
+    slotDays[0];
+  const activeDate = activeDay?.date;
+
+  // Keep the active date visible in the date strip without moving the page.
+  useEffect(() => {
+    const strip = dateStripRef.current;
+    const chip = strip?.querySelector<HTMLElement>('[data-active="true"]');
+    if (!strip || !chip) return;
+
+    const stripRect = strip.getBoundingClientRect();
+    const chipRect = chip.getBoundingClientRect();
+
+    if (chipRect.left < stripRect.left || chipRect.right > stripRect.right) {
+      strip.scrollLeft += chipRect.left - stripRect.left - 4;
+    }
+  }, [activeDate]);
 
   const selectedSlot =
     slotEntries.find(
@@ -331,6 +335,8 @@ export default function DoctorBookingPanel({
     if (submittingRef.current) return;
 
     setSelectedSlotId(slotId);
+    setPickedDate(null);
+    setStep(1);
     setError(null);
   };
 
@@ -391,7 +397,11 @@ export default function DoctorBookingPanel({
 
     if (firstInvalidField) {
       setError("Please fix the highlighted fields before continuing.");
-      document.getElementById(FIELD_IDS[firstInvalidField])?.focus();
+      setStep(2);
+      // Wait until the details step is visible before focusing the field.
+      window.requestAnimationFrame(() =>
+        document.getElementById(FIELD_IDS[firstInvalidField])?.focus(),
+      );
       return;
     }
 
@@ -431,765 +441,556 @@ export default function DoctorBookingPanel({
     }
   };
 
+  const canEnterDetails = viewer.isAuthenticated && viewer.isPatient;
+
+  // Without a valid slot the person is always brought back to step 1.
+  const shownStep = submitting ? 3 : selectedSlot ? step : 1;
+
+  const goToStep = (next: number) => {
+    setStep(next);
+    setError(null);
+    const section = sectionRef.current;
+    // Keep focus inside the form when the clicked button's step is hidden.
+    section?.focus({ preventScroll: true });
+    if (section && section.getBoundingClientRect().top < 0) {
+      section.scrollIntoView({ block: "start" });
+    }
+  };
+
+  const continueFromDetails = () => {
+    if (canEnterDetails) {
+      const firstInvalidField = (
+        Object.keys(FIELD_IDS) as Array<keyof FieldErrors>
+      ).find((field) => fieldErrors[field]);
+
+      if (firstInvalidField) {
+        setSubmitAttempted(true);
+        setError("Please fix the highlighted fields before continuing.");
+        document.getElementById(FIELD_IDS[firstInvalidField])?.focus();
+        return;
+      }
+    }
+
+    goToStep(3);
+  };
+
+  const rail = [
+    {
+      label: "Time",
+      value: selectedSlot
+        ? `${formatSlotDate(selectedSlot.date, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime(selectedSlot.startTime)}`
+        : "Not selected",
+    },
+    {
+      label: "Details",
+      value: canEnterDetails ? patientName.trim() || "Patient info" : "Patient info",
+    },
+    {
+      label: "Payment",
+      value: selectedSlot ? formatCurrency(selectedSlot.fee) : "Stripe checkout",
+    },
+  ];
+
+  const dayIndex = activeDay ? slotDays.indexOf(activeDay) : -1;
+  const nextOpenDay = slotDays.find(
+    (day) => day.date !== activeDate && day.availableCount > 0,
+  );
+  const firstOpenTime = activeDay?.entries.find(
+    (entry) => entry.state === "available",
+  )?.slot.startTime;
+  const shortDate = (date: string) =>
+    formatSlotDate(date, { weekday: "short", day: "numeric", month: "short" });
+
   return (
     <section
+      ref={sectionRef}
+      tabIndex={-1}
       aria-labelledby="booking-heading"
-      className="overflow-hidden rounded-2xl border border-[#193F5B]/10 bg-white shadow-[0_18px_50px_-32px_rgba(16,42,67,0.55)]"
+      className="grid scroll-mt-24 overflow-hidden rounded-[1.75rem] border border-[#1F1A3D]/10 bg-white text-[#1F1A3D] shadow-[0_30px_70px_-50px_rgba(31,26,61,0.7)] focus:outline-none md:grid-cols-[240px_minmax(0,1fr)]"
     >
-      {/* Panel Header */}
-      <div className="relative overflow-hidden bg-[#102A43] px-4 py-4 text-white sm:px-5 sm:py-5">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-16 size-44 rounded-full border border-white/10"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-4 -top-8 size-28 rounded-full border border-white/10"
-        />
+      {/* Side rail: progress and what has been chosen so far */}
+      <div className="bg-[#1F1A3D] p-4 text-white md:p-6">
+        <h2 id="booking-heading" className="text-base font-extrabold tracking-tight md:text-lg">
+          Book an appointment
+        </h2>
 
-        <div className="relative flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A8DCD5]">
-              Book an appointment
-            </p>
-            <h2
-              id="booking-heading"
-              className="mt-1 text-xl font-bold tracking-tight sm:text-2xl"
-            >
-              Reserve Your Consultation
-            </h2>
-            <p className="mt-1 max-w-sm text-xs leading-5 text-slate-300">
-              Choose an available slot, add your details and pay securely
-              through Stripe.
-            </p>
-          </div>
+        <ol aria-label="Booking progress" className="mt-3 grid grid-cols-3 gap-2 md:mt-6 md:block">
+          {rail.map((item, index) => {
+            const done = shownStep > index + 1;
+            const current = shownStep === index + 1;
 
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#A8DCD5]"
-          >
-            <CalendarDays size={20} />
-          </span>
-        </div>
-
-        <ol className="relative mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-          <li className="rounded-full bg-white/10 px-2.5 py-1 text-white">
-            1 · Slot
-          </li>
-          <li aria-hidden="true" className="text-slate-500">
-            /
-          </li>
-          <li className="rounded-full bg-white/[0.06] px-2.5 py-1">
-            2 · Details
-          </li>
-          <li aria-hidden="true" className="text-slate-500">
-            /
-          </li>
-          <li className="rounded-full bg-white/[0.06] px-2.5 py-1">
-            3 · Payment
-          </li>
+            return (
+              <li
+                key={item.label}
+                aria-current={current ? "step" : undefined}
+                className="relative flex min-w-0 flex-col items-center gap-1.5 text-center md:flex-row md:items-start md:gap-3 md:pb-7 md:text-left md:last:pb-0"
+              >
+                {index < rail.length - 1 && (
+                  <span aria-hidden="true" className={`absolute top-8 bottom-0 left-4 hidden w-px md:block ${done ? "bg-[#FF7A59]" : "bg-white/20"}`} />
+                )}
+                <span
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                    current
+                      ? "bg-[#FF7A59] text-[#1F1A3D] ring-4 ring-[#FF7A59]/25"
+                      : done
+                        ? "bg-white text-[#1F1A3D]"
+                        : "border border-white/30 text-white/70"
+                  }`}
+                >
+                  {done ? <Check size={15} aria-hidden="true" /> : index + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold">
+                    {item.label}
+                    {done && <span className="sr-only"> completed</span>}
+                  </span>
+                  <span className="hidden text-[11px] break-words text-white/60 md:block">
+                    {item.value}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
         </ol>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="divide-y divide-[#193F5B]/10">
-        {/* STEP 1 — SLOT SELECTION */}
-        <div className="p-4 sm:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <StepHeader
-              step={1}
-              title="Select Date & Time"
-              subtitle="Pick an open consultation slot"
-              icon={<Clock3 size={17} />}
-            />
+      <form onSubmit={handleSubmit} noValidate className="min-w-0 p-4 sm:p-6">
+        {error && (
+          <div role="alert" className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 font-medium text-red-700">
+            <AlertCircle size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
-            {!slotsFailed && slotEntries.length > 0 && (
+        {/* STEP 1: date swiper and times */}
+        <div hidden={shownStep !== 1}>
+          {slotsFailed ? (
+            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center">
+              <h3 className="text-sm font-bold">Unable to load appointment slots</h3>
+              <p className="mt-1 text-xs text-[#6B6880]">
+                We couldn&apos;t fetch this doctor&apos;s availability. Please try again.
+              </p>
+              <button type="button" onClick={refreshSlots} disabled={isRefreshing} className={`${backButton} mt-3 bg-white`}>
+                <RefreshCw size={14} aria-hidden="true" className={isRefreshing ? "animate-spin" : undefined} />
+                {isRefreshing ? "Reloading…" : "Try Again"}
+              </button>
+            </div>
+          ) : !activeDay ? (
+            <div className="rounded-2xl border border-dashed border-[#5B45D6]/40 px-4 py-8 text-center">
+              <CalendarDays size={24} aria-hidden="true" className="mx-auto text-[#5B45D6]" />
+              <h3 className="mt-2 text-sm font-bold">No appointment slots yet</h3>
+              <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[#6B6880]">
+                This doctor hasn&apos;t published any consultation slots. Please check
+                back soon or explore other specialists.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {counts.available === 0 && (
+                <Notice>
+                  No open slots right now. All listed times are booked or no longer
+                  available.
+                </Notice>
+              )}
+              {selectedSlotUnavailable && (
+                <Notice live>
+                  The slot you selected is no longer available. Please choose
+                  another available time.
+                </Notice>
+              )}
+
+              {/* Swipeable dates */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Previous date"
+                  disabled={dayIndex <= 0}
+                  onClick={() => setPickedDate(slotDays[dayIndex - 1].date)}
+                  className={`hidden size-9 shrink-0 items-center justify-center rounded-full border border-[#1F1A3D]/15 hover:border-[#5B45D6] disabled:opacity-30 sm:flex ${focusRing}`}
+                >
+                  <ChevronLeft size={16} aria-hidden="true" />
+                </button>
+
+                <div
+                  ref={dateStripRef}
+                  role="group"
+                  aria-label="Appointment dates. Swipe to see more."
+                  className="flex min-w-0 flex-1 snap-x snap-mandatory gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  {slotDays.map((day) => {
+                    const active = day.date === activeDay.date;
+                    const open = day.availableCount > 0;
+
+                    return (
+                      <button
+                        key={day.date}
+                        type="button"
+                        data-active={active}
+                        aria-pressed={active}
+                        aria-label={`${shortDate(day.date)}, ${day.availableCount} open slots`}
+                        onClick={() => setPickedDate(day.date)}
+                        className={`flex shrink-0 snap-start items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 text-left transition ${focusRing} ${
+                          active
+                            ? "border-[#1F1A3D] bg-[#1F1A3D] text-white"
+                            : "border-[#1F1A3D]/12 hover:border-[#5B45D6]"
+                        }`}
+                      >
+                        <span
+                          className={`flex size-10 items-center justify-center rounded-full text-base font-extrabold ${
+                            active
+                              ? "bg-[#FF7A59] text-[#1F1A3D]"
+                              : open
+                                ? "bg-[#EDEAFF] text-[#5B45D6]"
+                                : "bg-slate-100 text-slate-500"
+                          }`}
+                        >
+                          {formatSlotDate(day.date, { day: "numeric" })}
+                        </span>
+                        <span className="whitespace-nowrap">
+                          <span className="block text-xs font-bold">
+                            {formatSlotDate(day.date, { weekday: "short" })},{" "}
+                            {formatSlotDate(day.date, { month: "short" })}
+                          </span>
+                          <span className={`block text-[10px] font-semibold ${active ? "text-white/70" : "text-[#6B6880]"}`}>
+                            {open ? `${day.availableCount} open` : "Full"}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Next date"
+                  disabled={dayIndex >= slotDays.length - 1}
+                  onClick={() => setPickedDate(slotDays[dayIndex + 1].date)}
+                  className={`hidden size-9 shrink-0 items-center justify-center rounded-full border border-[#1F1A3D]/15 hover:border-[#5B45D6] disabled:opacity-30 sm:flex ${focusRing}`}
+                >
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Message about the chosen day */}
+              <div role="status" className="flex items-start gap-2">
+                <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1F1A3D] text-white">
+                  <MessageCircle size={15} />
+                </span>
+                <div className="rounded-2xl rounded-tl-sm border border-[#FF7A59]/30 bg-[#FFF1EC] px-3 py-2 text-xs leading-5">
+                  {firstOpenTime ? (
+                    <>
+                      <strong>{shortDate(activeDay.date)}</strong> has{" "}
+                      {activeDay.availableCount} open{" "}
+                      {activeDay.availableCount === 1 ? "slot" : "slots"}, starting at{" "}
+                      <strong>{formatTime(firstOpenTime)}</strong>. Pick a time below.
+                    </>
+                  ) : (
+                    <>
+                      No open time on <strong>{shortDate(activeDay.date)}</strong>.
+                      {nextOpenDay && (
+                        <button
+                          type="button"
+                          onClick={() => setPickedDate(nextOpenDay.date)}
+                          className={`ml-1 rounded font-bold text-[#5B45D6] underline ${focusRing}`}
+                        >
+                          See {shortDate(nextOpenDay.date)}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div role="group" aria-label="Appointment times" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                {activeDay.entries.map((entry) => (
+                  <SlotOption
+                    key={entry.slot._id}
+                    entry={entry}
+                    selected={selectedSlotId === entry.slot._id}
+                    locked={submitting}
+                    onSelect={handleSelectSlot}
+                  />
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#6B6880]">
+                <ul className="flex flex-wrap gap-x-3">
+                  {(["available", "booked", "unavailable"] as const).map((state) => (
+                    <li key={state} className="inline-flex items-center gap-1">
+                      <span aria-hidden="true" className={`size-2 rounded-full ${SLOT_STATE_META[state].dot}`} />
+                      {SLOT_STATE_META[state].label} {counts[state]}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={refreshSlots}
+                  disabled={isRefreshing || submitting}
+                  className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2 font-bold text-[#5B45D6] disabled:opacity-60 ${focusRing}`}
+                >
+                  <RefreshCw size={12} aria-hidden="true" className={isRefreshing ? "animate-spin" : undefined} />
+                  {isRefreshing ? "Refreshing…" : "Refresh"}
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={refreshSlots}
-                disabled={isRefreshing || submitting}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#DCE7E4] px-2.5 text-[11px] font-bold text-[#527F70] transition-colors hover:border-[#378A88] hover:bg-[#EFF5F2] hover:text-[#0D6046] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={!selectedSlot}
+                onClick={() => goToStep(2)}
+                className={`${primaryButton} w-full`}
               >
-                <RefreshCw
-                  size={13}
-                  aria-hidden="true"
-                  className={isRefreshing ? "animate-spin" : undefined}
+                {selectedSlot
+                  ? `Continue with ${formatTime(selectedSlot.startTime)}`
+                  : "Select a time to continue"}
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* STEP 2: patient details */}
+        <div hidden={shownStep !== 2} className="space-y-3">
+          {!viewer.isAuthenticated ? (
+            <div className="rounded-2xl bg-[#F4F2FF] p-4">
+              <h3 className="text-sm font-bold">Sign in to book</h3>
+              <p className="mt-1 text-xs leading-5 text-[#6B6880]">
+                You can browse available slots without an account. Sign in with a
+                patient account to enter your details and continue to secure payment.
+              </p>
+              <Link href="/login" className={`mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#5B45D6] px-4 text-xs font-bold text-white ${focusRing}`}>
+                <LogIn size={14} aria-hidden="true" />
+                Sign In
+              </Link>
+            </div>
+          ) : !viewer.isPatient ? (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <ShieldAlert size={18} aria-hidden="true" className="shrink-0 text-amber-700" />
+              <div>
+                <h3 className="text-sm font-bold">Only patient accounts can book appointments</h3>
+                <p className="mt-1 text-xs leading-5 text-amber-800">
+                  You&apos;re signed in with a staff account. Switch to a patient
+                  account to reserve and pay for a consultation.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <label htmlFor={FIELD_IDS.patientName} className={`mb-1 ${labelClassName}`}>
+                    Patient Name <span aria-hidden="true" className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <UserRound size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#6B6880]" />
+                    <input
+                      id={FIELD_IDS.patientName}
+                      name="patientName"
+                      type="text"
+                      value={patientName}
+                      onChange={handleFieldChange(setPatientName)}
+                      onBlur={() => markTouched("patientName")}
+                      placeholder="Full name of the patient"
+                      autoComplete="name"
+                      maxLength={100}
+                      required
+                      disabled={submitting}
+                      aria-invalid={Boolean(visibleErrors.patientName)}
+                      aria-describedby={visibleErrors.patientName ? `${FIELD_IDS.patientName}-error` : undefined}
+                      className={`${inputClassName(Boolean(visibleErrors.patientName))} !pl-9`}
+                    />
+                  </div>
+                  {visibleErrors.patientName && (
+                    <FieldError id={`${FIELD_IDS.patientName}-error`} message={visibleErrors.patientName} />
+                  )}
+                </div>
+
+                <div className="min-w-0">
+                  <label htmlFor={FIELD_IDS.phone} className={`mb-1 ${labelClassName}`}>
+                    Patient Phone Number <span aria-hidden="true" className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <Phone size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#6B6880]" />
+                    <input
+                      id={FIELD_IDS.phone}
+                      name="phone"
+                      type="tel"
+                      inputMode="tel"
+                      value={phone}
+                      onChange={handleFieldChange(setPhone)}
+                      onBlur={() => markTouched("phone")}
+                      placeholder="+880 1XXX-XXXXXX"
+                      autoComplete="tel"
+                      maxLength={20}
+                      required
+                      disabled={submitting}
+                      aria-invalid={Boolean(visibleErrors.phone)}
+                      aria-describedby={visibleErrors.phone ? `${FIELD_IDS.phone}-error` : undefined}
+                      className={`${inputClassName(Boolean(visibleErrors.phone))} !pl-9`}
+                    />
+                  </div>
+                  {visibleErrors.phone && (
+                    <FieldError id={`${FIELD_IDS.phone}-error`} message={visibleErrors.phone} />
+                  )}
+                </div>
+              </div>
+              <div className="min-w-0">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label htmlFor={FIELD_IDS.description} className={labelClassName}>
+                    Primary Symptoms / Reason for Visit{" "}
+                    <span aria-hidden="true" className="text-red-500">*</span>
+                  </label>
+                  <span className="text-[11px] tabular-nums text-[#6B6880]">{symptoms.length}/2000</span>
+                </div>
+                <div className="relative">
+                  <FileText size={16} aria-hidden="true" className="pointer-events-none absolute top-3 left-3 text-[#6B6880]" />
+                  <textarea
+                    id={FIELD_IDS.description}
+                    name="description"
+                    rows={2}
+                    value={symptoms}
+                    onChange={handleFieldChange(setSymptoms)}
+                    onBlur={() => markTouched("description")}
+                    placeholder="Briefly describe your symptoms or why you want to see the doctor"
+                    maxLength={2000}
+                    required
+                    disabled={submitting}
+                    aria-invalid={Boolean(visibleErrors.description)}
+                    aria-describedby={visibleErrors.description ? `${FIELD_IDS.description}-error` : undefined}
+                    className={`${inputClassName(Boolean(visibleErrors.description))} resize-y !pl-9`}
+                  />
+                </div>
+                {visibleErrors.description && (
+                  <FieldError id={`${FIELD_IDS.description}-error`} message={visibleErrors.description} />
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label htmlFor={FIELD_IDS.medicalHistory} className={labelClassName}>
+                    Relevant Medical History{" "}
+                    <span className="font-medium text-[#6B6880]">(optional)</span>
+                  </label>
+                  <span className="text-[11px] tabular-nums text-[#6B6880]">{medicalHistory.length}/1000</span>
+                </div>
+                <textarea
+                  id={FIELD_IDS.medicalHistory}
+                  name="medicalHistory"
+                  rows={2}
+                  value={medicalHistory}
+                  onChange={handleFieldChange(setMedicalHistory)}
+                  onBlur={() => markTouched("medicalHistory")}
+                  placeholder="Current medications, allergies, or relevant medical history"
+                  maxLength={1000}
+                  disabled={submitting}
+                  aria-invalid={Boolean(visibleErrors.medicalHistory)}
+                  aria-describedby={visibleErrors.medicalHistory ? `${FIELD_IDS.medicalHistory}-error` : undefined}
+                  className={`${inputClassName(Boolean(visibleErrors.medicalHistory))} resize-y`}
                 />
-                {isRefreshing ? "Refreshing…" : "Refresh"}
+                {visibleErrors.medicalHistory && (
+                  <FieldError id={`${FIELD_IDS.medicalHistory}-error`} message={visibleErrors.medicalHistory} />
+                )}
+              </div>
+            </>
+          )}
+
+          <div className="flex gap-2 pt-1">
+            <button type="button" onClick={() => goToStep(1)} className={backButton}>
+              <ChevronLeft size={15} aria-hidden="true" />
+              Back
+            </button>
+            <button type="button" onClick={continueFromDetails} className={primaryButton}>
+              Review booking
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* STEP 3: review and pay */}
+        <div hidden={shownStep !== 3} className="space-y-3">
+          <div className="rounded-2xl bg-[#F4F2FF] p-4">
+            <dl className="space-y-1.5 text-xs">
+              <SummaryRow label="Doctor" value={doctorName} />
+              <SummaryRow label="Date" value={selectedSlot ? formatAppointmentDate(selectedSlot.date) : "Select a slot"} />
+              <SummaryRow label="Time" value={selectedSlot ? `${formatTime(selectedSlot.startTime)} – ${formatTime(selectedSlot.endTime)}` : "Select a slot"} />
+              <SummaryRow label="Mode" value={selectedSlot ? getConsultationModeLabel(selectedSlot.mode) : "Select a slot"} />
+              <SummaryRow label="Consultation fee" value={selectedSlot ? formatCurrency(selectedSlot.fee) : "—"} />
+              {canEnterDetails && <SummaryRow label="Patient" value={patientName.trim() || "—"} />}
+            </dl>
+            <p className="mt-3 flex items-baseline justify-between border-t border-dashed border-[#1F1A3D]/20 pt-3">
+              <span className="text-sm font-bold">Total payable</span>
+              <span className="text-2xl font-extrabold tabular-nums">
+                {selectedSlot ? formatCurrency(selectedSlot.fee) : "—"}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex gap-2">
+            <button type="button" onClick={() => goToStep(2)} disabled={submitting} className={backButton}>
+              <ChevronLeft size={15} aria-hidden="true" />
+              Back
+            </button>
+            {!viewer.isAuthenticated ? (
+              <Link href="/login" className={primaryButton}>
+                <LockKeyhole size={15} aria-hidden="true" />
+                Sign In to Confirm &amp; Pay
+              </Link>
+            ) : !viewer.isPatient ? (
+              <button type="button" disabled className={primaryButton}>
+                <LockKeyhole size={15} aria-hidden="true" />
+                Patient Account Required
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!selectedSlot || submitting}
+                aria-disabled={!selectedSlot || submitting}
+                className={primaryButton}
+              >
+                {submitting ? (
+                  <Loader2 size={16} aria-hidden="true" className="animate-spin" />
+                ) : (
+                  <LockKeyhole size={15} aria-hidden="true" />
+                )}
+                {submitting ? "Redirecting to Secure Checkout…" : "Confirm & Pay Securely"}
               </button>
             )}
           </div>
 
-          <div className="mt-4">
-            {slotsFailed ? (
-              <div
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50/60 p-4 text-center"
-              >
-                <span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-white text-red-600 shadow-sm">
-                  <AlertCircle size={21} aria-hidden="true" />
-                </span>
-                <h4 className="mt-3 text-sm font-bold text-[#193F5B]">
-                  Unable to load appointment slots
-                </h4>
-                <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[#71817E]">
-                  We couldn&apos;t fetch this doctor&apos;s availability. Please
-                  try again.
-                </p>
-                <button
-                  type="button"
-                  onClick={refreshSlots}
-                  disabled={isRefreshing}
-                  className="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#193F5B] px-4 text-xs font-bold text-white transition-colors hover:bg-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <RefreshCw
-                    size={13}
-                    aria-hidden="true"
-                    className={isRefreshing ? "animate-spin" : undefined}
-                  />
-                  {isRefreshing ? "Reloading…" : "Try Again"}
-                </button>
-              </div>
-            ) : slotEntries.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#378A88]/30 bg-[#F4F7F8] px-4 py-8 text-center">
-                <span className="mx-auto flex size-12 items-center justify-center rounded-xl bg-white text-[#378A88] shadow-sm">
-                  <CalendarDays size={23} aria-hidden="true" />
-                </span>
-                <h4 className="mt-3 text-sm font-bold text-[#193F5B]">
-                  No appointment slots yet
-                </h4>
-                <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[#71817E]">
-                  This doctor hasn&apos;t published any consultation slots. Please
-                  check back soon or explore other specialists.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {/* Legend / Counts */}
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] font-semibold text-[#527F70]">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                    {(
-                      [
-                        "available",
-                        "booked",
-                        "unavailable",
-                      ] as const
-                    ).map((state) => (
-                      <span
-                        key={state}
-                        className="inline-flex items-center gap-1.5"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`size-2 rounded-full ${SLOT_STATE_META[state].dot}`}
-                        />
-                        {SLOT_STATE_META[state].label}
-                        <span className="tabular-nums text-[#193F5B]">
-                          {counts[state]}
-                        </span>
-                      </span>
-                    ))}
-                  </div>
-
-                  {slotEntries.length > 3 && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#7B8C89]">
-                      <ChevronsDown size={12} aria-hidden="true" />
-                      Scroll for more
-                    </span>
-                  )}
-                </div>
-
-                {counts.available === 0 && (
-                  <div
-                    role="status"
-                    className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-5 text-amber-800"
-                  >
-                    <AlertCircle
-                      size={15}
-                      aria-hidden="true"
-                      className="mt-0.5 shrink-0"
-                    />
-                    <span>
-                      No open slots right now. All listed times are booked or
-                      no longer available.
-                    </span>
-                  </div>
-                )}
-
-                {selectedSlotUnavailable && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-5 text-amber-800"
-                  >
-                    <AlertCircle
-                      size={15}
-                      aria-hidden="true"
-                      className="mt-0.5 shrink-0"
-                    />
-                    <span>
-                      The slot you selected is no longer available. Please
-                      choose another available time.
-                    </span>
-                  </div>
-                )}
-
-                {/* Scrollable Slot List — shows ~2–3 cards at a time */}
-                <div
-                  ref={slotListRef}
-                  role="region"
-                  aria-label="Available appointment slots. Scroll inside this list to see more times."
-                  tabIndex={0}
-                  className="max-h-[18.5rem] overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-[#193F5B]/10 bg-[#FBFDFC] p-2 [scrollbar-color:#9CC7C1_transparent] [scrollbar-width:thin] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2 sm:max-h-[19rem] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#378A8840] [&::-webkit-scrollbar-thumb:hover]:bg-[#378A8899]"
-                >
-                  <div className="space-y-2">
-                    {slotDays.map((day) => (
-                      <div key={day.date}>
-                        <div className="sticky top-0 z-10 -mx-2 mb-1.5 flex items-center justify-between gap-2 rounded-lg bg-[#FBFDFC]/95 px-2 py-1 backdrop-blur-sm">
-                          <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#193F5B]">
-                            <CalendarDays
-                              size={13}
-                              aria-hidden="true"
-                              className="text-[#378A88]"
-                            />
-                            {formatSlotDate(day.date, {
-                              weekday: "short",
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })}
-                          </p>
-
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
-                              day.availableCount > 0
-                                ? "bg-emerald-50 text-[#0D6046]"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {day.availableCount > 0
-                              ? `${day.availableCount} available`
-                              : "No open slots"}
-                          </span>
-                        </div>
-
-                        <div
-                          role="group"
-                          aria-label={`Available times on ${formatSlotDate(
-                            day.date,
-                            {
-                              weekday: "long",
-                              day: "numeric",
-                              month: "long",
-                              year: "numeric",
-                            },
-                          )}`}
-                          className="grid grid-cols-1 gap-1.5"
-                        >
-                          {day.entries.map((entry) => (
-                            <SlotOption
-                              key={entry.slot._id}
-                              entry={entry}
-                              selected={selectedSlotId === entry.slot._id}
-                              locked={submitting}
-                              onSelect={handleSelectSlot}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* STEP 2 — PATIENT DETAILS */}
-        <div className="p-4 sm:p-5">
-          <StepHeader
-            step={2}
-            title="Patient Details"
-            subtitle="Tell the doctor who the visit is for"
-            icon={<UserRound size={17} />}
-          />
-
-          <div className="mt-3.5">
-            {!viewer.isAuthenticated ? (
-              <div className="rounded-xl border border-[#378A88]/25 bg-[#EFF5F2] p-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0D6046] shadow-sm">
-                    <LogIn size={18} aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-[#193F5B]">
-                      Sign in to book
-                    </h4>
-                    <p className="mt-1 text-xs leading-5 text-[#527F70]">
-                      You can browse available slots without an account. Sign in
-                      with a patient account to enter your details and continue
-                      to secure payment.
-                    </p>
-                    <Link
-                      href="/login"
-                      className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#0D6046] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2"
-                    >
-                      Sign In
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ) : !viewer.isPatient ? (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-700 shadow-sm">
-                    <ShieldAlert size={18} aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-[#193F5B]">
-                      Only patient accounts can book appointments
-                    </h4>
-                    <p className="mt-1 text-xs leading-5 text-amber-800">
-                      You&apos;re signed in with a staff account. Switch to a
-                      patient account to reserve and pay for a consultation.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3.5">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {/* Patient Name */}
-                  <div className="min-w-0">
-                    <label
-                      htmlFor={FIELD_IDS.patientName}
-                      className="mb-1.5 block text-xs font-bold text-[#193F5B]"
-                    >
-                      Patient Name{" "}
-                      <span aria-hidden="true" className="text-red-500">
-                        *
-                      </span>
-                    </label>
-                    <div className="relative">
-                      <UserRound
-                        size={16}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7B8C89]"
-                      />
-                      <input
-                        id={FIELD_IDS.patientName}
-                        name="patientName"
-                        type="text"
-                        value={patientName}
-                        onChange={handleFieldChange(setPatientName)}
-                        onBlur={() => markTouched("patientName")}
-                        placeholder="Full name of the patient"
-                        autoComplete="name"
-                        maxLength={100}
-                        required
-                        disabled={submitting}
-                        aria-invalid={Boolean(visibleErrors.patientName)}
-                        aria-describedby={
-                          visibleErrors.patientName
-                            ? `${FIELD_IDS.patientName}-error`
-                            : undefined
-                        }
-                        className={`${inputClassName(
-                          Boolean(visibleErrors.patientName),
-                        )} !pl-10`}
-                      />
-                    </div>
-                    {visibleErrors.patientName && (
-                      <FieldError
-                        id={`${FIELD_IDS.patientName}-error`}
-                        message={visibleErrors.patientName}
-                      />
-                    )}
-                  </div>
-
-                  {/* Patient Phone Number */}
-                  <div className="min-w-0">
-                    <label
-                      htmlFor={FIELD_IDS.phone}
-                      className="mb-1.5 block text-xs font-bold text-[#193F5B]"
-                    >
-                      Patient Phone Number{" "}
-                      <span aria-hidden="true" className="text-red-500">
-                        *
-                      </span>
-                    </label>
-                    <div className="relative">
-                      <Phone
-                        size={16}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7B8C89]"
-                      />
-                      <input
-                        id={FIELD_IDS.phone}
-                        name="phone"
-                        type="tel"
-                        inputMode="tel"
-                        value={phone}
-                        onChange={handleFieldChange(setPhone)}
-                        onBlur={() => markTouched("phone")}
-                        placeholder="+880 1XXX-XXXXXX"
-                        autoComplete="tel"
-                        maxLength={20}
-                        required
-                        disabled={submitting}
-                        aria-invalid={Boolean(visibleErrors.phone)}
-                        aria-describedby={
-                          visibleErrors.phone
-                            ? `${FIELD_IDS.phone}-error`
-                            : undefined
-                        }
-                        className={`${inputClassName(
-                          Boolean(visibleErrors.phone),
-                        )} !pl-10`}
-                      />
-                    </div>
-                    {visibleErrors.phone && (
-                      <FieldError
-                        id={`${FIELD_IDS.phone}-error`}
-                        message={visibleErrors.phone}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {/* Symptoms */}
-                <div className="min-w-0">
-                  <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <label
-                      htmlFor={FIELD_IDS.description}
-                      className="block text-xs font-bold text-[#193F5B]"
-                    >
-                      Primary Symptoms / Reason for Visit{" "}
-                      <span aria-hidden="true" className="text-red-500">
-                        *
-                      </span>
-                    </label>
-                    <span className="text-[10px] tabular-nums text-[#7B8C89]">
-                      {symptoms.length}/2000
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <FileText
-                      size={16}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-3.5 text-[#7B8C89]"
-                    />
-                    <textarea
-                      id={FIELD_IDS.description}
-                      name="description"
-                      rows={3}
-                      value={symptoms}
-                      onChange={handleFieldChange(setSymptoms)}
-                      onBlur={() => markTouched("description")}
-                      placeholder="Briefly describe your symptoms or why you want to see the doctor"
-                      maxLength={2000}
-                      required
-                      disabled={submitting}
-                      aria-invalid={Boolean(visibleErrors.description)}
-                      aria-describedby={
-                        visibleErrors.description
-                          ? `${FIELD_IDS.description}-error`
-                          : undefined
-                      }
-                      className={`${inputClassName(
-                        Boolean(visibleErrors.description),
-                      )} resize-y !pl-10`}
-                    />
-                  </div>
-                  {visibleErrors.description && (
-                    <FieldError
-                      id={`${FIELD_IDS.description}-error`}
-                      message={visibleErrors.description}
-                    />
-                  )}
-                </div>
-
-                {/* Medical History */}
-                <div className="min-w-0">
-                  <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <label
-                      htmlFor={FIELD_IDS.medicalHistory}
-                      className="block text-xs font-bold text-[#193F5B]"
-                    >
-                      Relevant Medical History{" "}
-                      <span className="font-medium text-[#71817E]">
-                        (optional)
-                      </span>
-                    </label>
-                    <span className="text-[10px] tabular-nums text-[#7B8C89]">
-                      {medicalHistory.length}/1000
-                    </span>
-                  </div>
-                  <textarea
-                    id={FIELD_IDS.medicalHistory}
-                    name="medicalHistory"
-                    rows={2}
-                    value={medicalHistory}
-                    onChange={handleFieldChange(setMedicalHistory)}
-                    onBlur={() => markTouched("medicalHistory")}
-                    placeholder="Current medications, allergies, or relevant medical history"
-                    maxLength={1000}
-                    disabled={submitting}
-                    aria-invalid={Boolean(visibleErrors.medicalHistory)}
-                    aria-describedby={
-                      visibleErrors.medicalHistory
-                        ? `${FIELD_IDS.medicalHistory}-error`
-                        : undefined
-                    }
-                    className={`${inputClassName(
-                      Boolean(visibleErrors.medicalHistory),
-                    )} resize-y`}
-                  />
-                  {visibleErrors.medicalHistory && (
-                    <FieldError
-                      id={`${FIELD_IDS.medicalHistory}-error`}
-                      message={visibleErrors.medicalHistory}
-                    />
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* STEP 3 — SUMMARY & PAYMENT */}
-        <div className="p-4 sm:p-5">
-          <StepHeader
-            step={3}
-            title="Review & Secure Payment"
-            subtitle="Confirm your appointment details"
-            icon={<CreditCard size={17} />}
-          />
-
-          <div className="mt-3.5 rounded-xl border border-[#DCE7E4] bg-[#F8FAF9] p-3.5">
-            <dl className="space-y-2 text-xs">
-              <SummaryRow label="Doctor" value={doctorName} />
-              <SummaryRow
-                label="Date"
-                value={
-                  selectedSlot
-                    ? formatAppointmentDate(selectedSlot.date)
-                    : "Select a slot"
-                }
-                muted={!selectedSlot}
-              />
-              <SummaryRow
-                label="Time"
-                value={
-                  selectedSlot
-                    ? `${formatTime(selectedSlot.startTime)} – ${formatTime(
-                        selectedSlot.endTime,
-                      )}`
-                    : "Select a slot"
-                }
-                muted={!selectedSlot}
-              />
-              <SummaryRow
-                label="Mode"
-                value={
-                  selectedSlot
-                    ? getConsultationModeLabel(selectedSlot.mode)
-                    : "Select a slot"
-                }
-                muted={!selectedSlot}
-              />
-              <SummaryRow
-                label="Consultation fee"
-                value={
-                  selectedSlot ? formatCurrency(selectedSlot.fee) : "—"
-                }
-                muted={!selectedSlot}
-              />
-            </dl>
-
-            <div className="mt-3.5 flex items-baseline justify-between gap-3 border-t border-dashed border-[#DCE7E4] pt-3.5">
-              <span className="text-sm font-bold text-[#193F5B]">
-                Total payable
-              </span>
-              <span className="text-2xl font-extrabold tracking-tight tabular-nums text-[#193F5B]">
-                {selectedSlot ? formatCurrency(selectedSlot.fee) : "—"}
-              </span>
-            </div>
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium leading-5 text-red-700"
-            >
-              <AlertCircle
-                size={16}
-                aria-hidden="true"
-                className="mt-0.5 shrink-0"
-              />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <div className="mt-3.5">
-            {!viewer.isAuthenticated ? (
-              <>
-                <Link
-                  href="/login"
-                  className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(110deg,#0D6046_0%,#0D6046_45%,#378A88_100%)] bg-[length:220%_100%] bg-left px-4 text-sm font-bold text-white shadow-lg shadow-[#0D6046]/20 transition-all duration-500 hover:-translate-y-0.5 hover:bg-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2 active:translate-y-0"
-                >
-                  <LockKeyhole size={16} aria-hidden="true" />
-                  Sign In to Confirm &amp; Pay
-                  <ArrowRight
-                    size={16}
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-0.5"
-                  />
-                </Link>
-                <p className="mt-2.5 text-center text-[11px] leading-5 text-[#71817E]">
-                  Sign in with a patient account to reserve this appointment and
-                  continue to secure payment.
-                </p>
-              </>
-            ) : !viewer.isPatient ? (
-              <>
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-200 px-4 text-sm font-bold text-slate-500"
-                >
-                  <LockKeyhole size={16} aria-hidden="true" />
-                  Patient Account Required
-                </button>
-                <p className="mt-2.5 text-center text-[11px] leading-5 text-[#71817E]">
-                  Only patient accounts can confirm and pay for appointments.
-                </p>
-              </>
-            ) : (
-              <>
-                <button
-                  type="submit"
-                  disabled={!selectedSlot || submitting}
-                  aria-disabled={!selectedSlot || submitting}
-                  className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(110deg,#0D6046_0%,#0D6046_45%,#378A88_100%)] bg-[length:220%_100%] bg-left px-4 text-sm font-bold text-white shadow-lg shadow-[#0D6046]/20 transition-all duration-500 hover:-translate-y-0.5 hover:bg-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2 active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:bg-none disabled:text-slate-500 disabled:shadow-none"
-                >
-                  {submitting ? (
-                    <Loader2
-                      size={17}
-                      aria-hidden="true"
-                      className="animate-spin"
-                    />
-                  ) : (
-                    <LockKeyhole size={16} aria-hidden="true" />
-                  )}
-                  {submitting
-                    ? "Redirecting to Secure Checkout…"
-                    : "Confirm Appointment & Pay Securely"}
-                  {!submitting && (
-                    <ArrowRight
-                      size={16}
-                      aria-hidden="true"
-                      className="transition-transform group-hover:translate-x-0.5"
-                    />
-                  )}
-                </button>
-
-                <p className="mt-2.5 text-center text-[11px] leading-5 text-[#71817E]">
-                  {selectedSlot
-                    ? "You'll be redirected to Stripe's secure checkout. Your appointment is confirmed only after CareSync verifies your payment."
-                    : "Select an available time slot above to continue."}
-                </p>
-              </>
-            )}
-          </div>
-
-          <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-[#DCE9E5] bg-[#EFF5F2] px-3.5 py-2.5">
-            <ShieldCheck
-              size={16}
-              aria-hidden="true"
-              className="mt-0.5 shrink-0 text-[#0D6046]"
-            />
-            <p className="text-[11px] leading-5 text-[#527F70]">
-              Payments are processed securely by Stripe. CareSync never stores
-              your card details and verifies every payment on its server before
-              confirming the appointment.
-            </p>
-          </div>
+          <p className="flex items-start gap-2 text-[11px] leading-5 text-[#6B6880]">
+            <ShieldCheck size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-[#5B45D6]" />
+            You&apos;ll pay on Stripe&apos;s secure checkout. CareSync never stores your
+            card details, and your appointment is confirmed only after your payment
+            is verified.
+          </p>
         </div>
       </form>
     </section>
   );
 }
 
-function StepHeader({
-  step,
-  title,
-  subtitle,
-  icon,
-}: {
-  step: number;
-  title: string;
-  subtitle: string;
-  icon: ReactNode;
-}) {
+function Notice({ children, live = false }: { children: ReactNode; live?: boolean }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      <span
-        aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#193F5B] text-[11px] font-bold tabular-nums text-white"
-      >
-        0{step}
-      </span>
-
-      <div className="min-w-0">
-        <h3 className="text-sm font-bold text-[#193F5B]">{title}</h3>
-        <p className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4 text-[#71817E]">
-          <span aria-hidden="true" className="text-[#378A88]">
-            {icon}
-          </span>
-          {subtitle}
-        </p>
-      </div>
+    <div role="status" aria-live={live ? "polite" : undefined} className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+      <AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+      <span>{children}</span>
     </div>
   );
 }
 
 function FieldError({ id, message }: { id: string; message: string }) {
   return (
-    <p
-      id={id}
-      role="alert"
-      className="mt-1.5 flex items-start gap-1.5 text-[11px] font-semibold leading-4 text-red-600"
-    >
-      <AlertCircle
-        size={13}
-        aria-hidden="true"
-        className="mt-px shrink-0"
-      />
+    <p id={id} role="alert" className="mt-1 flex items-start gap-1 text-[11px] leading-4 font-semibold text-red-600">
+      <AlertCircle size={12} aria-hidden="true" className="mt-px shrink-0" />
       {message}
     </p>
   );
 }
 
-function SummaryRow({
-  label,
-  value,
-  muted = false,
-}: {
-  label: string;
-  value: string;
-  muted?: boolean;
-}) {
+function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <dt className="shrink-0 text-[#71817E]">{label}</dt>
-      <dd
-        className={`min-w-0 break-words text-right font-semibold ${
-          muted ? "text-[#9AA8A5]" : "text-[#193F5B]"
-        }`}
-      >
-        {value}
-      </dd>
+      <dt className="shrink-0 text-[#6B6880]">{label}</dt>
+      <dd className="min-w-0 text-right font-bold break-words">{value}</dd>
     </div>
   );
 }
@@ -1227,81 +1028,33 @@ function SlotOption({
         isAvailable ? "" : ", not selectable"
       }`}
       onClick={() => onSelect(slot._id)}
-      className={`group relative w-full rounded-xl border px-3 py-1.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2 ${
+      className={`min-w-0 rounded-xl border px-2.5 py-2 text-left transition ${focusRing} ${
         isSelected
-          ? "border-[#0D6046] bg-[#EFF5F2] shadow-[0_10px_22px_-16px_rgba(13,96,70,0.8)] ring-2 ring-[#0D6046]/20"
+          ? "border-[#1F1A3D] bg-[#1F1A3D] text-white"
           : meta.card
-      } ${isAvailable && !locked ? "active:scale-[0.99]" : ""}`}
+      }`}
     >
-      <span className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${meta.badge}`}
-          >
-            <StateIcon size={10} aria-hidden="true" />
-            {meta.label}
-          </span>
-
-          <span className="flex items-baseline gap-1 tabular-nums">
-            <span
-              className={`text-sm font-bold leading-none ${
-                isAvailable ? "text-[#193F5B]" : "text-slate-500"
-              }`}
-            >
-              {startLabel}
-            </span>
-            <span
-              className={`text-[11px] font-medium ${
-                isAvailable ? "text-[#71817E]" : "text-slate-400"
-              }`}
-            >
-              – {endLabel}
-            </span>
-          </span>
-        </span>
-
+      <span className="flex items-center justify-between gap-1">
+        <span className="text-sm font-extrabold tabular-nums">{startLabel}</span>
         {isSelected ? (
-          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold text-[#0D6046]">
-            <CheckCircle2 size={13} aria-hidden="true" />
-            Selected
-          </span>
-        ) : isAvailable ? (
-          <span
-            aria-hidden="true"
-            className="size-3.5 shrink-0 rounded-full border-2 border-[#378A88]/35 transition-colors group-hover:border-[#0D6046]"
-          />
+          <CheckCircle2 size={14} aria-hidden="true" className="text-[#FF9C82]" />
         ) : (
-          <LockKeyhole
-            size={12}
-            aria-hidden="true"
-            className="shrink-0 text-slate-400"
-          />
+          <StateIcon size={13} aria-hidden="true" className="opacity-60" />
         )}
       </span>
-
-      <span className="mt-1 flex items-center justify-between gap-2 border-t border-[#193F5B]/10 pt-1 text-[11px]">
-        <span
-          className={`inline-flex items-center gap-1.5 font-semibold ${
-            isAvailable ? "text-[#527F70]" : "text-slate-500"
-          }`}
-        >
+      <span className="block text-[10px] opacity-70">to {endLabel}</span>
+      <span className="mt-1 flex flex-wrap items-center justify-between gap-x-1 text-[10px] font-semibold">
+        <span className="inline-flex items-center gap-1">
           {slot.mode === "online" ? (
-            <Video size={12} aria-hidden="true" />
+            <Video size={11} aria-hidden="true" />
           ) : (
-            <MapPin size={12} aria-hidden="true" />
+            <MapPin size={11} aria-hidden="true" />
           )}
           {modeLabel}
         </span>
-
-        <span
-          className={`inline-flex items-center gap-1 font-bold tabular-nums ${
-            isAvailable ? "text-[#193F5B]" : "text-slate-500"
-          }`}
-        >
-          <Wallet size={11} aria-hidden="true" className="text-[#378A88]" />
-          {formatCurrency(slot.fee)}
-        </span>
+        <span className="tabular-nums">{formatCurrency(slot.fee)}</span>
       </span>
+      {!isAvailable && <span className="block text-[10px] font-bold">{meta.label}</span>}
     </button>
   );
 }

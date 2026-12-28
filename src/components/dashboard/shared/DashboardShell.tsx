@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { MotionConfig } from "framer-motion";
 
 import { normalizeSessionRole } from "@/config/dashboard";
 import { useSession } from "@/lib/auth-client";
@@ -89,27 +90,29 @@ export default function DashboardShell({
   }, [pathname]);
 
   return (
-    <DashboardUserProvider user={user}>
-      <div className="flex h-dvh w-full overflow-hidden bg-background">
-        <DashboardSidebar role={role} collapsed={isCollapsed} />
+    <MotionConfig reducedMotion="user">
+      <DashboardUserProvider user={user}>
+        <div className="flex h-dvh w-full overflow-hidden bg-[#f4f7f8] text-[#16303f]">
+          <DashboardSidebar role={role} collapsed={isCollapsed} />
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <DashboardHeader
-            role={role}
-            collapsed={isCollapsed}
-            onToggleCollapse={toggleSidebarCollapsed}
-          />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <DashboardHeader
+              role={role}
+              collapsed={isCollapsed}
+              onToggleCollapse={toggleSidebarCollapsed}
+            />
 
-          <main
-            id="dashboard-scroll"
-            className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
-          >
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-5 lg:px-6">
-              {children}
-            </div>
-          </main>
+            <main
+              id="dashboard-scroll"
+              className="cs-scroll relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#f4f7f8] bg-[radial-gradient(1100px_460px_at_100%_-12%,rgba(55,138,136,0.11),transparent_60%),radial-gradient(820px_380px_at_-8%_0%,rgba(25,63,91,0.06),transparent_55%)]"
+            >
+              <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+                {children}
+              </div>
+            </main>
+          </div>
         </div>
-      </div>
-    </DashboardUserProvider>
+      </DashboardUserProvider>
+    </MotionConfig>
   );
 }

@@ -4,25 +4,20 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
-  ArrowRight,
+  ArrowUpRight,
   BadgeCheck,
-  BriefcaseMedical,
-  Building2,
-  CalendarCheck,
   CalendarDays,
   Clock3,
   CreditCard,
-  GraduationCap,
   Languages,
   LockKeyhole,
   MapPin,
   ShieldAlert,
   ShieldCheck,
-  Stethoscope,
-  Wallet,
 } from "lucide-react";
 
 import DoctorBookingPanel from "@/components/appointments/doctor-booking-panel";
+import { ErrorToast, Float, Reveal, ShareButton } from "../doctors-client";
 import {
   getDoctorAvailableSlots,
   getDoctorById,
@@ -57,11 +52,30 @@ type SessionUserShape = {
   role?: string | null;
 };
 
-const panel =
-  "rounded-2xl border border-[#193F5B]/10 bg-white shadow-[0_8px_30px_-24px_rgba(16,42,67,0.35)]";
-
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B45D6] focus-visible:ring-offset-2";
+
+const muted = "text-[#6B6880] dark:text-slate-400";
+const card =
+  "rounded-3xl border border-[#1F1A3D]/10 bg-white dark:border-white/10 dark:bg-slate-900";
+
+const steps = [
+  {
+    icon: CalendarDays,
+    title: "Choose a slot",
+    text: "Pick any time marked as Available. Booked and unavailable slots cannot be selected.",
+  },
+  {
+    icon: Clock3,
+    title: "Share your details",
+    text: "Enter the patient name, phone and reason for the visit. Your slot is held while you pay.",
+  },
+  {
+    icon: CreditCard,
+    title: "Pay via Stripe",
+    text: "Pay on Stripe's secure checkout. Your appointment is confirmed only after CareSync verifies it.",
+  },
+];
 
 export default async function DoctorDetailsPage({
   params,
@@ -137,549 +151,237 @@ export default async function DoctorDetailsPage({
     );
   const nextSlot = openSlots[0];
 
+  const nextSlotDate = nextSlot
+    ? formatSlotDate(nextSlot.date, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      })
+    : null;
+  const nextSlotTime = nextSlot ? formatTime(nextSlot.startTime) : null;
+  const openSlotsLabel = slotsFailed
+    ? "Unavailable"
+    : `${openSlots.length} available`;
+
+  const facts = [
+    { label: "Experience", value: experienceLabel },
+    { label: "Fee", value: feeLabel },
+    { label: "Open slots", value: openSlotsLabel },
+  ];
+
+  const credentials = [
+    { label: "Education", value: doctor.degree || "Not specified" },
+    { label: "Specialization", value: doctor.specialization || "Not specified" },
+    { label: "Experience", value: experienceLabel },
+    { label: "BMDC Registration", value: doctor.bmdcNumber || "Not provided" },
+  ];
+
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#F4F7F8] pb-10 text-[#193F5B]">
-      {/* PROFILE HERO */}
-      <header className="relative overflow-hidden bg-[#102A43] text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-40 size-[28rem] rounded-full border border-white/[0.06]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-28 size-[22rem] rounded-full border border-white/[0.08]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-40 left-1/3 size-80 rounded-full bg-[#378A88]/10 blur-3xl"
-        />
+    <main className="min-h-screen bg-[#F3F2FA] pb-24 text-[#1F1A3D] lg:pb-8 dark:bg-slate-950 dark:text-slate-100">
+      {slotsFailed && <ErrorToast message="Could not load appointment slots." />}
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-3 sm:px-6 sm:pb-24 lg:px-8">
-          {/* Breadcrumb */}
-          <nav
-            aria-label="Breadcrumb"
-            className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300"
-          >
-            <Link
-              href="/doctors"
-              className={`group inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-white transition-colors hover:text-[#A8DCD5] ${focusRing}`}
-            >
-              <ArrowLeft
-                size={16}
-                aria-hidden="true"
-                className="transition-transform group-hover:-translate-x-1"
-              />
-              Back to Doctors
-            </Link>
+      <div className="mx-auto max-w-5xl px-3 sm:px-5">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <Link href="/doctors" className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold hover:text-[#5B45D6] ${focusRing}`}>
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Back to Doctors
+          </Link>
+          <ol className={`flex min-w-0 items-center gap-1.5 text-xs ${muted}`}>
+            <li><Link href="/" className="hover:text-[#5B45D6]">Home</Link></li>
+            <li aria-hidden="true">/</li>
+            <li><Link href="/doctors" className="hover:text-[#5B45D6]">Doctors</Link></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="max-w-32 truncate font-bold">{doctorName}</li>
+          </ol>
+        </nav>
 
-            <ol className="flex items-center gap-2">
-              <li>
-                <Link href="/" className="transition-colors hover:text-white">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden="true" className="text-slate-500">
-                /
-              </li>
-              <li>
-                <Link
-                  href="/doctors"
-                  className="transition-colors hover:text-white"
-                >
-                  Doctors
-                </Link>
-              </li>
-              <li aria-hidden="true" className="text-slate-500">
-                /
-              </li>
-              <li
-                aria-current="page"
-                className="max-w-[10rem] truncate font-medium text-white sm:max-w-xs"
-              >
-                {doctorName}
-              </li>
-            </ol>
-          </nav>
-
-          {/* Doctor summary */}
-          <div className="mt-7 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-7">
-              <div className="relative w-fit shrink-0">
-                <div className="size-28 overflow-hidden rounded-2xl border border-white/20 bg-[#193F5B] shadow-2xl shadow-black/20 ring-4 ring-white/10 sm:size-36">
-                  {doctorImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={doctorImage}
-                      alt={doctorName}
-                      width={144}
-                      height={144}
-                      className="size-full object-cover object-[center_20%]"
-                    />
-                  ) : (
-                    <div className="flex size-full items-center justify-center">
-                      <span className="text-3xl font-bold tracking-wide text-[#A8DCD5] sm:text-4xl">
+        <div className="space-y-4">
+          {/* DOCTOR BANNER */}
+          <Reveal>
+            <header className={`p-4 sm:p-5 ${card}`}>
+              <div className="flex flex-wrap items-center gap-4">
+                <Float className="relative w-fit shrink-0">
+                  <div className="size-20 overflow-hidden rounded-full bg-[#EDEAFF] ring-2 ring-[#5B45D6] ring-offset-4 sm:size-24 dark:ring-offset-slate-900">
+                    {doctorImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={doctorImage} alt={doctorName} className="size-full object-cover object-[center_20%]" />
+                    ) : (
+                      <span className="flex size-full items-center justify-center text-2xl font-extrabold text-[#5B45D6]">
                         {initials}
                       </span>
+                    )}
+                  </div>
+                  {doctor.isVerified && (
+                    <BadgeCheck className="absolute -right-1 bottom-0 size-7 rounded-full bg-[#FF7A59] p-1 text-[#1F1A3D]" aria-hidden="true" />
+                  )}
+                </Float>
+
+                <div className="min-w-0 flex-1">
+                  <p className={`inline-flex items-center gap-1 text-[11px] font-bold ${doctor.isVerified ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>
+                    {doctor.isVerified ? (
+                      <ShieldCheck className="size-3.5" aria-hidden="true" />
+                    ) : (
+                      <ShieldAlert className="size-3.5" aria-hidden="true" />
+                    )}
+                    {doctor.isVerified ? "Verified Specialist" : "Verification Pending"}
+                  </p>
+                  <h1 className="text-2xl font-extrabold tracking-tight break-words">{doctorName}</h1>
+                  <p className="text-sm font-bold text-[#5B45D6] dark:text-violet-300">
+                    {doctor.specialization || "Medical Specialist"}
+                  </p>
+                  <p className={`text-xs break-words ${muted}`}>{doctor.degree || "Qualification not specified"}</p>
+                </div>
+
+                <div className="rounded-full border border-[#1F1A3D]/10 bg-white">
+                  <ShareButton id={id} name={doctorName} />
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-col gap-3 border-t border-[#1F1A3D]/10 pt-3 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+                <dl className="grid grid-cols-3 divide-x divide-[#1F1A3D]/10 dark:divide-white/10">
+                  {facts.map(({ label, value }) => (
+                    <div key={label} className="flex min-w-0 flex-col-reverse px-3 first:pl-0 sm:px-5">
+                      <dt className={`text-[10px] ${muted}`}>{label}</dt>
+                      <dd className="text-sm font-extrabold break-words">{value}</dd>
                     </div>
-                  )}
-                </div>
-
-                {doctor.isVerified && (
-                  <span className="absolute -bottom-2 -right-2 flex size-9 items-center justify-center rounded-xl border-2 border-[#102A43] bg-[#0D6046] text-white shadow-lg">
-                    <BadgeCheck size={20} aria-hidden="true" />
+                  ))}
+                </dl>
+                <a href="#booking" className={`flex min-h-11 items-center gap-2 rounded-full bg-[#FFF1EC] px-4 py-1.5 text-xs text-[#1F1A3D] hover:bg-[#FFE2DA] ${focusRing}`}>
+                  <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    Next available:{" "}
+                    <strong>
+                      {slotsFailed
+                        ? "Unavailable right now"
+                        : nextSlot
+                          ? `${nextSlotDate}, ${nextSlotTime}`
+                          : "No open slot yet"}
+                    </strong>
                   </span>
-                )}
+                </a>
               </div>
+            </header>
+          </Reveal>
 
-              <div className="min-w-0 flex-1">
-                <div
-                  className={`mb-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${
-                    doctor.isVerified
-                      ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-                      : "border-amber-400/30 bg-amber-400/10 text-amber-300"
-                  }`}
-                >
-                  {doctor.isVerified ? (
-                    <ShieldCheck size={13} aria-hidden="true" />
-                  ) : (
-                    <ShieldAlert size={13} aria-hidden="true" />
-                  )}
-                  {doctor.isVerified
-                    ? "Verified Specialist"
-                    : "Verification Pending"}
-                </div>
-
-                <h1 className="break-words text-3xl font-bold tracking-tight sm:text-4xl">
-                  {doctorName}
-                </h1>
-
-                <p className="mt-2 text-base font-semibold text-[#A8DCD5] sm:text-lg">
-                  {doctor.specialization || "Medical Specialist"}
-                </p>
-
-                <p className="mt-1 break-words text-sm text-slate-300">
-                  {doctor.degree || "Qualification not specified"}
-                </p>
-
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
-                  <span className="inline-flex items-center gap-1.5">
-                    <BriefcaseMedical
-                      size={14}
-                      aria-hidden="true"
-                      className="text-[#A8DCD5]"
-                    />
-                    {experienceLabel} experience
-                  </span>
-
-                  {doctor.clinicName && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Building2
-                        size={14}
-                        aria-hidden="true"
-                        className="text-[#A8DCD5]"
-                      />
-                      {doctor.clinicName}
-                    </span>
-                  )}
-
-                  {languages.length > 0 && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Languages
-                        size={14}
-                        aria-hidden="true"
-                        className="text-[#A8DCD5]"
-                      />
-                      {languages.join(", ")}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Desktop hero CTA */}
-            <a
-              href="#booking"
-              className={`hidden min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#102A43] shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#A8DCD5] md:inline-flex ${focusRing} focus-visible:ring-[#A8DCD5] focus-visible:ring-offset-[#102A43]`}
-            >
-              <CalendarDays size={17} aria-hidden="true" />
-              Book Appointment
-              <ArrowRight size={15} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {/* KEY FACTS */}
-      <div className="relative mx-auto -mt-10 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <dl
-          className={`${panel} grid grid-cols-2 gap-y-4 py-4 lg:grid-cols-4`}
-        >
-          <Fact
-            icon={<BriefcaseMedical size={18} />}
-            label="Experience"
-            value={experienceLabel}
-          />
-          <Fact
-            icon={<Wallet size={18} />}
-            label="Consultation Fee"
-            value={feeLabel}
-          />
-          <Fact
-            icon={<CalendarCheck size={18} />}
-            label="Open Slots"
-            value={
-              slotsFailed ? "Unavailable" : `${openSlots.length} available`
-            }
-          />
-          <Fact
-            icon={<ShieldCheck size={18} />}
-            label="BMDC Registration"
-            value={doctor.bmdcNumber || "Not provided"}
-          />
-        </dl>
-      </div>
-
-      {/* MAIN CONTENT */}
-      <div className="mx-auto mt-6 grid max-w-7xl items-start gap-5 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px] xl:gap-6 lg:px-8">
-        {/* LEFT — DOCTOR INFORMATION */}
-        <div className="order-2 min-w-0 space-y-5 lg:order-1">
-          {/* About */}
-          <section
-            aria-labelledby="about-heading"
-            className={`${panel} p-5 sm:p-6`}
-          >
-            <SectionHeading
-              id="about-heading"
-              icon={<Stethoscope size={19} />}
-              title="About the Specialist"
-              subtitle="Professional overview"
+          {/* BOOKING: scrolls with the page, no sticky or inner scroll */}
+          <section id="booking" aria-label="Book an appointment" className="scroll-mt-24">
+            <DoctorBookingPanel
+              doctor={doctor}
+              slots={slots}
+              slotsFailed={slotsFailed}
+              serverNow={serverNow}
+              initialSlotId={initialSlotId}
+              viewer={viewer}
             />
+          </section>
 
-            <div className="relative mt-5 overflow-hidden rounded-xl bg-[#F4F7F8] p-4 sm:p-5">
-              <span
-                aria-hidden="true"
-                className="absolute left-0 top-0 h-full w-1 bg-[#378A88]"
-              />
-              <p className="whitespace-pre-line break-words text-sm leading-7 text-slate-600">
+          {/* INFORMATION GRID */}
+          <div className="grid gap-4 md:grid-cols-5">
+            <Box id="about" title="About" className={`md:col-span-3 ${card}`}>
+              <p className={`text-[13px] leading-6 break-words whitespace-pre-line ${muted}`}>
                 {doctor.bio ||
                   "This doctor hasn't added a professional biography yet. You can still review their credentials and book an available consultation slot."}
               </p>
-            </div>
+              {languages.length > 0 && (
+                <p className="mt-3 flex items-center gap-1.5 text-xs font-bold">
+                  <Languages className="size-3.5 text-[#5B45D6]" aria-hidden="true" />
+                  Speaks {languages.join(", ")}
+                </p>
+              )}
+            </Box>
 
-            {languages.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#193F5B]/10 pt-4">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#193F5B]">
-                  <Languages
-                    size={15}
-                    aria-hidden="true"
-                    className="text-[#378A88]"
-                  />
-                  Languages
-                </span>
-
-                <ul className="flex flex-wrap gap-1.5">
-                  {languages.map((language) => (
-                    <li
-                      key={language}
-                      className="rounded-full border border-[#378A88]/20 bg-[#EFF5F2] px-2.5 py-1 text-[11px] font-semibold text-[#0D6046]"
-                    >
-                      {language}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </section>
-
-          {/* Credentials & Practice */}
-          <section
-            aria-labelledby="credentials-heading"
-            className={`${panel} p-5 sm:p-6`}
-          >
-            <SectionHeading
-              id="credentials-heading"
-              icon={<GraduationCap size={19} />}
-              title="Credentials & Practice"
-              subtitle="Education, registration and clinic details"
-            />
-
-            <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-              <Credential
-                icon={<GraduationCap size={18} />}
-                label="Education"
-                value={doctor.degree || "Not specified"}
-              />
-              <Credential
-                icon={<Stethoscope size={18} />}
-                label="Specialization"
-                value={doctor.specialization || "Not specified"}
-              />
-              <Credential
-                icon={<BriefcaseMedical size={18} />}
-                label="Experience"
-                value={experienceLabel}
-              />
-              <Credential
-                icon={<ShieldCheck size={18} />}
-                label="BMDC Registration"
-                value={doctor.bmdcNumber || "Not provided"}
-              />
-            </dl>
-
-            {/* Clinic */}
-            <div className="relative mt-4 overflow-hidden rounded-xl bg-[#102A43] p-5 text-white">
-              <div
-                aria-hidden="true"
-                className="absolute -right-12 -top-16 size-48 rounded-full border border-white/10"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute -right-5 -top-9 size-32 rounded-full border border-white/10"
-              />
-
-              <div className="relative flex items-start gap-4">
-                <span
-                  aria-hidden="true"
-                  className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#A8DCD5]"
-                >
-                  <Building2 size={21} />
-                </span>
-
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A8DCD5]">
-                    Clinic Location
-                  </p>
-
-                  <h3 className="mt-1.5 break-words text-base font-bold sm:text-lg">
-                    {doctor.clinicName || "Clinic information unavailable"}
-                  </h3>
-
-                  <p className="mt-2 flex items-start gap-2 text-sm leading-6 text-slate-300">
-                    <MapPin
-                      size={16}
-                      aria-hidden="true"
-                      className="mt-1 shrink-0 text-[#A8DCD5]"
-                    />
-                    <span className="min-w-0 break-words">
-                      {doctor.clinicAddress || "Address not provided"}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Booking flow overview */}
-          <section
-            aria-labelledby="booking-flow-heading"
-            className={`${panel} p-5 sm:p-6`}
-          >
-            <SectionHeading
-              id="booking-flow-heading"
-              icon={<ShieldCheck size={19} />}
-              title="How Booking Works"
-              subtitle="A simple, protected three-step process"
-            />
-
-            <ol className="mt-5 grid gap-3 sm:grid-cols-3">
-              <FlowStep
-                number="01"
-                icon={<CalendarDays size={18} />}
-                title="Choose a Slot"
-                text="Pick any time marked as Available. Booked and unavailable slots cannot be selected."
-              />
-              <FlowStep
-                number="02"
-                icon={<Clock3 size={18} />}
-                title="Share Your Details"
-                text="Enter the patient name, phone and reason for the visit. Your slot is held while you pay."
-              />
-              <FlowStep
-                number="03"
-                icon={<CreditCard size={18} />}
-                title="Pay via Stripe"
-                text="Complete payment on Stripe's secure checkout. Your appointment is confirmed only after CareSync verifies it."
-              />
-            </ol>
-
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#DCE9E5] bg-[#EFF5F2] px-3.5 py-3">
-              <LockKeyhole
-                size={15}
-                aria-hidden="true"
-                className="mt-0.5 shrink-0 text-[#0D6046]"
-              />
-              <p className="text-[11px] leading-5 text-[#527F70]">
-                If you leave the payment page without paying, your appointment
-                is not confirmed and the held slot is released for other
-                patients.
+            <Box id="clinic" title="Clinic location" className="rounded-3xl bg-[#5B45D6] text-white md:col-span-2">
+              <p className="text-base font-extrabold break-words">{doctor.clinicName || "Clinic information unavailable"}</p>
+              <p className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-white/80">
+                <MapPin className="mt-1 size-3.5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 break-words">{doctor.clinicAddress || "Address not provided"}</span>
               </p>
-            </div>
-          </section>
+              {doctor.clinicAddress && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    [doctor.clinicName, doctor.clinicAddress].filter(Boolean).join(", "),
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-[#1F1A3D] hover:bg-[#EDEAFF] ${focusRing}`}
+                >
+                  Open in Google Maps
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              )}
+            </Box>
+
+            <Box id="credentials" title="Credentials" className={`md:col-span-2 ${card}`}>
+              <dl className="divide-y divide-[#1F1A3D]/10 dark:divide-white/10">
+                {credentials.map(({ label, value }) => (
+                  <div key={label} className="py-2 first:pt-0 last:pb-0">
+                    <dt className={`text-[10px] ${muted}`}>{label}</dt>
+                    <dd className="text-xs font-bold break-words">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Box>
+
+            <Box id="how" title="How booking works" className={`md:col-span-3 ${card}`}>
+              <ol className="space-y-3">
+                {steps.map(({ icon: Icon, title, text }) => (
+                  <li key={title} className="flex gap-3">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#EDEAFF] text-[#5B45D6]">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="text-xs font-bold">{title}</h3>
+                      <p className={`text-xs leading-5 ${muted}`}>{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-[11px] leading-5 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                <LockKeyhole className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                If you leave the payment page without paying, your appointment is
+                not confirmed and the held slot is released for other patients.
+              </p>
+            </Box>
+          </div>
         </div>
 
-        {/* RIGHT — BOOKING PANEL */}
-        <aside
-          id="booking"
-          aria-label="Book an appointment"
-          className="order-1 min-w-0 scroll-mt-5 lg:order-2 lg:sticky lg:top-5"
-        >
-          <DoctorBookingPanel
-            doctor={doctor}
-            slots={slots}
-            slotsFailed={slotsFailed}
-            serverNow={serverNow}
-            initialSlotId={initialSlotId}
-            viewer={viewer}
-          />
-
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[#71817E]">
-            <ShieldCheck
-              size={14}
-              aria-hidden="true"
-              className="text-[#378A88]"
-            />
-            <span>Secure booking protected by CareSync</span>
-            {nextSlot && (
-              <>
-                <span aria-hidden="true" className="text-[#B7C4C1]">
-                  ·
-                </span>
-                <span>
-                  Next available:{" "}
-                  {formatSlotDate(nextSlot.date, {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                  })}{" "}
-                  at {formatTime(nextSlot.startTime)}
-                </span>
-              </>
-            )}
-          </div>
-        </aside>
+        <p className={`mt-6 text-center text-xs ${muted}`}>
+          © CareSync Healthcare Platform. Your Health, Our Priority.
+        </p>
       </div>
 
-      {/* FOOTER NOTE */}
-      <p className="mx-auto mt-8 max-w-7xl px-4 text-center text-xs text-[#71817E] sm:px-6 lg:px-8">
-        © CareSync Healthcare Platform. Your Health, Our Priority.
-      </p>
+      {/* Mobile booking bar */}
+      <div className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-2xl bg-[#1F1A3D] p-2 pl-4 text-white shadow-2xl lg:hidden [main:has(#booking:focus-within)_&]:hidden">
+        <div>
+          <p className="text-[10px] text-white/60">Consultation fee</p>
+          <p className="text-base font-extrabold">{feeLabel}</p>
+        </div>
+        <a href="#booking" className={`inline-flex h-11 items-center gap-2 rounded-xl bg-[#FF7A59] px-5 text-sm font-bold text-[#1F1A3D] ${focusRing}`}>
+          <CalendarDays className="size-4" aria-hidden="true" />
+          Book Now
+        </a>
+      </div>
     </main>
   );
 }
 
-function Fact({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex min-w-0 items-center gap-2.5 border-[#193F5B]/10 px-3 min-[420px]:gap-3 sm:px-5 lg:border-l lg:first:border-l-0">
-      <span
-        aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#378A88]/10 text-[#378A88] sm:size-10"
-      >
-        {icon}
-      </span>
-
-      <div className="min-w-0">
-        <dt className="text-[10px] font-medium text-slate-500 sm:text-[11px]">
-          {label}
-        </dt>
-        <dd className="mt-0.5 break-words text-xs font-bold sm:text-sm">
-          {value}
-        </dd>
-      </div>
-    </div>
-  );
-}
-
-function SectionHeading({
+function Box({
   id,
-  icon,
   title,
-  subtitle,
+  className,
+  children,
 }: {
   id: string;
-  icon: ReactNode;
   title: string;
-  subtitle: string;
+  className: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3">
-      <span
-        aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF5F2] text-[#378A88]"
-      >
-        {icon}
-      </span>
-
-      <div className="min-w-0">
-        <h2 id={id} className="text-base font-bold tracking-tight sm:text-lg">
-          {title}
-        </h2>
-        <p className="mt-0.5 text-xs text-[#71817E]">{subtitle}</p>
-      </div>
-    </div>
-  );
-}
-
-function Credential({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-start gap-3 rounded-xl border border-transparent bg-[#F4F7F8] p-3.5 transition-colors hover:border-[#378A88]/20 hover:bg-[#378A88]/5">
-      <span
-        aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#378A88] shadow-sm"
-      >
-        {icon}
-      </span>
-
-      <div className="min-w-0">
-        <dt className="text-[11px] font-medium text-slate-500">{label}</dt>
-        <dd className="mt-1 break-words text-sm font-semibold">{value}</dd>
-      </div>
-    </div>
-  );
-}
-
-function FlowStep({
-  number,
-  icon,
-  title,
-  text,
-}: {
-  number: string;
-  icon: ReactNode;
-  title: string;
-  text: string;
-}) {
-  return (
-    <li className="relative rounded-xl border border-[#193F5B]/10 bg-[#F8FAF9] p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span
-          aria-hidden="true"
-          className="flex size-9 items-center justify-center rounded-xl bg-white text-[#378A88] shadow-sm"
-        >
-          {icon}
-        </span>
-        <span className="text-[10px] font-bold tabular-nums tracking-wider text-[#378A88]">
-          {number}
-        </span>
-      </div>
-
-      <h3 className="mt-3 text-sm font-bold text-[#193F5B]">{title}</h3>
-      <p className="mt-1 text-[11px] leading-5 text-[#71817E]">{text}</p>
-    </li>
+    <section id={id} aria-labelledby={`${id}-heading`} className={`min-w-0 scroll-mt-24 p-5 ${className}`}>
+      <h2 id={`${id}-heading`} className="mb-3 text-sm font-extrabold">
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }

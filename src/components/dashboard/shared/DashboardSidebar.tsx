@@ -1,10 +1,9 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { House, LogOut } from "lucide-react";
+import { HeartPulse, House, LogOut } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getDashboardConfig, isNavItemActive } from "@/config/dashboard";
@@ -21,162 +20,64 @@ import { useLogout } from "@/hooks/dashboard/useLogout";
 
 import { useDashboardUser } from "./DashboardUserProvider";
 
-const BRAND = "#1746A2";
-
 const springHover = {
   type: "spring" as const,
-  stiffness: 400,
-  damping: 20,
+  stiffness: 380,
+  damping: 24,
 };
 
 /* Premium CareSync Logo */
-function CareSyncLogo({ collapsed }: { collapsed: boolean }) {
+function CareSyncLogo({
+  collapsed,
+  portalLabel,
+}: {
+  collapsed: boolean;
+  portalLabel: string;
+}) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <motion.div
-      className="relative flex shrink-0 items-center"
-      whileHover={shouldReduceMotion ? undefined : { scale: 1.025 }}
-      transition={springHover}
-    >
-      {!shouldReduceMotion && !collapsed && (
-        <motion.span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(23,70,162,0.12),transparent_70%)] blur-xl"
-          animate={{ opacity: [0.15, 0.3, 0.15] }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
+    <Link
+      href="/"
+      aria-label="CareSync Home"
+      className={cn(
+        "group relative flex min-w-0 items-center outline-none",
+        collapsed ? "justify-center" : "gap-2.5",
       )}
-
-      <Link
-        href="/"
-        aria-label="CareSync Home"
-        className={cn(
-          "group relative flex items-center",
-          collapsed ? "justify-center" : "gap-2"
-        )}
+    >
+      <motion.span
+        className="relative flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#193F5B] via-[#2C706E] to-[#378A88] text-white shadow-[0_12px_24px_-12px_rgba(25,63,91,0.7)] ring-1 ring-white/20 ring-inset"
+        whileHover={shouldReduceMotion ? undefined : { scale: 1.05, rotate: -3 }}
+        transition={springHover}
       >
-        <motion.svg
-          viewBox="0 0 112 92"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className={cn(
-            "shrink-0",
-            collapsed ? "h-8 w-9" : "h-8 w-10"
-          )}
-          whileHover={shouldReduceMotion ? undefined : { rotate: -3 }}
-          transition={springHover}
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient
-              id="care-heart-sidebar"
-              x1="42"
-              y1="42"
-              x2="70"
-              y2="65"
-            >
-              <stop stopColor="#1746A2" />
-              <stop offset="1" stopColor="#0D9488" />
-            </linearGradient>
-          </defs>
-
-          <path
-            d="M27 73H85C99 73 107 63 107 50C107 37 98 28 85 27C82 12 70 4 56 4C41 4 29 14 27 29C13 30 5 40 5 52C5 64 14 73 27 73Z"
-            stroke={BRAND}
-            strokeWidth="3.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {!shouldReduceMotion && (
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(55,138,136,0.28),transparent_70%)] blur-lg"
+            animate={{ opacity: [0.35, 0.7, 0.35] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           />
-
-          <circle cx="36" cy="39" r="5.5" stroke={BRAND} strokeWidth="3" />
-
-          <path
-            d="M24 62V57C24 50 29 46 36 46C40 46 43 48 45 51"
-            stroke={BRAND}
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-
-          <circle cx="76" cy="39" r="5.5" stroke={BRAND} strokeWidth="3" />
-
-          <path
-            d="M88 62V57C88 50 83 46 76 46C72 46 69 48 67 51"
-            stroke={BRAND}
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-
-          <motion.path
-            d="M56 65L43 53C35 45 46 36 56 47C66 36 77 45 69 53L56 65Z"
-            fill="url(#care-heart-sidebar)"
-            stroke={BRAND}
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-            style={{
-              transformBox: "fill-box",
-              transformOrigin: "center",
-            }}
-            animate={
-              shouldReduceMotion ? undefined : { scale: [1, 1.07, 1] }
-            }
-            transition={{
-              duration: 1.8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-
-          <path
-            d="M41 19C49 12 63 12 71 19"
-            stroke={BRAND}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-
-          <path
-            d="M66 13L72 19L65 23"
-            stroke={BRAND}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </motion.svg>
-
-        {!collapsed && (
-          <span className="flex min-w-0 flex-col">
-            <span className="flex items-center gap-1.5 text-[19px] font-extrabold leading-none tracking-[-1px]">
-              <span className="bg-gradient-to-r from-[#1746A2] via-[#0D9488] to-[#1746A2] bg-clip-text text-transparent">
-                CareSync
-              </span>
-
-              <span className="relative flex size-1.5">
-                {!shouldReduceMotion && (
-                  <motion.span
-                    className="absolute inset-0 rounded-full bg-emerald-400"
-                    animate={{ scale: [1, 2], opacity: [0.6, 0] }}
-                    transition={{
-                      duration: 1.8,
-                      repeat: Infinity,
-                      ease: "easeOut",
-                    }}
-                  />
-                )}
-                <span className="relative size-1.5 rounded-full bg-emerald-500" />
-              </span>
-            </span>
-
-            <span className="mt-1 text-[7px] font-semibold uppercase tracking-[1.5px] text-slate-400">
-              Connected Healthcare
-            </span>
-          </span>
         )}
-      </Link>
-    </motion.div>
+
+        <HeartPulse className="relative size-5" strokeWidth={2.2} aria-hidden="true" />
+
+        <span
+          aria-hidden="true"
+          className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-400"
+        />
+      </motion.span>
+
+      {!collapsed && (
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[18px] leading-none font-extrabold tracking-[-0.035em] text-[#16303f]">
+            Care<span className="text-[#2c706e]">Sync</span>
+          </span>
+          <span className="mt-1.5 truncate text-[9.5px] font-bold tracking-[0.14em] text-[#8aa0aa] uppercase">
+            {portalLabel}
+          </span>
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -194,82 +95,87 @@ export default function DashboardSidebar({
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden",
-        "border-r border-slate-200/80 bg-white",
-        "transition-[width] duration-300 ease-in-out lg:flex",
-        collapsed ? "w-[68px]" : "w-[250px]"
+        "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden lg:flex",
+        "border-r border-[#e6eeee] bg-white",
+        "transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        collapsed ? "w-[78px]" : "w-[264px]",
       )}
     >
       {/* Brand Header */}
       <div
         className={cn(
-          "flex h-[56px] shrink-0 items-center border-b border-slate-100 px-3",
-          collapsed && "justify-center px-2"
+          "flex h-[68px] shrink-0 items-center border-b border-[#eef4f4] px-4",
+          collapsed && "justify-center px-3",
         )}
       >
-        <CareSyncLogo collapsed={collapsed} />
+        <CareSyncLogo collapsed={collapsed} portalLabel={config.portalLabel} />
       </div>
 
       {/* User Profile */}
       {user && (
-        <div className={cn("shrink-0 px-2.5 pt-2.5", collapsed && "px-2")}>
+        <div className={cn("shrink-0 px-3 pt-3", collapsed && "px-3")}>
           {collapsed ? (
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <span className="mx-auto flex w-fit cursor-default items-center justify-center rounded-lg p-1">
-                    <Avatar className="size-8 border border-slate-200">
-                      {user.image ? (
-                        <AvatarImage src={user.image} alt={user.name} />
-                      ) : null}
-                      <AvatarFallback className="bg-brand/10 text-[10px] font-bold text-brand">
-                        {getInitials(user.name)}
-                      </AvatarFallback>
-                    </Avatar>
+                  <span className="mx-auto flex w-fit cursor-default items-center justify-center rounded-2xl p-1">
+                    <span className="relative">
+                      <Avatar className="size-10 border-2 border-white shadow-[0_8px_18px_-10px_rgba(25,63,91,0.5)] ring-1 ring-[#e2ecec]">
+                        {user.image ? (
+                          <AvatarImage src={user.image} alt={user.name} />
+                        ) : null}
+                        <AvatarFallback className="bg-[#eaf3f3] text-[11px] font-bold text-[#193f5b]">
+                          {getInitials(user.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-400" />
+                    </span>
                   </span>
                 }
               />
-              <TooltipContent side="right" className="max-w-[220px]">
+              <TooltipContent side="right" className="max-w-[240px]">
                 <p className="truncate text-xs font-semibold">{user.name}</p>
-                <p className="truncate text-[10px] opacity-80">
+                <p className="mt-0.5 truncate text-[11px] opacity-80">
                   {user.email}
                 </p>
               </TooltipContent>
             </Tooltip>
           ) : (
-            <div className="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2 transition-colors hover:bg-slate-50">
-              <div className="flex items-center gap-2">
-                <Avatar className="size-8 shrink-0 border border-white shadow-sm ring-1 ring-slate-200">
-                  {user.image ? (
-                    <AvatarImage src={user.image} alt={user.name} />
-                  ) : null}
-                  <AvatarFallback className="bg-brand/10 text-[10px] font-bold text-brand">
-                    {getInitials(user.name)}
-                  </AvatarFallback>
-                </Avatar>
+            <div className="rounded-2xl border border-[#e2ecec] bg-gradient-to-br from-[#f6fafa] to-[#eaf3f3] p-3">
+              <div className="flex items-center gap-2.5">
+                <span className="relative shrink-0">
+                  <Avatar className="size-10 border-2 border-white shadow-[0_8px_18px_-10px_rgba(25,63,91,0.5)] ring-1 ring-[#dce9e9]">
+                    {user.image ? (
+                      <AvatarImage src={user.image} alt={user.name} />
+                    ) : null}
+                    <AvatarFallback className="bg-[#eaf3f3] text-[11px] font-bold text-[#193f5b]">
+                      {getInitials(user.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-400" />
+                </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-semibold text-slate-900">
+                  <p className="truncate text-[13px] font-semibold text-[#16303f]">
                     {user.name}
                   </p>
-                  <p className="truncate text-[9px] text-slate-500">
+                  <p className="mt-0.5 truncate text-[11px] text-[#6b838e]">
                     {user.email}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-2 flex items-center justify-between border-t border-slate-200/70 pt-1.5">
-                <span className="text-[8px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="mt-2.5 flex items-center justify-between border-t border-[#d9e8e7] pt-2.5">
+                <span className="text-[9.5px] font-bold tracking-[0.12em] text-[#8aa0aa] uppercase">
                   Account Role
                 </span>
 
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5",
-                    "bg-white text-[9px] font-semibold text-brand-dark ring-1 ring-slate-200"
+                    "inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#193f5b] shadow-[0_4px_10px_-6px_rgba(25,63,91,0.4)] ring-1 ring-[#2c706e]/10",
                   )}
                 >
-                  <config.roleIcon size={10} aria-hidden="true" />
+                  <config.roleIcon className="size-3" aria-hidden="true" />
                   {config.label}
                 </span>
               </div>
@@ -281,14 +187,14 @@ export default function DashboardSidebar({
       {/* Navigation */}
       <nav
         aria-label="Dashboard navigation"
-        className="min-h-0 flex-1 overflow-hidden px-2 pb-2 pt-3"
+        className="cs-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pt-4 pb-3"
       >
         {!collapsed && (
-          <div className="mb-1 flex items-center justify-between px-2">
-            <p className="text-[9px] font-bold uppercase tracking-[1.3px] text-slate-400">
+          <div className="mb-2 flex items-center justify-between px-2.5">
+            <p className="text-[10px] font-bold tracking-[0.16em] text-[#8aa0aa] uppercase">
               Workspace
             </p>
-            <span className="size-1.5 rounded-full bg-emerald-400" />
+            <span className="size-1.5 rounded-full bg-[#378a88]" />
           </div>
         )}
 
@@ -296,14 +202,9 @@ export default function DashboardSidebar({
       </nav>
 
       {/* Bottom Actions */}
-      <div
-        className={cn(
-          "shrink-0 border-t border-slate-100 px-2 py-2",
-          collapsed && "px-2"
-        )}
-      >
+      <div className="shrink-0 border-t border-[#eef4f4] px-3 py-3">
         {!collapsed && (
-          <p className="mb-1 px-2 text-[8px] font-bold uppercase tracking-[1.3px] text-slate-400">
+          <p className="mb-1.5 px-2.5 text-[10px] font-bold tracking-[0.16em] text-[#8aa0aa] uppercase">
             Quick Access
           </p>
         )}
@@ -322,14 +223,16 @@ function SidebarHome({ collapsed }: { collapsed: boolean }) {
       href="/"
       aria-label="Home"
       className={cn(
-        "group flex h-8 items-center gap-2 rounded-md px-2",
-        "text-[11px] font-medium text-slate-600 outline-none",
-        "transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900",
-        "focus-visible:ring-2 focus-visible:ring-brand/40",
-        collapsed && "justify-center px-0"
+        "group flex h-10 items-center gap-3 rounded-xl px-2.5",
+        "text-[13px] font-medium text-[#4e6773] outline-none",
+        "transition-colors duration-150 hover:bg-[#eaf3f3] hover:text-[#193f5b]",
+        "focus-visible:ring-2 focus-visible:ring-[#378a88]/40",
+        collapsed && "justify-center px-0",
       )}
     >
-      <House size={15} strokeWidth={1.9} aria-hidden="true" />
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg text-[#7b929d] transition-colors group-hover:text-[#2c706e]">
+        <House size={17} strokeWidth={1.9} aria-hidden="true" />
+      </span>
       {!collapsed && <span>Home</span>}
     </Link>
   );
@@ -356,16 +259,17 @@ function SidebarLogout({ collapsed }: { collapsed: boolean }) {
       disabled={isLoggingOut}
       aria-label="Logout"
       className={cn(
-        "h-8 w-full justify-start gap-2 rounded-md px-2",
-        "text-[11px] font-medium text-red-500 transition-colors",
-        "hover:bg-red-50 hover:text-red-600",
+        "group h-10 w-full justify-start gap-3 rounded-xl px-2.5",
+        "text-[13px] font-medium text-red-600 hover:bg-red-50 hover:text-red-600",
         "focus-visible:ring-2 focus-visible:ring-red-200",
-        collapsed && "justify-center px-0"
+        collapsed && "justify-center px-0",
       )}
     >
-      <LogOut size={15} strokeWidth={1.9} aria-hidden="true" />
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-red-50/80 text-red-500 transition-colors group-hover:bg-red-100">
+        <LogOut size={16} strokeWidth={1.9} aria-hidden="true" />
+      </span>
       {!collapsed && (
-        <span>{isLoggingOut ? "Logging out…" : "Logout"}</span>
+        <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
       )}
     </Button>
   );
@@ -394,7 +298,7 @@ export function SidebarNav({
   const config = getDashboardConfig(role);
 
   return (
-    <ul className="space-y-0.5">
+    <ul className="space-y-1">
       {config.nav.map((item) => {
         const active = isNavItemActive(pathname, item.href);
 
@@ -405,37 +309,46 @@ export function SidebarNav({
             aria-label={item.title}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group relative flex h-8 items-center gap-2 rounded-md px-2",
-              "text-[11px] font-medium outline-none transition-all duration-150",
-              "focus-visible:ring-2 focus-visible:ring-brand/40",
+              "group relative flex h-10 items-center gap-2.5 rounded-xl px-2.5",
+              "text-[13px] outline-none transition-all duration-200",
+              "focus-visible:ring-2 focus-visible:ring-[#378a88]/40",
               collapsed && "justify-center px-0",
               active
-                ? "bg-brand/10 font-semibold text-brand-dark"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                ? "font-semibold text-white"
+                : "font-medium text-[#4e6773] hover:bg-[#eaf3f3] hover:text-[#193f5b]",
             )}
           >
             {active && (
               <motion.span
                 layoutId="dashboard-sidebar-active"
                 aria-hidden="true"
-                className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-brand"
-                transition={{ duration: 0.2 }}
+                className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#193F5B] via-[#235569] to-[#2C706E] shadow-[0_12px_24px_-14px_rgba(25,63,91,0.75)]"
+                transition={{ type: "spring", stiffness: 420, damping: 36 }}
               />
             )}
 
             <span
               className={cn(
-                "flex size-5 shrink-0 items-center justify-center transition-colors",
+                "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-200",
                 active
-                  ? "text-brand"
-                  : "text-slate-400 group-hover:text-slate-700"
+                  ? "bg-white/12 text-white"
+                  : "text-[#7b929d] group-hover:text-[#2c706e]",
               )}
             >
-              <item.icon size={15} strokeWidth={1.9} aria-hidden="true" />
+              <item.icon size={17} strokeWidth={1.9} aria-hidden="true" />
             </span>
 
             {!collapsed && (
-              <span className="min-w-0 flex-1 truncate">{item.title}</span>
+              <span className="relative z-10 min-w-0 flex-1 truncate">
+                {item.title}
+              </span>
+            )}
+
+            {active && !collapsed && (
+              <span
+                aria-hidden="true"
+                className="relative z-10 size-1.5 shrink-0 rounded-full bg-white/80"
+              />
             )}
           </Link>
         );

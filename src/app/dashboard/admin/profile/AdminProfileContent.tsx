@@ -29,11 +29,17 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import DashboardStatusBadge from "@/components/dashboard/shared/DashboardStatusBadge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 
 const inputClass =
-  "h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-brand/40 focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10";
+  "h-12 rounded-xl border-[#D5E3E3] bg-[#FBFDFD] px-4 text-sm text-[#16303F] shadow-none transition-all placeholder:text-[#8EA4AE] hover:border-[#B9D4D3] focus-visible:border-[#378A88] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[#378A88]/20";
 
-const cardClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
+const cardClass =
+  "rounded-2xl border border-[#E2ECEC] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:p-6";
 
 const tabs = [
   { value: "profile", label: "Profile", icon: UserRound },
@@ -153,20 +159,73 @@ export default function AdminProfileContent() {
 
   if (isPending) {
     return (
-      <div className="flex min-h-80 items-center justify-center">
-        <LoaderCircle className="size-7 animate-spin text-brand" />
+      <div className="space-y-5 pb-8" aria-busy="true">
+        <div className="overflow-hidden rounded-3xl border border-[#E2ECEC] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_18px_40px_-28px_rgba(25,63,91,0.4)]">
+          <div className="cs-hero-mesh h-28 sm:h-32" />
+          <div className="flex items-end gap-4 px-5 pb-5 sm:px-7">
+            <Skeleton className="-mt-12 size-24 shrink-0 rounded-3xl border-4 border-white sm:-mt-14 sm:size-28" />
+            <div className="min-w-0 flex-1 space-y-2.5 pb-1">
+              <Skeleton className="h-5 w-44 max-w-full rounded-lg" />
+              <Skeleton className="h-4 w-60 max-w-full rounded-lg" />
+            </div>
+          </div>
+          <div className="border-t border-[#EEF4F4] px-4 py-2.5 sm:px-5">
+            <Skeleton className="h-9 w-72 max-w-full rounded-xl" />
+          </div>
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-3">
+          <div className="cs-card space-y-4 p-5 sm:p-6 xl:col-span-2">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-10 shrink-0 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-40 rounded-lg" />
+                <Skeleton className="h-3 w-56 max-w-full rounded-lg" />
+              </div>
+            </div>
+            <div className="grid gap-4 pt-2 sm:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="space-y-2">
+                  <Skeleton className="h-3.5 w-24 rounded-lg" />
+                  <Skeleton className="h-12 w-full rounded-xl" />
+                </div>
+              ))}
+              <div className="space-y-2 sm:col-span-2">
+                <Skeleton className="h-3.5 w-16 rounded-lg" />
+                <Skeleton className="h-28 w-full rounded-xl" />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {Array.from({ length: 2 }).map((_, index) => (
+              <div key={index} className="cs-card space-y-3 p-5 sm:p-6">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="size-10 shrink-0 rounded-xl" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-32 rounded-lg" />
+                    <Skeleton className="h-3 w-40 max-w-full rounded-lg" />
+                  </div>
+                </div>
+                <Skeleton className="h-10 w-full rounded-xl" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-        <CircleUserRound className="mx-auto size-10 text-slate-300" />
-        <p className="mt-3 font-semibold text-slate-900">
+      <div className="rounded-2xl border border-[#E2ECEC] bg-white p-8 text-center shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10">
+          <CircleUserRound className="size-7" />
+        </span>
+        <p className="mt-4 text-[15px] font-semibold tracking-tight text-[#16303F]">
           Unable to load profile
         </p>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1.5 text-sm text-[#6B838E]">
           Please sign in again to access your account settings.
         </p>
       </div>
@@ -215,62 +274,60 @@ export default function AdminProfileContent() {
       <Tabs
         value={activeTab}
         onValueChange={(value) => setActiveTab(String(value))}
-        className="flex flex-col gap-4 pb-8"
+        className="flex flex-col gap-5 pb-8"
       >
         {/* Cover and identity */}
         <motion.div
           {...fadeUp}
-          className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+          className="overflow-hidden rounded-3xl border border-[#E2ECEC] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_18px_40px_-28px_rgba(25,63,91,0.4)]"
         >
-          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-brand/25 via-sky-100 to-brand/10 sm:h-32">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(15,23,42,0.12)_1px,transparent_0)] [background-size:18px_18px]" />
+          <div className="cs-hero-mesh relative h-28 overflow-hidden sm:h-32">
+            <div
+              className="absolute -top-16 -right-8 size-56 rounded-full border border-white/10"
+              aria-hidden="true"
+            />
+            <div
+              className="absolute -top-8 -right-2 size-40 rounded-full border border-white/10"
+              aria-hidden="true"
+            />
             <motion.div
               aria-hidden
               animate={{ x: [0, 60, 0] }}
-              transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -top-16 right-1/4 size-52 rounded-full bg-brand/30 blur-3xl"
+              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -bottom-20 right-1/4 size-52 rounded-full bg-[#7FB6B4]/20 blur-3xl"
             />
           </div>
 
-          <div className="relative flex flex-col gap-3 px-5 pb-4 sm:flex-row sm:items-end">
+          <div className="relative flex flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:px-7">
             <motion.div
               whileHover={{ rotate: -3, scale: 1.05 }}
-              className="-mt-12 flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-slate-100 text-2xl font-bold text-brand shadow-lg"
+              className="-mt-12 flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-2xl font-bold text-white shadow-[0_18px_36px_-18px_rgba(25,63,91,0.6)] sm:-mt-14 sm:size-28"
             >
               {avatar}
             </motion.div>
 
             <div className="min-w-0 flex-1 sm:pb-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+                <h1 className="text-xl font-bold tracking-tight text-[#193F5B] sm:text-2xl">
                   {user.name || "Admin"}
                 </h1>
-                <span className="inline-flex items-center gap-1 rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-                  <ShieldCheck className="size-3.5" />
+                <DashboardStatusBadge tone="violet" icon={ShieldCheck}>
                   Administrator
-                </span>
+                </DashboardStatusBadge>
               </div>
-              <p className="break-all text-sm text-slate-500">{user.email}</p>
+              <p className="mt-1.5 break-all text-sm text-[#6B838E]">
+                {user.email}
+              </p>
             </div>
           </div>
 
-          {/* Tabs with sliding highlight */}
-          <div className="border-t border-slate-100 px-3 py-2">
-            <TabsList className="w-full justify-start gap-1 overflow-x-auto bg-transparent p-0 sm:w-fit">
+          {/* Tabs */}
+          <div className="border-t border-[#EEF4F4] px-4 py-2.5 sm:px-5">
+            <TabsList className="w-full justify-start overflow-x-auto sm:w-fit">
               {tabs.map(({ value, label, icon: Icon }) => (
-                <TabsTrigger
-                  key={value}
-                  value={value}
-                  className="relative gap-2 rounded-lg border-0 bg-transparent px-3 py-1.5 text-xs text-slate-500 shadow-none after:hidden data-active:bg-transparent data-active:text-brand data-active:shadow-none data-[state=active]:bg-transparent data-[state=active]:text-brand data-[state=active]:shadow-none sm:text-sm"
-                >
-                  {activeTab === value && (
-                    <motion.span
-                      layoutId="profile-tab"
-                      className="absolute inset-0 rounded-lg bg-brand/10"
-                    />
-                  )}
-                  <Icon className="relative size-4" />
-                  <span className="relative">{label}</span>
+                <TabsTrigger key={value} value={value} className="gap-2">
+                  <Icon className="size-4" />
+                  {label}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -278,7 +335,7 @@ export default function AdminProfileContent() {
         </motion.div>
 
         {/* Profile */}
-        <TabsContent value="profile">
+        <TabsContent value="profile" className="mt-0">
           <motion.div {...fadeUp} className="grid gap-4 xl:grid-cols-3">
             <form
               onSubmit={handleProfileUpdate}
@@ -292,91 +349,95 @@ export default function AdminProfileContent() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <Field label="Full Name" htmlFor="name" icon={UserRound}>
-                  <input
+                  <Input
                     id="name"
                     required
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Your full name"
-                    className={`${inputClass} pl-9`}
+                    className={`${inputClass} pl-10`}
                   />
                 </Field>
 
                 <Field label="Phone Number" htmlFor="phone" icon={Phone}>
-                  <input
+                  <Input
                     id="phone"
                     type="tel"
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
                     placeholder="+880 1XXXXXXXXX"
-                    className={`${inputClass} pl-9`}
+                    className={`${inputClass} pl-10`}
                   />
                 </Field>
 
                 <div className="sm:col-span-2">
                   <Field label="Email Address" htmlFor="email" icon={Mail}>
-                    <input
+                    <Input
                       id="email"
                       value={user.email}
                       readOnly
-                      className={`${inputClass} cursor-not-allowed pl-9 text-slate-500`}
+                      className={`${inputClass} cursor-not-allowed border-[#E2ECEC] bg-[#F4F8F8] pl-10 text-[#7C939E] focus-visible:bg-[#F4F8F8]`}
                     />
                   </Field>
-                  <p className="mt-1 text-[11px] text-slate-400">
+                  <p className="mt-1.5 text-xs text-[#8AA0AA]">
                     Email is managed by your authentication account.
                   </p>
                 </div>
 
                 <div className="sm:col-span-2">
                   <Field label="Profile Picture URL" htmlFor="image" icon={Camera}>
-                    <input
+                    <Input
                       id="image"
                       type="url"
                       value={image}
                       onChange={(event) => setImage(event.target.value)}
                       placeholder="https://example.com/profile.jpg"
-                      className={`${inputClass} pl-9`}
+                      className={`${inputClass} pl-10`}
                     />
                   </Field>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <div className="mb-1.5 flex justify-between">
-                    <label htmlFor="bio" className="text-xs font-medium text-slate-700">
+                  <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <label
+                      htmlFor="bio"
+                      className="text-[13px] font-semibold text-[#193F5B]"
+                    >
                       Bio
                     </label>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-xs text-[#8AA0AA] tabular-nums">
                       {bio.length} characters
                     </span>
                   </div>
-                  <textarea
+                  <Textarea
                     id="bio"
                     rows={4}
                     value={bio}
                     onChange={(event) => setBio(event.target.value)}
                     placeholder="Write a short introduction about yourself..."
-                    className={`${inputClass} h-auto resize-y py-2.5`}
+                    className="min-h-28 resize-y rounded-xl border-[#D5E3E3] bg-[#FBFDFD] px-4 py-3 text-sm leading-6 text-[#16303F] shadow-none transition-all placeholder:text-[#8EA4AE] hover:border-[#B9D4D3] focus-visible:border-[#378A88] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[#378A88]/20"
                   />
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF4F4] pt-5">
                 <p
-                  className={`text-xs ${isDirty ? "text-amber-600" : "text-slate-400"}`}
+                  className={`text-xs ${isDirty ? "text-amber-700" : "text-[#8AA0AA]"}`}
                 >
                   {isDirty ? "You have unsaved changes" : "No changes to save"}
                 </p>
 
-                <div className="flex gap-2">
-                  <button
+                <div className="flex flex-wrap gap-2">
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={resetForm}
                     disabled={!isDirty || saving}
-                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+                    className="h-11 gap-2 px-4"
                   >
                     <RotateCcw className="size-4" />
                     Reset
-                  </button>
+                  </Button>
                   <SubmitButton
                     loading={saving}
                     disabled={!isDirty}
@@ -400,7 +461,7 @@ export default function AdminProfileContent() {
                         r="15.5"
                         fill="none"
                         strokeWidth="3"
-                        className="stroke-slate-100"
+                        className="stroke-[#EEF4F4]"
                       />
                       <motion.circle
                         cx="18"
@@ -409,21 +470,21 @@ export default function AdminProfileContent() {
                         fill="none"
                         strokeWidth="3"
                         strokeLinecap="round"
-                        className="stroke-brand"
+                        className="stroke-[#2C706E]"
                         initial={{ pathLength: 0 }}
                         animate={{ pathLength: completion / 100 }}
                         transition={{ duration: 0.8, ease: "easeOut" }}
                       />
                     </svg>
-                    <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-slate-900">
+                    <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-[#16303F] tabular-nums">
                       {completion}%
                     </span>
                   </div>
                   <div>
-                    <h2 className="text-sm font-semibold text-slate-900">
+                    <h2 className="text-sm font-semibold text-[#16303F]">
                       Profile Strength
                     </h2>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-[#6B838E]">
                       Complete your details to reach 100%.
                     </p>
                   </div>
@@ -433,10 +494,10 @@ export default function AdminProfileContent() {
                   {checklist.map(({ label, done }) => (
                     <li
                       key={label}
-                      className={`flex items-center gap-2 text-xs ${done ? "text-slate-700" : "text-slate-400"}`}
+                      className={`flex items-center gap-2 text-xs ${done ? "text-[#16303F]" : "text-[#8AA0AA]"}`}
                     >
                       <span
-                        className={`flex size-4 items-center justify-center rounded-full ${done ? "bg-brand text-white" : "border border-slate-200"}`}
+                        className={`flex size-4 items-center justify-center rounded-full ${done ? "bg-[#2C706E] text-white" : "border border-[#D5E3E3] bg-white"}`}
                       >
                         {done && <Check className="size-3" />}
                       </span>
@@ -453,21 +514,23 @@ export default function AdminProfileContent() {
                   title="Account"
                   text="Administrator access"
                 />
-                <p className="mt-4 text-[11px] text-slate-400">Account ID</p>
-                <div className="mt-1 flex items-center gap-2 rounded-xl bg-slate-50 p-2 pl-3">
-                  <code className="min-w-0 flex-1 truncate text-xs text-slate-600">
+                <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8AA0AA]">
+                  Account ID
+                </p>
+                <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-[#E2ECEC] bg-[#F6FAFA] p-1.5 pl-3">
+                  <code className="min-w-0 flex-1 truncate text-xs text-[#4E6773]">
                     {user.id}
                   </code>
                   <button
                     type="button"
                     onClick={copyId}
                     aria-label="Copy account ID"
-                    className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white hover:text-brand"
+                    className="rounded-lg p-2 text-[#5C7482] transition hover:bg-white hover:text-[#193F5B] hover:shadow-sm"
                   >
                     <Copy className="size-4" />
                   </button>
                 </div>
-                <p className="mt-3 text-xs leading-5 text-slate-500">
+                <p className="mt-3 text-xs leading-5 text-[#5C7482]">
                   Your administrator permissions are managed securely by
                   CareSync.
                 </p>
@@ -477,7 +540,7 @@ export default function AdminProfileContent() {
         </TabsContent>
 
         {/* Security */}
-        <TabsContent value="security">
+        <TabsContent value="security" className="mt-0">
           <motion.form
             {...fadeUp}
             onSubmit={handlePasswordChange}
@@ -491,7 +554,7 @@ export default function AdminProfileContent() {
 
             <div className="mt-5 space-y-4">
               <Field label="Current Password" htmlFor="current" icon={LockKeyhole}>
-                <input
+                <Input
                   id="current"
                   type={showPassword ? "text" : "password"}
                   required
@@ -499,12 +562,12 @@ export default function AdminProfileContent() {
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
                   placeholder="Enter current password"
-                  className={`${inputClass} pl-9`}
+                  className={`${inputClass} pl-10`}
                 />
               </Field>
 
               <Field label="New Password" htmlFor="new" icon={KeyRound}>
-                <input
+                <Input
                   id="new"
                   type={showPassword ? "text" : "password"}
                   required
@@ -513,7 +576,7 @@ export default function AdminProfileContent() {
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   placeholder="Enter new password"
-                  className={`${inputClass} pl-9`}
+                  className={`${inputClass} pl-10`}
                 />
               </Field>
 
@@ -524,7 +587,7 @@ export default function AdminProfileContent() {
                       key={level}
                       className={`h-1.5 rounded-full transition-colors ${
                         level > strength
-                          ? "bg-slate-100"
+                          ? "bg-[#EEF4F4]"
                           : strength <= 1
                             ? "bg-rose-400"
                             : strength <= 2
@@ -534,7 +597,7 @@ export default function AdminProfileContent() {
                     />
                   ))}
                 </div>
-                <p className="mt-1.5 text-[11px] text-slate-400">
+                <p className="mt-2 text-xs leading-5 text-[#8AA0AA]">
                   Use at least 6 characters. Mix letters, numbers and symbols for
                   a stronger password.
                 </p>
@@ -543,7 +606,7 @@ export default function AdminProfileContent() {
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-brand"
+                className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5C7482] transition hover:text-[#193F5B]"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" />
@@ -554,7 +617,7 @@ export default function AdminProfileContent() {
               </button>
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-slate-100 pt-4">
+            <div className="mt-5 flex justify-end border-t border-[#EEF4F4] pt-5">
               <SubmitButton
                 loading={changingPassword}
                 icon={LockKeyhole}
@@ -566,19 +629,19 @@ export default function AdminProfileContent() {
         </TabsContent>
 
         {/* Notifications */}
-        <TabsContent value="notifications">
+        <TabsContent value="notifications" className="mt-0">
           <motion.div {...fadeUp} className={`${cardClass} py-10 text-center`}>
             <motion.div
-              animate={{ rotate: [0, -12, 10, -6, 0] }}
-              transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 2 }}
-              className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand/10 text-brand"
+              animate={{ rotate: [0, -8, 6, -4, 0] }}
+              transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 3 }}
+              className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10"
             >
               <Bell className="size-6" />
             </motion.div>
-            <h2 className="mt-4 font-semibold text-slate-900">
+            <h2 className="mt-4 text-[15px] font-semibold tracking-tight text-[#16303F]">
               Notification Preferences
             </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#5C7482]">
               Notification preferences will be available when the notification
               settings are connected to the CareSync backend.
             </p>
@@ -599,13 +662,15 @@ function SectionTitle({
   text: string;
 }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+    <div className="flex items-center gap-3 border-b border-[#EEF4F4] pb-4">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10">
         <Icon className="size-5" />
       </div>
       <div>
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-        <p className="mt-0.5 text-xs text-slate-500">{text}</p>
+        <h2 className="text-[15px] font-semibold tracking-tight text-[#16303F]">
+          {title}
+        </h2>
+        <p className="mt-0.5 text-xs text-[#6B838E]">{text}</p>
       </div>
     </div>
   );
@@ -626,12 +691,12 @@ function Field({
     <div>
       <label
         htmlFor={htmlFor}
-        className="mb-1.5 block text-xs font-medium text-slate-700"
+        className="mb-1.5 block text-[13px] font-semibold text-[#193F5B]"
       >
         {label}
       </label>
       <div className="relative">
-        <Icon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+        <Icon className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-[#378A88]" />
         {children}
       </div>
     </div>
@@ -656,7 +721,7 @@ function SubmitButton({
       type="submit"
       whileTap={{ scale: 0.97 }}
       disabled={loading || disabled}
-      className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white shadow-md shadow-brand/25 transition-colors hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#193F5B] px-5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(25,63,91,0.75)] transition-all duration-200 hover:bg-[#234F6F] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#378A88]/30 disabled:cursor-not-allowed disabled:opacity-55"
     >
       {loading ? (
         <LoaderCircle className="size-4 animate-spin" />

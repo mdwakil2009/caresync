@@ -186,7 +186,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
         <Button
           type="button"
           onClick={openDialog}
-          className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#3978ed] px-3.5 text-xs font-semibold text-white transition hover:bg-[#2865d8]"
+          className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[13px] font-semibold"
         >
           <Plus size={16} />
           Add New Slot
@@ -195,7 +195,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-3 backdrop-blur-[3px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e2230]/40 p-3 backdrop-blur-sm sm:p-4"
           onMouseDown={(event) => {
             if (
               event.target === event.currentTarget &&
@@ -210,39 +210,41 @@ export function SlotFormDialog({ slot, trigger }: Props) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="slot-dialog-title"
-            className="flex max-h-[82vh] w-full max-w-[450px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl sm:max-h-[80vh]"
+            className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg flex-col overflow-hidden rounded-3xl border border-[#e2ecec] bg-white shadow-2xl"
           >
             {/* Sticky Header */}
-            <div className="sticky top-0 z-10 flex shrink-0 items-start justify-between border-b border-border bg-background px-4 py-3.5">
-              <div>
-                <div className="mb-2 flex size-8 items-center justify-center rounded-lg bg-[#3978ed]/10 text-[#3978ed]">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#eef4f4] bg-gradient-to-r from-[#f6fafa] to-[#eaf3f3]/60 px-5 py-4 sm:px-6 sm:py-5">
+              <div className="flex min-w-0 items-start gap-3.5">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#193f5b] to-[#2c706e] text-white shadow-[0_12px_24px_-14px_rgba(25,63,91,0.65)]">
                   {isEditing ? (
-                    <Pencil size={17} />
+                    <Pencil size={19} />
                   ) : (
-                    <CalendarDays size={17} />
+                    <CalendarDays size={19} />
                   )}
                 </div>
 
-                <h2
-                  id="slot-dialog-title"
-                  className="text-base font-bold text-foreground"
-                >
-                  {isEditing ? "Update Slot" : "Create New Slot"}
-                </h2>
+                <div className="min-w-0">
+                  <h2
+                    id="slot-dialog-title"
+                    className="text-lg font-bold tracking-tight text-[#16303f]"
+                  >
+                    {isEditing ? "Update Slot" : "Create New Slot"}
+                  </h2>
 
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  Set your availability for patient consultations.
-                </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#6b838e]">
+                    Set your availability for patient consultations.
+                  </p>
+                </div>
               </div>
 
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 onClick={closeDialog}
                 disabled={isSubmitting}
                 aria-label="Close dialog"
-                className="size-7 rounded-lg text-muted-foreground hover:bg-muted"
+                className="shrink-0 rounded-xl text-[#6b838e] hover:bg-white hover:text-[#193f5b]"
               >
                 <X size={16} />
               </Button>
@@ -252,21 +254,21 @@ export function SlotFormDialog({ slot, trigger }: Props) {
             <form
               id="slot-form"
               onSubmit={handleSubmit}
-              className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5"
+              className="cs-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5"
             >
               {/* Date */}
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label
                   htmlFor="slot-date"
-                  className="text-[11px] font-semibold text-foreground"
+                  className="text-[13px] font-semibold text-[#193f5b]"
                 >
                   Consultation Date
                 </Label>
 
                 <div className="relative">
                   <CalendarDays
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    size={15}
+                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#7c939e]"
                   />
 
                   <Input
@@ -277,30 +279,31 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                     disabled={isSubmitting}
                     value={date}
                     onChange={(event) => setDate(event.target.value)}
-                    className="h-9 rounded-lg border-border bg-background pl-9 text-[11px] focus-visible:border-[#3978ed] focus-visible:ring-[#3978ed]/10"
+                    className="h-11 pl-10"
                   />
                 </div>
               </div>
 
               {/* Consultation Time */}
-              <div className="space-y-1">
-                <Label className="text-[11px] font-semibold text-foreground">
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-2 text-[13px] font-semibold text-[#193f5b]">
+                  <Clock3 size={15} className="text-[#378a88]" />
                   Consultation Time
                 </Label>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="space-y-1">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
                     <Label
                       htmlFor="start-time"
-                      className="text-[10px] text-muted-foreground"
+                      className="text-xs font-semibold text-[#193f5b]"
                     >
                       Start Time
                     </Label>
 
                     <div className="relative">
                       <Clock3
-                        size={13}
-                        className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                        size={14}
+                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#7c939e]"
                       />
 
                       <Input
@@ -312,23 +315,23 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                         onChange={(event) =>
                           setStartTime(event.target.value)
                         }
-                        className="h-9 rounded-lg border-border bg-background pl-8 text-[11px] focus-visible:border-[#3978ed] focus-visible:ring-[#3978ed]/10"
+                        className="h-11 pl-9"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <Label
                       htmlFor="end-time"
-                      className="text-[10px] text-muted-foreground"
+                      className="text-xs font-semibold text-[#193f5b]"
                     >
                       End Time
                     </Label>
 
                     <div className="relative">
                       <Clock3
-                        size={13}
-                        className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                        size={14}
+                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#7c939e]"
                       />
 
                       <Input
@@ -340,7 +343,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                         onChange={(event) =>
                           setEndTime(event.target.value)
                         }
-                        className="h-9 rounded-lg border-border bg-background pl-8 text-[11px] focus-visible:border-[#3978ed] focus-visible:ring-[#3978ed]/10"
+                        className="h-11 pl-9"
                       />
                     </div>
                   </div>
@@ -348,18 +351,18 @@ export function SlotFormDialog({ slot, trigger }: Props) {
               </div>
 
               {/* Consultation Fee */}
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label
                   htmlFor="consultation-fee"
-                  className="text-[11px] font-semibold text-foreground"
+                  className="text-[13px] font-semibold text-[#193f5b]"
                 >
                   Consultation Fee
                 </Label>
 
                 <div className="relative">
                   <Banknote
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    size={15}
+                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#7c939e]"
                   />
 
                   <Input
@@ -371,22 +374,22 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                     placeholder="Enter fee in BDT"
                     value={fee}
                     onChange={(event) => setFee(event.target.value)}
-                    className="h-9 rounded-lg border-border bg-background pl-9 text-[11px] placeholder:text-muted-foreground focus-visible:border-[#3978ed] focus-visible:ring-[#3978ed]/10"
+                    className="h-11 pl-10"
                   />
                 </div>
 
-                <p className="text-[9px] text-muted-foreground">
+                <p className="text-xs leading-relaxed text-[#8aa0aa]">
                   Set your consultation fee in Bangladeshi Taka (BDT).
                 </p>
               </div>
 
               {/* Consultation Mode */}
-              <div className="space-y-1">
-                <Label className="text-[11px] font-semibold text-foreground">
+              <div className="space-y-1.5">
+                <Label className="text-[13px] font-semibold text-[#193f5b]">
                   Consultation Mode
                 </Label>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {/* Online */}
                   <Button
                     type="button"
@@ -394,27 +397,27 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                     disabled={isSubmitting}
                     onClick={() => setMode("online")}
                     aria-pressed={mode === "online"}
-                    className={`h-auto justify-start gap-2 rounded-lg p-2 text-left ${
+                    className={`h-auto justify-start gap-2.5 rounded-2xl p-3 text-left ${
                       mode === "online"
-                        ? "border-[#3978ed] bg-[#3978ed]/[0.06] hover:bg-[#3978ed]/[0.06]"
-                        : "border-border hover:border-[#3978ed]/40"
+                        ? "border-[#378a88] bg-[#eaf3f3] hover:border-[#378a88] hover:bg-[#eaf3f3]"
+                        : "border-[#e2ecec] bg-white hover:border-[#b9d8d6]"
                     }`}
                   >
                     <span
-                      className={`rounded-md p-1.5 ${
+                      className={`rounded-xl p-2 ring-1 ring-inset ${
                         mode === "online"
-                          ? "bg-[#3978ed]/10 text-[#3978ed]"
-                          : "bg-muted text-muted-foreground"
+                          ? "bg-white text-[#2c706e] ring-[#2c706e]/10"
+                          : "bg-[#f3f8f8] text-[#7b929d] ring-[#e6efef]"
                       }`}
                     >
                       <Video size={15} />
                     </span>
 
-                    <span>
-                      <span className="block text-[11px] font-semibold text-foreground">
+                    <span className="min-w-0">
+                      <span className="block text-[13px] font-semibold text-[#193f5b]">
                         Online
                       </span>
-                      <span className="mt-0.5 block text-[9px] font-normal text-muted-foreground">
+                      <span className="mt-0.5 block text-xs font-normal text-[#6b838e]">
                         Video consultation
                       </span>
                     </span>
@@ -427,27 +430,27 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                     disabled={isSubmitting}
                     onClick={() => setMode("in-person")}
                     aria-pressed={mode === "in-person"}
-                    className={`h-auto justify-start gap-2 rounded-lg p-2 text-left ${
+                    className={`h-auto justify-start gap-2.5 rounded-2xl p-3 text-left ${
                       mode === "in-person"
-                        ? "border-[#3978ed] bg-[#3978ed]/[0.06] hover:bg-[#3978ed]/[0.06]"
-                        : "border-border hover:border-[#3978ed]/40"
+                        ? "border-[#378a88] bg-[#eaf3f3] hover:border-[#378a88] hover:bg-[#eaf3f3]"
+                        : "border-[#e2ecec] bg-white hover:border-[#b9d8d6]"
                     }`}
                   >
                     <span
-                      className={`rounded-md p-1.5 ${
+                      className={`rounded-xl p-2 ring-1 ring-inset ${
                         mode === "in-person"
-                          ? "bg-[#3978ed]/10 text-[#3978ed]"
-                          : "bg-muted text-muted-foreground"
+                          ? "bg-white text-[#2c706e] ring-[#2c706e]/10"
+                          : "bg-[#f3f8f8] text-[#7b929d] ring-[#e6efef]"
                       }`}
                     >
                       <MapPin size={15} />
                     </span>
 
-                    <span>
-                      <span className="block text-[11px] font-semibold text-foreground">
+                    <span className="min-w-0">
+                      <span className="block text-[13px] font-semibold text-[#193f5b]">
                         In-Person
                       </span>
-                      <span className="mt-0.5 block text-[9px] font-normal text-muted-foreground">
+                      <span className="mt-0.5 block text-xs font-normal text-[#6b838e]">
                         Clinic visit
                       </span>
                     </span>
@@ -459,7 +462,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
               {error && (
                 <p
                   role="alert"
-                  className="rounded-lg bg-red-50 px-2.5 py-2 text-[10px] leading-4 text-red-600"
+                  className="rounded-xl border border-red-200/70 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-600"
                 >
                   {error}
                 </p>
@@ -467,13 +470,13 @@ export function SlotFormDialog({ slot, trigger }: Props) {
             </form>
 
             {/* Sticky Footer */}
-            <div className="sticky bottom-0 z-10 flex shrink-0 flex-col-reverse gap-2 border-t border-border bg-background px-4 py-3 sm:flex-row sm:justify-end">
+            <div className="sticky bottom-0 z-10 flex shrink-0 flex-col-reverse gap-2 border-t border-[#eef4f4] bg-white/95 px-5 py-4 backdrop-blur sm:flex-row sm:justify-end sm:px-6">
               <Button
                 type="button"
                 variant="outline"
                 onClick={closeDialog}
                 disabled={isSubmitting}
-                className="h-8 rounded-lg border-border px-4 text-[11px] font-semibold text-foreground hover:bg-muted"
+                className="h-11 rounded-xl px-4 text-[13px] font-semibold sm:min-w-24"
               >
                 Cancel
               </Button>
@@ -482,7 +485,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                 type="submit"
                 form="slot-form"
                 disabled={isSubmitting}
-                className="h-8 gap-1.5 rounded-lg bg-[#3978ed] px-4 text-[11px] font-semibold text-white hover:bg-[#2865d8]"
+                className="h-11 gap-2 rounded-xl px-5 text-[13px] font-semibold"
               >
                 {isSubmitting ? (
                   <>

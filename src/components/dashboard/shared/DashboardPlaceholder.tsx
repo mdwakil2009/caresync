@@ -27,7 +27,7 @@ export function DashboardPlaceholderPage({
   actions?: ReactNode;
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 pb-4">
       <DashboardPageHeader
         title={title}
         description={description}
@@ -37,6 +37,7 @@ export function DashboardPlaceholderPage({
         icon={icon}
         title={emptyTitle}
         description={emptyDescription}
+        className="min-h-[320px] bg-white"
       />
     </div>
   );
@@ -62,21 +63,19 @@ export function DashboardPlaceholderTable<T>({
   actions?: ReactNode;
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 pb-4">
       <DashboardPageHeader
         title={title}
         description={description}
         actions={actions}
       />
 
-      <div className="space-y-3">
-        <DashboardDataTable
-          columns={columns}
-          rows={[]}
-          getRowKey={() => ""}
-          emptyMessage={`${emptyTitle}. ${emptyDescription}`}
-        />
-      </div>
+      <DashboardDataTable
+        columns={columns}
+        rows={[]}
+        getRowKey={() => ""}
+        emptyMessage={`${emptyTitle}. ${emptyDescription}`}
+      />
     </div>
   );
 }

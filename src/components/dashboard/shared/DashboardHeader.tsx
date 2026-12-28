@@ -19,8 +19,8 @@ import DashboardUserMenu from "./DashboardUserMenu";
 import DashboardMobileNav from "./DashboardMobileNav";
 
 /**
- * Compact white header — sidebar toggle, vertical divider, breadcrumb with
- * the current page title underneath, and the account menu on the right.
+ * Sticky translucent header — sidebar toggles, breadcrumb with the current
+ * page title underneath, and the account menu on the right.
  */
 export default function DashboardHeader({
   role,
@@ -37,16 +37,16 @@ export default function DashboardHeader({
   const pageTitle = getPageTitle(pathname, role);
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full shrink-0 items-center gap-2.5 border-b border-slate-200/80 bg-white px-3 sm:px-4">
+    <header className="sticky top-0 z-40 flex h-[68px] w-full shrink-0 items-center gap-2.5 border-b border-[#e6eeee] bg-white/85 px-3 backdrop-blur-xl sm:gap-3 sm:px-5 lg:px-6">
       {/* Mobile navigation */}
       <Button
         variant="ghost"
         size="icon"
-        className="size-8 shrink-0 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+        className="size-10 shrink-0 rounded-xl border border-[#e2ecec] bg-white text-[#4e6773] shadow-[0_1px_2px_rgba(22,48,63,0.04)] hover:border-[#b9d8d6] hover:bg-[#eaf3f3] hover:text-[#193f5b] lg:hidden"
         onClick={() => setMobileNavOpen(true)}
         aria-label="Open navigation menu"
       >
-        <Menu className="size-[18px]" />
+        <Menu className="size-5" />
       </Button>
 
       {/* Sidebar collapse / expand */}
@@ -58,14 +58,14 @@ export default function DashboardHeader({
               size="icon"
               onClick={onToggleCollapse}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="hidden size-8 shrink-0 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-brand-dark lg:inline-flex"
+              className="hidden size-10 shrink-0 rounded-xl border border-[#e2ecec] bg-white text-[#4e6773] shadow-[0_1px_2px_rgba(22,48,63,0.04)] hover:border-[#b9d8d6] hover:bg-[#eaf3f3] hover:text-[#193f5b] lg:inline-flex"
             />
           }
         >
           {collapsed ? (
-            <PanelRight className="size-[17px]" />
+            <PanelRight className="size-[18px]" />
           ) : (
-            <PanelLeft className="size-[17px]" />
+            <PanelLeft className="size-[18px]" />
           )}
         </TooltipTrigger>
 
@@ -75,13 +75,13 @@ export default function DashboardHeader({
       </Tooltip>
 
       {/* Vertical divider */}
-      <div className="h-6 w-px shrink-0 bg-slate-200" aria-hidden="true" />
+      <div className="hidden h-7 w-px shrink-0 bg-[#e6eeee] sm:block" aria-hidden="true" />
 
       {/* Breadcrumb + page title */}
       <div className="min-w-0 flex-1">
         <DashboardBreadcrumb role={role} />
 
-        <h1 className="truncate text-[13.5px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-sm">
+        <h1 className="mt-0.5 truncate text-[14px] leading-tight font-semibold tracking-tight text-[#16303f] sm:text-[15px]">
           {pageTitle}
         </h1>
       </div>

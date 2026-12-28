@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { Inbox } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -40,19 +41,16 @@ export default function DashboardDataTable<T>({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-slate-200/80 bg-white",
+        "cs-card overflow-hidden",
         className,
       )}
     >
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto cs-scroll">
         <Table className="min-w-full">
-          <TableHeader className="bg-slate-50">
-            <TableRow className="hover:bg-transparent">
+          <TableHeader>
+            <TableRow className="border-b border-[#eaf1f1] hover:bg-transparent">
               {columns.map((column) => (
-                <TableHead
-                  key={column.key}
-                  className={cn("text-xs font-semibold text-slate-500", column.className)}
-                >
+                <TableHead key={column.key} className={column.className}>
                   {column.header}
                 </TableHead>
               ))}
@@ -64,9 +62,16 @@ export default function DashboardDataTable<T>({
               <TableRow className="hover:bg-transparent">
                 <TableCell
                   colSpan={columns.length}
-                  className="h-28 text-center text-[13px] text-slate-500"
+                  className="h-44 text-center"
                 >
-                  {emptyMessage}
+                  <div className="flex flex-col items-center justify-center gap-3">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e]">
+                      <Inbox className="size-5" aria-hidden="true" />
+                    </span>
+                    <p className="max-w-md text-[13px] leading-relaxed text-[#647c87]">
+                      {emptyMessage}
+                    </p>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (

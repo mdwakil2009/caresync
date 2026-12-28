@@ -25,12 +25,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -57,6 +51,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+import DashboardEmptyState from "@/components/dashboard/shared/DashboardEmptyState";
+import DashboardPageHeader from "@/components/dashboard/shared/DashboardPageHeader";
+import DashboardSection from "@/components/dashboard/shared/DashboardSection";
+import DashboardStatusBadge, {
+  type DashboardStatusTone,
+} from "@/components/dashboard/shared/DashboardStatusBadge";
+
 import {
   getManagedUsers,
   updateManagedUserAccountStatus,
@@ -71,18 +72,18 @@ type ManagementAction =
   | { type: "role"; user: AdminManagedUser; value: UserRole }
   | { type: "account"; user: AdminManagedUser; value: AccountStatus };
 
-const roleConfig: Record<UserRole, { label: string; className: string }> = {
+const roleConfig: Record<UserRole, { label: string; tone: DashboardStatusTone }> = {
   Admin: {
     label: "Admin",
-    className: "border-violet-200 bg-violet-50 text-violet-700",
+    tone: "violet",
   },
   Operator: {
     label: "Operator",
-    className: "border-sky-200 bg-sky-50 text-sky-700",
+    tone: "info",
   },
   User: {
     label: "Patient",
-    className: "border-slate-200 bg-slate-100 text-slate-600",
+    tone: "neutral",
   },
 };
 
@@ -218,115 +219,116 @@ export default function UsersContent() {
       label: "Total users",
       value: summary.total,
       icon: Users,
-      color: "bg-slate-100 text-slate-700",
+      color: "bg-[#EAF3F3] text-[#2C706E] ring-[#2C706E]/10",
+      bar: "from-[#193F5B] to-[#378A88]",
     },
     {
       label: "Patients",
       value: summary.patients,
       icon: UserRound,
-      color: "bg-blue-50 text-blue-700",
+      color: "bg-sky-50 text-sky-700 ring-sky-600/10",
+      bar: "from-sky-600 to-sky-400",
     },
     {
       label: "Operators",
       value: summary.operators,
       icon: BadgeCheck,
-      color: "bg-teal-50 text-teal-700",
+      color: "bg-violet-50 text-violet-700 ring-violet-600/10",
+      bar: "from-violet-600 to-violet-400",
     },
     {
       label: "Suspended",
       value: summary.suspended,
       icon: ShieldX,
-      color: "bg-rose-50 text-rose-700",
+      color: "bg-rose-50 text-rose-700 ring-rose-600/10",
+      bar: "from-rose-500 to-rose-300",
     },
   ];
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="space-y-4 pb-6">
+      <div className="space-y-5 pb-6">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-teal-700">
-              <Users className="size-3.5" />
-              Platform administration
-            </div>
-
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              Manage Users
-            </h1>
-
-            <p className="mt-1 text-xs text-slate-500">
-              Manage members, roles and account access.
-            </p>
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={refreshUsers}
-            disabled={loading}
-            className="h-9 gap-2 border-slate-200"
-          >
-            <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
-        </div>
+        <DashboardPageHeader
+          eyebrow="Platform administration"
+          title="Manage Users"
+          description="Manage members, roles and account access."
+          actions={
+            <Button
+              variant="outline"
+              onClick={refreshUsers}
+              disabled={loading}
+            >
+              <RefreshCw
+                className={`size-4 ${loading ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+          }
+        />
 
         {/* Statistics */}
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {statCards.map((item, index) => (
             <motion.div
               key={item.label}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.04 }}
+              className="relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#E2ECEC] bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-colors hover:border-[#B9D8D6] sm:p-5"
             >
-              <Card className="border-slate-200 shadow-none">
-                <CardContent className="flex items-center justify-between p-3">
-                  <div>
-                    <p className="text-xs font-medium text-slate-500">
-                      {item.label}
-                    </p>
-                    <p className="mt-1 text-xl font-bold text-slate-900">
-                      {loading ? <Skeleton className="h-6 w-10" /> : item.value}
-                    </p>
-                  </div>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#5C7482] sm:text-[12.5px]">
+                  {item.label}
+                </p>
+                {loading ? (
+                  <Skeleton className="mt-2 h-7 w-12" />
+                ) : (
+                  <p className="mt-2 text-[1.5rem] leading-none font-bold tracking-tight text-[#16303F] tabular-nums sm:text-[1.75rem]">
+                    {item.value}
+                  </p>
+                )}
+              </div>
 
-                  <div className={`flex size-9 items-center justify-center rounded-lg ${item.color}`}>
-                    <item.icon className="size-4" />
-                  </div>
-                </CardContent>
-              </Card>
+              <div
+                className={`flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset sm:size-11 sm:rounded-2xl ${item.color}`}
+              >
+                <item.icon className="size-5" aria-hidden="true" />
+              </div>
+
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r opacity-80 ${item.bar}`}
+              />
             </motion.div>
           ))}
         </div>
 
         {/* User Directory */}
-        <Card className="border-slate-200 shadow-none">
-          <CardHeader className="space-y-3 p-4 pb-3">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <CardTitle className="text-sm font-semibold text-slate-900">
-                  User directory
-                </CardTitle>
-                <p className="mt-1 text-xs text-slate-500">
-                  Search and manage registered members.
-                </p>
-              </div>
-
-              <Badge variant="secondary" className="shrink-0 text-[10px]">
-                {loading ? "Loading..." : `${users.length} users`}
-              </Badge>
-            </div>
-
+        <DashboardSection
+          title="User directory"
+          description="Search and manage registered members."
+          icon={Users}
+          iconTone="brand"
+          contentClassName="p-0"
+          action={
+            <Badge variant="secondary" className="shrink-0">
+              {loading ? "Loading..." : `${users.length} users`}
+            </Badge>
+          }
+        >
+          <div className="space-y-3 border-b border-[#EEF4F4] px-4 py-4 sm:px-5">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_155px_155px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#8AA0AA]"
+                  aria-hidden="true"
+                />
                 <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search name or email..."
-                  className="h-9 pl-9 text-xs"
+                  className="pl-10"
                 />
               </div>
 
@@ -334,7 +336,7 @@ export default function UsersContent() {
                 value={role || "all"}
                 onValueChange={(value) => setRole(value === "all" ? "" : value)}
               >
-                <SelectTrigger className="h-9 text-xs">
+                <SelectTrigger className="w-full cursor-pointer">
                   <SelectValue placeholder="All roles" />
                 </SelectTrigger>
                 <SelectContent>
@@ -349,7 +351,7 @@ export default function UsersContent() {
                 value={status || "all"}
                 onValueChange={(value) => setStatus(value === "all" ? "" : value)}
               >
-                <SelectTrigger className="h-9 text-xs">
+                <SelectTrigger className="w-full cursor-pointer">
                   <SelectValue placeholder="All statuses" />
                 </SelectTrigger>
                 <SelectContent>
@@ -363,7 +365,7 @@ export default function UsersContent() {
             {(query || role || status) && (
               <div className="flex flex-wrap items-center gap-2">
                 {query && (
-                  <Badge variant="secondary" className="gap-1 text-[10px]">
+                  <Badge variant="secondary" className="gap-1">
                     Search: {query}
                     <button type="button" onClick={() => setQuery("")} aria-label="Clear search">
                       <X className="size-3" />
@@ -372,7 +374,7 @@ export default function UsersContent() {
                 )}
 
                 {role && (
-                  <Badge variant="secondary" className="gap-1 text-[10px]">
+                  <Badge variant="secondary" className="gap-1">
                     {role}
                     <button type="button" onClick={() => setRole("")} aria-label="Clear role">
                       <X className="size-3" />
@@ -381,7 +383,7 @@ export default function UsersContent() {
                 )}
 
                 {status && (
-                  <Badge variant="secondary" className="gap-1 text-[10px]">
+                  <Badge variant="secondary" className="gap-1">
                     {status}
                     <button type="button" onClick={() => setStatus("")} aria-label="Clear status">
                       <X className="size-3" />
@@ -396,44 +398,43 @@ export default function UsersContent() {
                     setRole("");
                     setStatus("");
                   }}
-                  className="text-[11px] font-semibold text-teal-700"
+                  className="text-xs font-semibold text-[#2C706E] transition-colors hover:text-[#193F5B]"
                 >
                   Clear all
                 </button>
               </div>
             )}
-          </CardHeader>
+          </div>
 
-          <CardContent className="p-0">
-            {error && (
-              <div className="m-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3">
-                <AlertCircle className="mt-0.5 size-4 shrink-0 text-rose-600" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-rose-800">
-                    Unable to load users
-                  </p>
-                  <p className="mt-1 text-xs text-rose-700">{error}</p>
-                </div>
-                <Button variant="outline" size="sm" onClick={refreshUsers} className="h-7 text-xs">
-                  Retry
-                </Button>
+          {error && (
+            <div className="m-4 flex flex-col gap-3 rounded-2xl border border-red-200/70 bg-red-50 p-4 sm:flex-row sm:items-start">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-600" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-semibold text-red-700">
+                  Unable to load users
+                </p>
+                <p className="mt-1 text-xs text-red-600">{error}</p>
               </div>
-            )}
+              <Button variant="outline" size="sm" onClick={refreshUsers}>
+                Retry
+              </Button>
+            </div>
+          )}
 
             {/* Desktop Table */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full text-left">
-                <thead className="border-y border-slate-100 bg-slate-50">
-                  <tr className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                    <th className="px-4 py-3">User</th>
-                    <th className="px-4 py-3">Role</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Joined</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+            <div className="hidden overflow-x-auto cs-scroll md:block">
+              <table className="w-full min-w-[680px] text-left">
+                <thead className="border-y border-[#EAF1F1] bg-[#F6FAFA]">
+                  <tr className="text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap text-[#647C87] uppercase">
+                    <th className="px-4 py-3.5 pl-5">User</th>
+                    <th className="px-4 py-3.5">Role</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5">Joined</th>
+                    <th className="px-4 py-3.5 pr-5 text-right">Action</th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#EEF4F4]">
                   {loading ? (
                     Array.from({ length: 5 }).map((_, index) => (
                       <tr key={index}>
@@ -447,38 +448,42 @@ export default function UsersContent() {
                   ) : !error && users.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-4 py-12 text-center">
-                        <Users className="mx-auto size-7 text-slate-300" />
-                        <p className="mt-2 text-xs font-semibold text-slate-700">
-                          No users found
-                        </p>
-                        <p className="mt-1 text-[11px] text-slate-400">
-                          Try another search or filter.
-                        </p>
+                        <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
+                          <span className="flex size-12 items-center justify-center rounded-2xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10 ring-inset">
+                            <Users className="size-5" aria-hidden="true" />
+                          </span>
+                          <p className="text-[13px] font-semibold text-[#16303F]">
+                            No users found
+                          </p>
+                          <p className="text-xs leading-relaxed text-[#6B838E]">
+                            Try another search or filter.
+                          </p>
+                        </div>
                       </td>
                     </tr>
                   ) : (
                     users.map((user) => (
-                      <tr key={user.id} className="transition-colors hover:bg-slate-50/70">
-                        <td className="px-4 py-3">
+                      <tr key={user.id} className="transition-colors hover:bg-[#F7FBFB]">
+                        <td className="px-4 py-3.5 pl-5">
                           <UserIdentity user={user} />
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5">
                           <RoleBadge role={user.role} />
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5">
                           <AccountBadge status={user.status} />
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-500">
+                        <td className="px-4 py-3.5 text-xs text-[#6B838E] tabular-nums">
                           {formatDate(user.createdAt)}
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3.5 pr-5 text-right">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => openDetails(user)}
-                            className="h-7 gap-1.5 px-2 text-xs"
+                            className="h-8 gap-1.5 px-3 text-xs"
                           >
-                            <Eye className="size-3" />
+                            <Eye className="size-3.5" />
                             View
                           </Button>
                         </td>
@@ -490,33 +495,38 @@ export default function UsersContent() {
             </div>
 
             {/* Mobile List */}
-            <div className="space-y-2 p-3 md:hidden">
+            <div className="space-y-2.5 p-3 md:hidden">
               {loading ? (
                 Array.from({ length: 4 }).map((_, index) => (
-                  <Card key={index} className="border-slate-100 shadow-none">
-                    <CardContent className="space-y-2 p-3">
-                      <Skeleton className="h-9 w-full" />
-                      <Skeleton className="h-4 w-2/3" />
-                    </CardContent>
-                  </Card>
+                  <div
+                    key={index}
+                    className="space-y-2 rounded-2xl border border-[#EEF4F4] bg-white p-3.5"
+                  >
+                    <Skeleton className="h-10 w-full rounded-xl" />
+                    <Skeleton className="h-4 w-2/3" />
+                  </div>
                 ))
               ) : !error && users.length === 0 ? (
-                <div className="py-8 text-center">
-                  <Users className="mx-auto size-7 text-slate-300" />
-                  <p className="mt-2 text-xs font-semibold text-slate-700">No users found</p>
-                  <p className="mt-1 text-[11px] text-slate-400">Try changing your filters.</p>
-                </div>
+                <DashboardEmptyState
+                  icon={Users}
+                  title="No users found"
+                  description="Try changing your filters."
+                  className="py-8"
+                />
               ) : (
                 users.map((user) => (
-                  <div key={user.id} className="rounded-lg border border-slate-200 p-3">
+                  <div
+                    key={user.id}
+                    className="rounded-2xl border border-[#E2ECEC] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,48,63,0.03)]"
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <UserIdentity user={user} />
                       <Button
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         onClick={() => openDetails(user)}
                         aria-label={`View ${user.name}`}
-                        className="size-8 shrink-0"
+                        className="shrink-0"
                       >
                         <Eye className="size-4" />
                       </Button>
@@ -527,16 +537,15 @@ export default function UsersContent() {
                       <AccountBadge status={user.status} />
                     </div>
 
-                    <p className="mt-2 flex items-center gap-1.5 text-[10px] text-slate-400">
-                      <CalendarDays className="size-3" />
+                    <p className="mt-2.5 flex items-center gap-1.5 text-xs text-[#6B838E] tabular-nums">
+                      <CalendarDays className="size-3.5" />
                       Joined {formatDate(user.createdAt)}
                     </p>
                   </div>
                 ))
               )}
             </div>
-          </CardContent>
-        </Card>
+        </DashboardSection>
 
         {/* User Details */}
         <Dialog
@@ -548,11 +557,11 @@ export default function UsersContent() {
             }
           }}
         >
-          <DialogContent className="max-h-[88vh] overflow-y-auto p-0 sm:max-w-lg">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto cs-scroll p-0 sm:max-w-lg">
             {selectedUser && (
               <>
-                <div className="border-b border-slate-100 bg-slate-50 p-4">
-                  <DialogHeader>
+                <div className="border-b border-[#EEF4F4] bg-gradient-to-br from-[#F6FAFA] to-[#EAF3F3] p-5 sm:p-6">
+                  <DialogHeader className="pr-10">
                     <DialogTitle className="text-base font-bold">
                       User details
                     </DialogTitle>
@@ -561,22 +570,22 @@ export default function UsersContent() {
                     </DialogDescription>
                   </DialogHeader>
 
-                  <div className="mt-4 flex items-center gap-3">
-                    <Avatar className="size-12 border border-white">
+                  <div className="mt-4 flex items-center gap-3.5">
+                    <Avatar className="size-12 border-2 border-white shadow-sm ring-1 ring-[#2C706E]/10">
                       <AvatarImage
                         src={selectedUser.image || undefined}
                         alt={selectedUser.name}
                       />
-                      <AvatarFallback className="bg-teal-100 text-sm font-bold text-teal-800">
+                      <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-sm font-bold text-white">
                         {getInitials(selectedUser.name)}
                       </AvatarFallback>
                     </Avatar>
 
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold text-slate-900">
+                      <h3 className="truncate text-sm font-bold text-[#16303F]">
                         {selectedUser.name}
                       </h3>
-                      <p className="mt-0.5 break-all text-xs text-slate-500">
+                      <p className="mt-0.5 break-all text-xs text-[#5C7482]">
                         {selectedUser.email}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -587,9 +596,9 @@ export default function UsersContent() {
                   </div>
                 </div>
 
-                <div className="space-y-4 p-4">
+                <div className="space-y-4 p-5 sm:p-6">
                   <div>
-                    <h4 className="mb-2 text-xs font-semibold text-slate-900">
+                    <h4 className="mb-2 text-[13px] font-semibold text-[#16303F]">
                       Account information
                     </h4>
 
@@ -618,29 +627,29 @@ export default function UsersContent() {
                   </div>
 
                   {selectedUser.doctorStatus && (
-                    <div className="rounded-lg border border-sky-100 bg-sky-50 p-3">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-sky-700">
+                    <div className="rounded-xl border border-sky-200/70 bg-sky-50 p-3">
+                      <p className="text-[10px] font-bold tracking-[0.12em] text-sky-700 uppercase">
                         Doctor application
                       </p>
-                      <p className="mt-1 text-xs font-semibold capitalize text-sky-900">
+                      <p className="mt-1 text-xs font-semibold text-sky-900 capitalize">
                         {selectedUser.doctorStatus}
                       </p>
                     </div>
                   )}
 
-                  <div className="border-t border-slate-100 pt-3">
-                    <h4 className="mb-3 text-xs font-semibold text-slate-900">
+                  <div className="border-t border-[#EEF4F4] pt-4">
+                    <h4 className="mb-3 text-[13px] font-semibold text-[#16303F]">
                       Account management
                     </h4>
 
                     {selectedUser.role === "Admin" ? (
-                      <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+                      <p className="rounded-xl border border-amber-200/70 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
                         Admin accounts are protected from suspension. Role changes are restricted by backend safeguards.
                       </p>
                     ) : (
-                      <div className="space-y-3">
+                      <div className="space-y-3.5">
                         <div>
-                          <label className="mb-1.5 block text-[11px] font-medium text-slate-500">
+                          <label className="mb-1.5 block text-[13px] font-semibold text-[#193F5B]">
                             Change role
                           </label>
 
@@ -654,7 +663,7 @@ export default function UsersContent() {
                               })
                             }
                           >
-                            <SelectTrigger className="h-9 text-xs">
+                            <SelectTrigger className="w-full cursor-pointer">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -666,12 +675,16 @@ export default function UsersContent() {
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[11px] font-medium text-slate-500">
+                          <label className="mb-1.5 block text-[13px] font-semibold text-[#193F5B]">
                             Account access
                           </label>
 
                           <Button
-                            variant="outline"
+                            variant={
+                              selectedUser.status === "active"
+                                ? "destructive"
+                                : "default"
+                            }
                             disabled={isUpdating}
                             onClick={() =>
                               openConfirmation({
@@ -680,20 +693,16 @@ export default function UsersContent() {
                                 value: selectedUser.status === "active" ? "suspended" : "active",
                               })
                             }
-                            className={`h-9 w-full justify-start gap-2 text-xs ${
-                              selectedUser.status === "active"
-                                ? "border-rose-200 text-rose-700 hover:bg-rose-50"
-                                : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                            }`}
+                            className="h-10 w-full justify-start gap-2 text-[13px]"
                           >
                             {selectedUser.status === "active" ? (
                               <>
-                                <ShieldX className="size-3.5" />
+                                <ShieldX className="size-4" />
                                 Suspend account
                               </>
                             ) : (
                               <>
-                                <ShieldCheck className="size-3.5" />
+                                <ShieldCheck className="size-4" />
                                 Reactivate account
                               </>
                             )}
@@ -704,7 +713,7 @@ export default function UsersContent() {
                   </div>
 
                   {actionError && (
-                    <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                    <p className="rounded-xl border border-red-200/70 bg-red-50 p-3 text-xs text-red-600">
                       {actionError}
                     </p>
                   )}
@@ -746,7 +755,7 @@ export default function UsersContent() {
             </AlertDialogHeader>
 
             {actionError && (
-              <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+              <p className="rounded-xl border border-red-200/70 bg-red-50 p-3 text-xs text-red-600">
                 {actionError}
               </p>
             )}
@@ -757,16 +766,22 @@ export default function UsersContent() {
               </AlertDialogCancel>
 
               <AlertDialogAction
+                variant={
+                  confirmation?.type === "account" &&
+                  confirmation?.value === "suspended"
+                    ? "destructive"
+                    : "default"
+                }
                 disabled={isUpdating}
                 onClick={(event) => {
                   event.preventDefault();
                   void handleAction();
                 }}
-                className="bg-teal-700 text-white hover:bg-teal-800"
+                className="min-w-24"
               >
                 {isUpdating ? (
                   <>
-                    <LoaderCircle className="mr-2 size-4 animate-spin" />
+                    <LoaderCircle className="size-4 animate-spin" />
                     Updating...
                   </>
                 ) : (
@@ -783,19 +798,19 @@ export default function UsersContent() {
 
 function UserIdentity({ user }: { user: AdminManagedUser }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      <Avatar className="size-9 shrink-0">
+    <div className="flex min-w-0 items-center gap-3">
+      <Avatar className="size-10 shrink-0 shadow-sm">
         <AvatarImage src={user.image || undefined} alt={user.name} />
-        <AvatarFallback className="bg-teal-50 text-[10px] font-semibold text-teal-800">
+        <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-xs font-semibold text-white">
           {getInitials(user.name)}
         </AvatarFallback>
       </Avatar>
 
       <div className="min-w-0">
-        <p className="truncate text-xs font-semibold text-slate-800">
+        <p className="truncate text-[13px] font-semibold text-[#16303F]">
           {user.name}
         </p>
-        <p className="mt-0.5 max-w-52 truncate text-[10px] text-slate-400">
+        <p className="mt-0.5 max-w-52 truncate text-xs text-[#6B838E]">
           {user.email}
         </p>
       </div>
@@ -807,29 +822,21 @@ function RoleBadge({ role }: { role: UserRole }) {
   const config = roleConfig[role];
 
   return (
-    <Badge variant="outline" className={`px-2 py-0.5 text-[10px] ${config.className}`}>
+    <DashboardStatusBadge tone={config.tone}>
       {config.label}
-    </Badge>
+    </DashboardStatusBadge>
   );
 }
 
 function AccountBadge({ status }: { status: AccountStatus }) {
   return status === "active" ? (
-    <Badge
-      variant="outline"
-      className="gap-1 px-2 py-0.5 text-[10px] border-emerald-200 bg-emerald-50 text-emerald-700"
-    >
-      <CheckCircle2 className="size-3" />
+    <DashboardStatusBadge tone="success" icon={CheckCircle2}>
       Active
-    </Badge>
+    </DashboardStatusBadge>
   ) : (
-    <Badge
-      variant="outline"
-      className="gap-1 px-2 py-0.5 text-[10px] border-rose-200 bg-rose-50 text-rose-700"
-    >
-      <X className="size-3" />
+    <DashboardStatusBadge tone="danger" icon={X}>
       Suspended
-    </Badge>
+    </DashboardStatusBadge>
   );
 }
 
@@ -843,14 +850,14 @@ function DetailItem({
   value: string;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white text-slate-500">
-        <Icon className="size-3.5" />
+    <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[#EEF4F4] bg-[#F7FBFB] p-3">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10 ring-inset">
+        <Icon className="size-4" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-[10px] text-slate-400">{label}</p>
-        <p className="mt-0.5 break-all text-[11px] font-semibold text-slate-700">
+        <p className="text-[11px] font-medium text-[#6B838E]">{label}</p>
+        <p className="mt-0.5 break-all text-xs font-semibold text-[#16303F]">
           {value}
         </p>
       </div>

@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -27,7 +29,9 @@ import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSession, signOut } from "@/lib/auth-client";
 
+// --------------------------------------------------
 // Types
+// --------------------------------------------------
 
 type UserRole = "Admin" | "Operator" | "User";
 
@@ -44,7 +48,9 @@ type NavbarProps = {
   onLogout?: () => Promise<void> | void;
 };
 
-// Brand and navigation
+// --------------------------------------------------
+// Brand & Navigation
+// --------------------------------------------------
 
 const BRAND = "#1746A2";
 
@@ -62,8 +68,6 @@ const roleStyles: Record<UserRole, string> = {
   User: "bg-emerald-50 text-emerald-700 ring-emerald-600/10",
 };
 
-// Case-insensitive so a role edited directly in MongoDB ("admin",
-// "OPERATOR", ...) still maps to the canonical badge instead of "User".
 const normalizeRole = (role: unknown): UserRole => {
   if (typeof role !== "string") return "User";
 
@@ -75,14 +79,31 @@ const normalizeRole = (role: unknown): UserRole => {
   return "User";
 };
 
-// Motion variants
+// --------------------------------------------------
+// Motion Configuration
+// --------------------------------------------------
+
+const smoothEase = [0.22, 1, 0.36, 1] as const;
+
+const springTransition = {
+  type: "spring" as const,
+  stiffness: 360,
+  damping: 30,
+  mass: 0.7,
+};
 
 const headerVariants: Variants = {
-  hidden: { opacity: 0, y: -8 },
+  hidden: {
+    opacity: 0,
+    y: -12,
+  },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+    transition: {
+      duration: 0.45,
+      ease: smoothEase,
+    },
   },
 };
 
@@ -90,69 +111,109 @@ const navContainerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.08,
+      staggerChildren: 0.045,
+      delayChildren: 0.12,
     },
   },
 };
 
 const navItemVariants: Variants = {
-  hidden: { opacity: 0, y: -6 },
+  hidden: {
+    opacity: 0,
+    y: 8,
+  },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.25, ease: "easeOut" },
+    transition: {
+      duration: 0.3,
+      ease: smoothEase,
+    },
   },
 };
 
 const dropdownVariants: Variants = {
-  hidden: { opacity: 0, y: 8, scale: 0.97 },
+  hidden: {
+    opacity: 0,
+    y: 12,
+    scale: 0.97,
+  },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.2, ease: "easeOut" },
+    transition: {
+      duration: 0.24,
+      ease: smoothEase,
+    },
   },
   exit: {
     opacity: 0,
-    y: 6,
+    y: 7,
     scale: 0.98,
-    transition: { duration: 0.14, ease: "easeIn" },
+    transition: {
+      duration: 0.16,
+      ease: "easeIn",
+    },
   },
 };
 
 const dropdownListVariants: Variants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.04, delayChildren: 0.03 },
+    transition: {
+      staggerChildren: 0.055,
+      delayChildren: 0.06,
+    },
   },
 };
 
 const dropdownItemVariants: Variants = {
-  hidden: { opacity: 0, x: -5 },
+  hidden: {
+    opacity: 0,
+    x: -7,
+  },
   visible: {
     opacity: 1,
     x: 0,
-    transition: { duration: 0.18, ease: "easeOut" },
+    transition: {
+      duration: 0.22,
+      ease: smoothEase,
+    },
   },
 };
 
 const mobileMenuVariants: Variants = {
-  hidden: { opacity: 0, height: 0 },
+  hidden: {
+    opacity: 0,
+    height: 0,
+  },
   visible: {
     opacity: 1,
     height: "auto",
     transition: {
-      height: { duration: 0.25, ease: "easeInOut" },
-      opacity: { duration: 0.2, ease: "easeOut" },
+      height: {
+        duration: 0.32,
+        ease: smoothEase,
+      },
+      opacity: {
+        duration: 0.24,
+        ease: "easeOut",
+      },
     },
   },
   exit: {
     opacity: 0,
     height: 0,
     transition: {
-      height: { duration: 0.22, ease: "easeInOut" },
-      opacity: { duration: 0.15, ease: "easeIn" },
+      height: {
+        duration: 0.26,
+        ease: smoothEase,
+      },
+      opacity: {
+        duration: 0.16,
+        ease: "easeIn",
+      },
     },
   },
 };
@@ -160,26 +221,31 @@ const mobileMenuVariants: Variants = {
 const mobileListVariants: Variants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.05, delayChildren: 0.04 },
+    transition: {
+      staggerChildren: 0.045,
+      delayChildren: 0.07,
+    },
   },
 };
 
 const mobileItemVariants: Variants = {
-  hidden: { opacity: 0, y: -8 },
+  hidden: {
+    opacity: 0,
+    y: 10,
+  },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.22, ease: "easeOut" },
+    transition: {
+      duration: 0.25,
+      ease: smoothEase,
+    },
   },
 };
 
-const springHover = {
-  type: "spring" as const,
-  stiffness: 350,
-  damping: 28,
-};
-
+// --------------------------------------------------
 // Helpers
+// --------------------------------------------------
 
 function getRoleLabel(role: UserRole) {
   return role === "User" ? "Patient" : role;
@@ -221,42 +287,36 @@ function isLinkActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// --------------------------------------------------
 // CareSync Logo
+// --------------------------------------------------
 
 function CareSyncLogo() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.div
+      initial={false}
+      whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
       className="relative flex shrink-0 items-center"
-      whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
-      transition={springHover}
     >
-      {!shouldReduceMotion && (
-        <motion.span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(23,70,162,0.16),transparent_70%)] blur-xl"
-          animate={{ opacity: [0.15, 0.25, 0.15] }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      )}
-
       <Link
         href="/"
         aria-label="CareSync Home"
-        className="group relative flex items-center gap-2.5"
+        className="group relative flex items-center gap-2"
       >
         <motion.svg
           viewBox="0 0 112 92"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="h-10 w-12 shrink-0"
-          whileHover={shouldReduceMotion ? undefined : { rotate: -3 }}
-          transition={springHover}
+          className="h-8 w-10 shrink-0"
+          whileHover={
+            shouldReduceMotion
+              ? undefined
+              : { rotate: -5, scale: 1.05 }
+          }
+          transition={springTransition}
           aria-hidden="true"
         >
           <defs>
@@ -302,12 +362,12 @@ function CareSyncLogo() {
               transformBox: "fill-box",
               transformOrigin: "center",
             }}
-            animate={shouldReduceMotion ? undefined : { scale: [1, 1.08, 1] }}
-            transition={{
-              duration: 1.6,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
+            whileHover={
+              shouldReduceMotion
+                ? undefined
+                : { scale: 1.12 }
+            }
+            transition={springTransition}
           />
 
           <path
@@ -327,49 +387,22 @@ function CareSyncLogo() {
         </motion.svg>
 
         <span className="flex flex-col">
-          <span className="flex items-center gap-1.5 text-[22px] font-extrabold leading-none tracking-[-1.2px]">
-            <motion.span
-              className="bg-gradient-to-r from-[#1746A2] via-[#0D9488] to-[#1746A2] bg-[length:200%_100%] bg-clip-text text-transparent"
-              whileHover={
-                shouldReduceMotion
-                  ? undefined
-                  : { backgroundPosition: ["0% 50%", "100% 50%"] }
-              }
-              transition={{ duration: 0.8, ease: "easeInOut" }}
-            >
+          <span className="flex items-center gap-1 text-[19px] font-extrabold leading-none tracking-[-1px]">
+            <span className="bg-gradient-to-r from-[#1746A2] to-[#0D9488] bg-clip-text text-transparent transition-all duration-300 group-hover:from-[#0D9488] group-hover:to-[#1746A2]">
               CareSync
-            </motion.span>
-
-            <span className="relative flex h-2 w-2">
-              <motion.span
-                className="absolute h-full w-full rounded-full bg-emerald-400"
-                animate={
-                  shouldReduceMotion
-                    ? undefined
-                    : { scale: [1, 2.2], opacity: [0.6, 0] }
-                }
-                transition={{
-                  duration: 1.8,
-                  repeat: Infinity,
-                  ease: "easeOut",
-                }}
-              />
-              <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
             </span>
 
-            <motion.span
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+
+            <span
               aria-label="Verified healthcare platform"
-              className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-blue-50 text-[#1746A2] opacity-0 transition-opacity group-hover:opacity-100"
-              whileHover={
-                shouldReduceMotion ? undefined : { scale: 1.15, rotate: 8 }
-              }
-              transition={springHover}
+              className="ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-blue-50 text-[#1746A2] opacity-0 transition-all duration-200 group-hover:opacity-100"
             >
-              <ShieldCheck size={11} />
-            </motion.span>
+              <ShieldCheck size={10} />
+            </span>
           </span>
 
-          <span className="mt-1.5 text-[8px] font-semibold uppercase tracking-[1.8px] text-slate-500">
+          <span className="mt-1 text-[7px] font-semibold uppercase tracking-[1.5px] text-slate-500">
             Connected Healthcare
           </span>
         </span>
@@ -378,7 +411,9 @@ function CareSyncLogo() {
   );
 }
 
+// --------------------------------------------------
 // Role Badge
+// --------------------------------------------------
 
 type RoleBadgeProps = {
   role: UserRole;
@@ -392,18 +427,21 @@ function RoleBadge({ role, pending = false }: RoleBadgeProps) {
     <span className="inline-flex flex-col items-start gap-1">
       <motion.span
         key={role}
-        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={springHover}
-        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
-        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 ring-inset ${roleStyles[role]}`}
+        initial={
+          shouldReduceMotion
+            ? false
+            : { opacity: 0, y: 4 }
+        }
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ring-1 ring-inset ${roleStyles[role]}`}
       >
-        <ShieldCheck size={12} />
+        <ShieldCheck size={10} />
         {role}
       </motion.span>
 
       {pending && (
-        <span className="pl-1 text-[9px] font-semibold text-amber-600">
+        <span className="pl-1 text-[8px] font-semibold text-amber-600">
           Verification Pending
         </span>
       )}
@@ -411,7 +449,9 @@ function RoleBadge({ role, pending = false }: RoleBadgeProps) {
   );
 }
 
+// --------------------------------------------------
 // Animated Navigation Link
+// --------------------------------------------------
 
 type AnimatedNavLinkProps = {
   name: string;
@@ -439,7 +479,7 @@ function AnimatedNavLink({
           href={href}
           onClick={onClick}
           aria-current={active ? "page" : undefined}
-          className={`group relative flex items-center justify-between overflow-hidden rounded-xl border-l-[3px] px-4 py-3 text-sm font-semibold transition-colors ${
+          className={`group relative flex items-center justify-between overflow-hidden rounded-xl border-l-[3px] px-4 py-3 text-sm font-semibold transition-all duration-200 ${
             active
               ? "border-[#1746A2] bg-[#1746A2]/[0.06] text-[#1746A2]"
               : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-[#1746A2]"
@@ -460,7 +500,7 @@ function AnimatedNavLink({
             <motion.span
               layoutId="caresync-mobile-active-link"
               className="h-1.5 w-1.5 rounded-full bg-[#1746A2]"
-              transition={springHover}
+              transition={springTransition}
             />
           )}
         </Link>
@@ -473,39 +513,41 @@ function AnimatedNavLink({
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`group relative flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[12px] font-semibold transition-colors duration-200 2xl:px-3 2xl:text-[13px] ${
-          active ? "text-[#1746A2]" : "text-slate-600 hover:text-[#1746A2]"
+        className={`group relative flex items-center gap-1 rounded-full px-1.5 py-1.5 text-[10px] font-semibold whitespace-nowrap transition-colors duration-200 2xl:px-2 2xl:text-[11px] ${
+          active
+            ? "text-[#1746A2]"
+            : "text-slate-600 hover:text-[#1746A2]"
         }`}
       >
         {active ? (
           <motion.span
             layoutId="caresync-active-link"
             className="absolute inset-0 rounded-full bg-gradient-to-r from-[#1746A2]/[0.10] to-[#0D9488]/[0.08]"
-            transition={springHover}
+            transition={springTransition}
           />
         ) : (
           <motion.span
             aria-hidden="true"
             className="absolute inset-0 rounded-full bg-[#1746A2]/[0.06]"
             initial={false}
-            animate={{ opacity: 0, scale: 0.96 }}
-            whileHover={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            animate={{ opacity: 0 }}
+            whileHover={
+              shouldReduceMotion
+                ? undefined
+                : { opacity: 1 }
+            }
+            transition={{ duration: 0.2 }}
           />
         )}
 
-        <span className="relative z-10 flex items-center gap-1.5">
+        <span className="relative z-10 flex items-center gap-1">
           {name}
 
           {isAI && (
-            <motion.span
-              className="flex items-center gap-0.5 rounded-full bg-[#1746A2]/10 px-1.5 py-0.5 text-[8px] font-extrabold text-[#1746A2]"
-              whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
-              transition={springHover}
-            >
-              <Sparkles size={9} />
+            <span className="flex items-center gap-0.5 rounded-full bg-[#1746A2]/10 px-1 py-0.5 text-[7px] font-extrabold text-[#1746A2]">
+              <Sparkles size={8} />
               AI
-            </motion.span>
+            </span>
           )}
         </span>
 
@@ -513,7 +555,7 @@ function AnimatedNavLink({
           <motion.span
             layoutId="caresync-active-underline"
             className="absolute -bottom-1 left-1/2 z-10 h-[2px] w-5 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#1746A2] to-[#0D9488]"
-            transition={springHover}
+            transition={springTransition}
           />
         )}
       </Link>
@@ -521,12 +563,14 @@ function AnimatedNavLink({
   );
 }
 
+// --------------------------------------------------
 // Account Menu Item
+// --------------------------------------------------
 
 type AccountMenuItemProps = {
   href: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
+  icon: ReactNode;
+  children: ReactNode;
   onClick: () => void;
 };
 
@@ -552,16 +596,20 @@ function AccountMenuItem({
           {children}
         </span>
 
-        <ArrowRight
-          size={13}
-          className="shrink-0 text-slate-300 opacity-0 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100"
-        />
+        <motion.span
+          initial={false}
+          className="flex shrink-0 text-slate-300 opacity-0 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100"
+        >
+          <ArrowRight size={13} />
+        </motion.span>
       </Link>
     </motion.div>
   );
 }
 
+// --------------------------------------------------
 // User Dropdown
+// --------------------------------------------------
 
 type UserDropdownProps = {
   user: NavbarUser;
@@ -570,7 +618,7 @@ type UserDropdownProps = {
   initials: string;
   profileMenuOpen: boolean;
   setProfileMenuOpen: (open: boolean) => void;
-  profileRef: React.RefObject<HTMLDivElement | null>;
+  profileRef: RefObject<HTMLDivElement | null>;
 };
 
 function UserDropdown({
@@ -588,27 +636,33 @@ function UserDropdown({
 
   return (
     <div ref={profileRef} className="relative">
-      {/* Profile Trigger */}
-
       <motion.button
         type="button"
         onClick={() => setProfileMenuOpen(!profileMenuOpen)}
         aria-expanded={profileMenuOpen}
         aria-haspopup="menu"
         aria-label="Open profile menu"
-        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
-        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-        transition={springHover}
-        className={`group flex items-center gap-2 rounded-full border py-1 pl-1 pr-2.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2] ${
+        whileHover={
+          shouldReduceMotion
+            ? undefined
+            : { y: -1 }
+        }
+        whileTap={
+          shouldReduceMotion
+            ? undefined
+            : { scale: 0.98 }
+        }
+        transition={springTransition}
+        className={`group flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2] ${
           profileMenuOpen
             ? "border-[#1746A2]/30 bg-white shadow-md shadow-[#1746A2]/[0.08]"
             : "border-slate-200 bg-white/80 hover:border-[#1746A2]/30 hover:bg-white hover:shadow-md"
         }`}
       >
         <span className="relative">
-          <Avatar className="h-10 w-10 ring-2 ring-white">
+          <Avatar className="h-8 w-8 ring-2 ring-white">
             <AvatarImage src={user.image} alt={user.name} />
-            <AvatarFallback className="bg-gradient-to-br from-[#1746A2]/15 to-[#0D9488]/15 text-[11px] font-extrabold text-[#1746A2]">
+            <AvatarFallback className="bg-gradient-to-br from-[#1746A2]/15 to-[#0D9488]/15 text-[10px] font-extrabold text-[#1746A2]">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -617,25 +671,25 @@ function UserDropdown({
         </span>
 
         <span className="min-w-0 text-left">
-          <span className="block max-w-[120px] truncate text-[13px] font-bold text-slate-800">
+          <span className="block max-w-[110px] truncate text-[11px] font-bold text-slate-800">
             {user.name}
           </span>
 
-          <span className="mt-0.5 block text-[11px] font-semibold text-slate-500">
+          <span className="mt-0.5 block text-[9px] font-semibold text-slate-500">
             {getRoleLabel(user.role)}
           </span>
         </span>
 
         <motion.span
-          animate={{ rotate: profileMenuOpen ? 180 : 0 }}
-          transition={springHover}
+          animate={{
+            rotate: profileMenuOpen ? 180 : 0,
+          }}
+          transition={springTransition}
           className="ml-0.5 flex text-slate-400 transition-colors group-hover:text-[#1746A2]"
         >
-          <ChevronDown size={14} />
+          <ChevronDown size={12} />
         </motion.span>
       </motion.button>
-
-      {/* Compact Dropdown Panel */}
 
       <AnimatePresence initial={false}>
         {profileMenuOpen && (
@@ -648,17 +702,13 @@ function UserDropdown({
             aria-label="Account menu"
             className="absolute right-0 top-[calc(100%+10px)] z-[60] w-[280px] origin-top-right overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/[0.12]"
           >
-            {/* Top Accent */}
-
             <div className="h-[3px] w-full bg-gradient-to-r from-[#1746A2] via-[#0D9488] to-[#1746A2]" />
-
-            {/* Compact User Information */}
 
             <div className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-br from-[#1746A2]/[0.045] via-white to-[#0D9488]/[0.05] px-3.5 py-3">
               <div className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-[#1746A2]/[0.06] blur-2xl" />
 
               <div className="relative flex items-center gap-2.5">
-                <Avatar className="h-12 w-12 shrink-0 ring-2 ring-white shadow-sm">
+                <Avatar className="h-10 w-10 shrink-0 ring-2 ring-white shadow-sm">
                   <AvatarImage src={user.image} alt={user.name} />
                   <AvatarFallback className="bg-gradient-to-br from-[#1746A2]/15 to-[#0D9488]/15 text-xs font-extrabold text-[#1746A2]">
                     {initials}
@@ -691,8 +741,6 @@ function UserDropdown({
                 />
               </div>
             </div>
-
-            {/* Navigation Items */}
 
             <motion.div
               variants={dropdownListVariants}
@@ -729,16 +777,22 @@ function UserDropdown({
               </AccountMenuItem>
             </motion.div>
 
-            {/* Logout Section */}
-
             <div className="border-t border-slate-100 bg-slate-50/70 p-2">
               <motion.button
                 type="button"
                 role="menuitem"
                 onClick={onLogoutClick}
                 disabled={loggingOut}
-                whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                whileHover={
+                  shouldReduceMotion
+                    ? undefined
+                    : { backgroundColor: "rgba(254, 242, 242, 1)" }
+                }
+                whileTap={
+                  shouldReduceMotion
+                    ? undefined
+                    : { scale: 0.98 }
+                }
                 className="group flex w-full items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left transition-all duration-200 hover:border-red-100 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-500 transition-colors group-hover:bg-red-100">
@@ -762,7 +816,9 @@ function UserDropdown({
   );
 }
 
+// --------------------------------------------------
 // Mobile Menu
+// --------------------------------------------------
 
 type MobileMenuProps = {
   user: NavbarUser | null;
@@ -786,7 +842,9 @@ function MobileMenu({
   const shouldReduceMotion = useReducedMotion();
   const closeMenu = () => setMobileMenuOpen(false);
 
-  const appointmentLink = user ? getAppointmentLink(user.role) : null;
+  const appointmentLink = user
+    ? getAppointmentLink(user.role)
+    : null;
 
   return (
     <AnimatePresence initial={false}>
@@ -851,13 +909,18 @@ function MobileMenu({
               </motion.div>
             ) : (
               <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : { opacity: 0, y: 10 }
+                }
                 animate={{ opacity: 1, y: 0 }}
-                transition={springHover}
+                transition={{
+                  duration: 0.28,
+                  ease: smoothEase,
+                }}
                 className="space-y-2"
               >
-                {/* Mobile User Information */}
-
                 <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-gradient-to-br from-[#1746A2]/[0.04] to-[#0D9488]/[0.04] p-3">
                   <Avatar className="h-11 w-11 ring-2 ring-white">
                     <AvatarImage src={user.image} alt={user.name} />
@@ -915,15 +978,20 @@ function MobileMenu({
                   Profile Settings
                 </Link>
 
-                <button
+                <motion.button
                   type="button"
                   onClick={onLogoutClick}
                   disabled={loggingOut}
+                  whileTap={
+                    shouldReduceMotion
+                      ? undefined
+                      : { scale: 0.98 }
+                  }
                   className="flex w-full items-center gap-3 rounded-xl border border-transparent px-4 py-3 text-sm font-semibold text-red-600 transition-colors hover:border-red-100 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <LogOut size={18} />
                   {loggingOut ? "Logging out..." : "Logout"}
-                </button>
+                </motion.button>
               </motion.div>
             )}
           </div>
@@ -933,17 +1001,18 @@ function MobileMenu({
   );
 }
 
+// --------------------------------------------------
 // Main Navbar
+// --------------------------------------------------
 
-export default function Navbar({ user: propUser = null }: NavbarProps) {
+export default function Navbar({
+  user: propUser = null,
+}: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
   const { data: session, isPending } = useSession();
   const sessionUser = session?.user;
-
-  // Better Auth session is the source of truth.
-  // Use the prop user only while the session is loading.
 
   const user: NavbarUser | null = sessionUser
     ? {
@@ -964,16 +1033,6 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
   const [announcementVisible, setAnnouncementVisible] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-
-  // Close menus after route navigation (state adjusted during render, which
-  // React recommends over resetting state inside an effect).
-  const [lastPathname, setLastPathname] = useState(pathname);
-
-  if (lastPathname !== pathname) {
-    setLastPathname(pathname);
-    setMobileMenuOpen(false);
-    setProfileMenuOpen(false);
-  }
 
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -1006,6 +1065,13 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
+
+  // Close menus when route changes
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setProfileMenuOpen(false);
+  }, [pathname]);
 
   // Close profile dropdown on outside click
 
@@ -1051,7 +1117,7 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
 
       toast.success("Logged out successfully.");
 
-      router.replace("");
+      router.replace("/");
       router.refresh();
     } catch (error) {
       const message =
@@ -1081,50 +1147,27 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
       <AnimatePresence initial={false}>
         {announcementVisible && (
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+            initial={
+              shouldReduceMotion
+                ? false
+                : { opacity: 0, y: -8 }
+            }
             animate={{ opacity: 1, y: 0 }}
             exit={
               shouldReduceMotion
                 ? undefined
-                : { opacity: 0, y: -6, scale: 0.99 }
+                : { opacity: 0, y: -8 }
             }
-            transition={{ duration: 0.22, ease: "easeOut" }}
+            transition={{
+              duration: 0.25,
+              ease: smoothEase,
+            }}
             className="relative overflow-hidden bg-gradient-to-r from-[#1746A2] via-[#1E3A8A] to-[#1746A2] text-white"
           >
-            {!shouldReduceMotion && (
-              <motion.div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent"
-                animate={{ x: ["-120%", "240%"] }}
-                transition={{
-                  duration: 6,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-              />
-            )}
+            <div className="relative mx-auto flex min-h-[24px] max-w-7xl items-center justify-center gap-1.5 px-10 text-center text-[9px] font-medium tracking-wide sm:text-[10px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />
 
-            <div className="relative mx-auto flex min-h-[30px] max-w-7xl items-center justify-center gap-2 px-10 text-center text-[10px] font-medium tracking-wide sm:text-[11px]">
-              <span className="relative flex h-2 w-2 shrink-0">
-                {!shouldReduceMotion && (
-                  <motion.span
-                    className="absolute h-full w-full rounded-full bg-emerald-300"
-                    animate={{
-                      scale: [1, 2, 1],
-                      opacity: [0.6, 0, 0.6],
-                    }}
-                    transition={{
-                      duration: 1.8,
-                      repeat: Infinity,
-                      ease: "easeOut",
-                    }}
-                  />
-                )}
-
-                <span className="relative h-2 w-2 rounded-full bg-emerald-300" />
-              </span>
-
-              <Activity size={13} />
+              <Activity size={11} />
 
               <span>
                 Better Healthcare, Connected Care.
@@ -1138,13 +1181,19 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
                 onClick={dismissAnnouncement}
                 aria-label="Dismiss announcement"
                 whileHover={
-                  shouldReduceMotion ? undefined : { scale: 1.12, rotate: 90 }
+                  shouldReduceMotion
+                    ? undefined
+                    : { rotate: 90 }
                 }
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
-                transition={springHover}
-                className="absolute right-4 rounded-full p-1 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                whileTap={
+                  shouldReduceMotion
+                    ? undefined
+                    : { scale: 0.9 }
+                }
+                transition={springTransition}
+                className="absolute right-4 rounded-full p-0.5 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <X size={13} />
+                <X size={11} />
               </motion.button>
             </div>
           </motion.div>
@@ -1153,7 +1202,7 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
 
       {/* Main Navigation */}
 
-      <div className="mx-auto flex h-[66px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[54px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <CareSyncLogo />
 
         {/* Desktop Links */}
@@ -1163,7 +1212,7 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
           variants={navContainerVariants}
           initial={shouldReduceMotion ? false : "hidden"}
           animate="visible"
-          className="hidden items-center gap-0.5 xl:flex"
+          className="hidden items-center gap-0 xl:flex"
         >
           {navLinks.map((link) => (
             <AnimatedNavLink
@@ -1178,54 +1227,62 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
 
         {/* Desktop Authentication */}
 
-        <div className="hidden items-center gap-3 xl:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {isPending ? (
-            <div className="h-10 w-28 animate-pulse rounded-full bg-slate-100" />
+            <div className="h-8 w-24 animate-pulse rounded-full bg-slate-100" />
           ) : !user ? (
             <>
               <motion.div
-                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                transition={springHover}
+                whileHover={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: -1 }
+                }
+                whileTap={
+                  shouldReduceMotion
+                    ? undefined
+                    : { scale: 0.98 }
+                }
+                transition={springTransition}
               >
                 <Link
                   href="/login"
-                  className="block rounded-full border border-slate-200 px-4 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:border-[#1746A2]/30 hover:bg-[#1746A2]/[0.04] hover:text-[#1746A2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2]"
+                  className="block rounded-full border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:border-[#1746A2]/30 hover:bg-[#1746A2]/[0.04] hover:text-[#1746A2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2]"
                 >
                   Login
                 </Link>
               </motion.div>
 
               <motion.div
-                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                transition={springHover}
-                className="group relative overflow-hidden rounded-full shadow-md shadow-[#1746A2]/20 hover:shadow-lg hover:shadow-[#1746A2]/25"
+                whileHover={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: -2 }
+                }
+                whileTap={
+                  shouldReduceMotion
+                    ? undefined
+                    : { scale: 0.98 }
+                }
+                transition={springTransition}
+                className="group relative overflow-hidden rounded-full shadow-md shadow-[#1746A2]/20 transition-shadow duration-300 hover:shadow-lg hover:shadow-[#1746A2]/25"
               >
-                {!shouldReduceMotion && (
-                  <motion.span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                    initial={{ x: "-150%" }}
-                    whileHover={{ x: "300%" }}
-                    transition={{
-                      duration: 0.65,
-                      ease: "easeInOut",
-                    }}
-                  />
-                )}
-
                 <Link
                   href="/register"
-                  className="relative flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1746A2] to-[#1E3A8A] px-5 py-2.5 text-[13px] font-bold text-white transition-all hover:from-[#1E3A8A] hover:to-[#1746A2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2] focus-visible:ring-offset-2"
+                  className="relative flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#1746A2] to-[#1E3A8A] px-3.5 py-2 text-[11px] font-bold text-white transition-all hover:from-[#1E3A8A] hover:to-[#1746A2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2] focus-visible:ring-offset-2"
                 >
                   Register
+
                   <motion.span
                     className="flex"
-                    whileHover={shouldReduceMotion ? undefined : { x: 4 }}
-                    transition={springHover}
+                    whileHover={
+                      shouldReduceMotion
+                        ? undefined
+                        : { x: 3 }
+                    }
+                    transition={springTransition}
                   >
-                    <ArrowRight size={15} />
+                    <ArrowRight size={13} />
                   </motion.span>
                 </Link>
               </motion.div>
@@ -1250,10 +1307,18 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
-          whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
-          transition={springHover}
-          className="rounded-xl border border-slate-200 p-2.5 text-[#1746A2] transition-colors hover:border-[#1746A2]/30 hover:bg-[#1746A2]/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2] xl:hidden"
+          whileHover={
+            shouldReduceMotion
+              ? undefined
+              : { scale: 1.04 }
+          }
+          whileTap={
+            shouldReduceMotion
+              ? undefined
+              : { scale: 0.94 }
+          }
+          transition={springTransition}
+          className="rounded-lg border border-slate-200 p-2 text-[#1746A2] transition-colors hover:border-[#1746A2]/30 hover:bg-[#1746A2]/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1746A2] xl:hidden"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
@@ -1261,18 +1326,29 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
               initial={
                 shouldReduceMotion
                   ? false
-                  : { opacity: 0, rotate: -90, scale: 0.8 }
+                  : { opacity: 0, rotate: -45, scale: 0.8 }
               }
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              animate={{
+                opacity: 1,
+                rotate: 0,
+                scale: 1,
+              }}
               exit={
                 shouldReduceMotion
                   ? undefined
-                  : { opacity: 0, rotate: 90, scale: 0.8 }
+                  : { opacity: 0, rotate: 45, scale: 0.8 }
               }
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              transition={{
+                duration: 0.18,
+                ease: smoothEase,
+              }}
               className="flex"
             >
-              {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+              {mobileMenuOpen ? (
+                <X size={19} />
+              ) : (
+                <Menu size={19} />
+              )}
             </motion.span>
           </AnimatePresence>
         </motion.button>
@@ -1296,8 +1372,13 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-[#1746A2]/35 to-transparent"
         initial={false}
-        animate={{ opacity: scrolled ? 1 : 0 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
+        animate={{
+          opacity: scrolled ? 1 : 0,
+        }}
+        transition={{
+          duration: 0.25,
+          ease: "easeOut",
+        }}
       />
     </motion.header>
   );

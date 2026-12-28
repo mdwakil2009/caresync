@@ -1,14 +1,18 @@
-
 import type { Metadata } from "next";
 import {
   CalendarDays,
   CheckCircle2,
+  Clock3,
   CreditCard,
   ReceiptText,
+  RotateCcw,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
 
+import DashboardEmptyState from "@/components/dashboard/shared/DashboardEmptyState";
+import DashboardPageHeader from "@/components/dashboard/shared/DashboardPageHeader";
+import DashboardStatusBadge from "@/components/dashboard/shared/DashboardStatusBadge";
 import { getMyPaymentHistory } from "@/lib/actions/dashboard/operator.action";
 import type { PatientPayment } from "@/types/dashboard/patient.types";
 
@@ -39,32 +43,17 @@ function formatDate(date: string) {
 
 function PaymentStatus({ status }: { status: PatientPayment["status"] }) {
   const config = {
-    paid: {
-      label: "Paid",
-      className: "bg-emerald-50 text-emerald-700",
-      dot: "bg-emerald-500",
-    },
-    refunded: {
-      label: "Refunded",
-      className: "bg-amber-50 text-amber-700",
-      dot: "bg-amber-500",
-    },
-    pending: {
-      label: "Pending",
-      className: "bg-slate-100 text-slate-600",
-      dot: "bg-slate-400",
-    },
+    paid: { label: "Paid", tone: "success" as const },
+    refunded: { label: "Refunded", tone: "warning" as const },
+    pending: { label: "Pending", tone: "neutral" as const },
   };
 
   const current = config[status];
 
   return (
-    <span
-      className={`inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold ${current.className}`}
-    >
-      <span className={`size-1.5 rounded-full ${current.dot}`} />
+    <DashboardStatusBadge tone={current.tone} dot>
       {current.label}
-    </span>
+    </DashboardStatusBadge>
   );
 }
 
@@ -80,17 +69,17 @@ function OverviewItem({
   icon: typeof Wallet;
 }) {
   return (
-    <div className="flex items-start gap-3 border-b border-slate-100 pb-4 last:border-0 last:pb-0 sm:border-b-0 sm:border-r sm:pb-0 sm:last:border-r-0">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600">
-        <Icon className="size-[18px]" />
+    <div className="cs-card group flex items-center gap-3.5 p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#16303f]/5">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 transition-transform duration-300 ring-inset group-hover:scale-110 group-hover:-rotate-6">
+        <Icon className="size-5" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs font-medium text-slate-500">{label}</p>
-        <p className="mt-1 truncate text-xl font-bold tracking-tight text-slate-900">
+        <p className="text-xs font-medium text-[#6b838e]">{label}</p>
+        <p className="mt-1 text-xl leading-none font-bold text-[#16303f] tabular-nums">
           {value}
         </p>
-        <p className="mt-1 text-xs text-slate-400">{description}</p>
+        <p className="mt-1.5 text-[11px] text-[#8aa0aa]">{description}</p>
       </div>
     </div>
   );
@@ -98,38 +87,38 @@ function OverviewItem({
 
 function PaymentTableRow({ payment }: { payment: PatientPayment }) {
   return (
-    <tr className="group border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70">
+    <tr className="group border-b border-[#eef4f4] transition-colors last:border-0 hover:bg-[#f7fbfb]">
       <td className="px-5 py-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors group-hover:border-teal-200 group-hover:text-teal-700">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#e2ecec] bg-white text-[#5c7482] shadow-[0_4px_10px_-8px_rgba(25,63,91,0.4)] transition-colors group-hover:border-[#b9d8d6] group-hover:bg-[#eaf3f3] group-hover:text-[#2c706e]">
             <ReceiptText className="size-[18px]" />
           </div>
 
           <div className="min-w-0">
-            <p className="max-w-[220px] truncate text-sm font-semibold text-slate-800">
+            <p className="max-w-[240px] truncate text-sm font-semibold text-[#16303f]">
               {payment.description}
             </p>
-            <p className="mt-1 max-w-[220px] truncate text-xs text-slate-400">
+            <p className="mt-1 max-w-[240px] truncate font-mono text-[11px] text-[#8aa0aa]">
               Ref: {payment.reference}
             </p>
           </div>
         </div>
       </td>
 
-      <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
+      <td className="px-5 py-4 text-[13px] whitespace-nowrap text-[#4e6773] sm:px-6">
         <div className="flex items-center gap-2">
-          <CalendarDays className="size-3.5 text-slate-400" />
+          <CalendarDays className="size-3.5 text-[#8aa0aa]" />
           {formatDate(payment.createdAt)}
         </div>
       </td>
 
-      <td className="whitespace-nowrap px-5 py-4 text-right">
-        <span className="text-sm font-bold text-slate-900">
+      <td className="px-5 py-4 text-right whitespace-nowrap sm:px-6">
+        <span className="text-sm font-bold text-[#16303f] tabular-nums">
           {formatAmount(payment.amount, payment.currency)}
         </span>
       </td>
 
-      <td className="whitespace-nowrap px-5 py-4 text-right sm:text-left">
+      <td className="px-5 py-4 text-right whitespace-nowrap sm:px-6 sm:text-left">
         <PaymentStatus status={payment.status} />
       </td>
     </tr>
@@ -151,106 +140,183 @@ export default async function PatientPaymentsPage() {
 
   const currency = payments[0]?.currency || "BDT";
 
+  const pendingCount = payments.filter((p) => p.status === "pending").length;
+  const refundedCount = payments.filter((p) => p.status === "refunded").length;
+
+  const latestPaid = paidPayments
+    .map((payment) => payment.createdAt)
+    .sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+
+  const paidRate = payments.length
+    ? Math.round((paidPayments.length / payments.length) * 100)
+    : 0;
+
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 pb-10">
       {/* Page Heading */}
-      <div className="flex flex-col justify-between gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Payment History
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
-            View and manage your consultation payment records.
-          </p>
-        </div>
-
-        <div className="flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
-          <ShieldCheck className="size-4 text-emerald-600" />
-          <span className="text-xs font-medium text-slate-600">
-            Secure payments
-          </span>
-        </div>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Patient Portal"
+        title="Payment History"
+        description="View and manage your consultation payment records."
+        actions={
+          <div className="flex w-fit items-center gap-2 rounded-full border border-[#e2ecec] bg-white px-3.5 py-2 shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
+            <span className="flex size-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <ShieldCheck className="size-3.5" />
+            </span>
+            <span className="text-xs font-semibold text-[#4e6773]">
+              Secure payments
+            </span>
+          </div>
+        }
+      />
 
       {/* Payment Overview */}
-      <section className="grid grid-cols-1 gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-3 sm:gap-0 sm:p-6">
-        <OverviewItem
-          label="Total amount paid"
-          value={formatAmount(totalSpent, currency)}
-          description="Successfully paid amount"
-          icon={Wallet}
-        />
+      {result.success && (
+        <section
+          aria-label="Payment overview"
+          className="grid gap-4 duration-700 animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none lg:grid-cols-5"
+        >
+          {/* Total paid card */}
+          <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#16303f] via-[#1d4a55] to-[#2c706e] p-6 text-white shadow-xl shadow-[#16303f]/15 lg:col-span-3">
+            <div className="absolute -top-20 -right-12 -z-10 size-56 animate-pulse rounded-full bg-white/10 blur-2xl motion-reduce:animate-none" />
+            <div className="absolute -right-10 -bottom-24 -z-10 size-52 rounded-full border-[28px] border-white/5" />
 
-        <OverviewItem
-          label="Total transactions"
-          value={String(payments.length)}
-          description="All payment records"
-          icon={CreditCard}
-        />
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-white/70">
+                  Total amount paid
+                </p>
+                <p className="mt-2 text-3xl font-bold tracking-tight break-all tabular-nums sm:text-4xl">
+                  {formatAmount(totalSpent, currency)}
+                </p>
+              </div>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20">
+                <Wallet className="size-5" />
+              </span>
+            </div>
 
-        <OverviewItem
-          label="Successful payments"
-          value={String(paidPayments.length)}
-          description="Completed transactions"
-          icon={CheckCircle2}
-        />
-      </section>
+            <div className="mt-6">
+              <div className="mb-2 flex justify-between text-[11px] text-white/70">
+                <span>Successful transactions</span>
+                <span className="tabular-nums">{paidRate}%</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
+                <div
+                  className="h-full rounded-full bg-[#b9d8d6]"
+                  style={{ width: `${paidRate}%` }}
+                />
+              </div>
+              <p className="mt-3 text-[11px] text-white/60">
+                Last payment: {latestPaid ? formatDate(latestPaid) : "—"}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-2">
+            <OverviewItem
+              label="Transactions"
+              value={String(payments.length)}
+              description="All records"
+              icon={CreditCard}
+            />
+            <OverviewItem
+              label="Successful"
+              value={String(paidPayments.length)}
+              description="Completed"
+              icon={CheckCircle2}
+            />
+            <OverviewItem
+              label="Pending"
+              value={String(pendingCount)}
+              description="Awaiting payment"
+              icon={Clock3}
+            />
+            <OverviewItem
+              label="Refunded"
+              value={String(refundedCount)}
+              description="Returned"
+              icon={RotateCcw}
+            />
+          </div>
+        </section>
+      )}
 
       {/* Payment Table */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-col justify-between gap-2 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+      <section className="cs-card overflow-hidden delay-150 duration-700 fill-mode-both animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#eef4f4] px-5 py-5 sm:flex-row sm:items-center sm:px-6">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-[15px] font-semibold tracking-tight text-[#16303f]">
               Transaction records
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-[#6b838e]">
               A complete overview of your payment activity.
             </p>
           </div>
 
-          <span className="w-fit rounded-md bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-500">
+          <DashboardStatusBadge tone="brand">
             {payments.length} records
-          </span>
+          </DashboardStatusBadge>
         </div>
 
         {!result.success ? (
-          <div className="px-5 py-16 text-center">
-            <CreditCard className="mx-auto size-9 text-slate-300" />
-            <h3 className="mt-4 text-sm font-semibold text-slate-800">
-              Unable to load payment history
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">
-              {result.message || "Please try again later."}
-            </p>
+          <div className="p-5 sm:p-6">
+            <DashboardEmptyState
+              icon={CreditCard}
+              title="Unable to load payment history"
+              description={result.message || "Please try again later."}
+            />
           </div>
         ) : payments.length === 0 ? (
-          <div className="px-5 py-16 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-slate-50 text-slate-400">
-              <ReceiptText className="size-6" />
-            </div>
-            <h3 className="mt-4 text-sm font-semibold text-slate-800">
-              No payment records found
-            </h3>
-            <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-slate-500">
-              Your consultation payments will appear here after completing
-              your first payment.
-            </p>
+          <div className="p-5 sm:p-6">
+            <DashboardEmptyState
+              icon={ReceiptText}
+              title="No payment records found"
+              description="Your consultation payments will appear here after completing your first payment."
+            />
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-[#eef4f4] md:hidden">
+            {payments.map((payment) => (
+              <li key={payment.id} className="flex items-start gap-3 p-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3f3] text-[#2c706e]">
+                  <ReceiptText className="size-[18px]" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#16303f]">
+                    {payment.description}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] break-all text-[#8aa0aa]">
+                    Ref: {payment.reference}
+                  </p>
+                  <p className="mt-1 text-xs text-[#4e6773]">
+                    {formatDate(payment.createdAt)}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <PaymentStatus status={payment.status} />
+                    <span className="text-sm font-bold text-[#16303f] tabular-nums">
+                      {formatAmount(payment.amount, payment.currency)}
+                    </span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="cs-scroll hidden overflow-x-auto md:block">
             <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/80">
-                  <th className="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:px-6">
+                <tr className="border-b border-[#eaf1f1] bg-[#f6fafa]">
+                  <th className="px-5 py-3.5 text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase sm:px-6">
                     Transaction
                   </th>
-                  <th className="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-3.5 text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase sm:px-6">
                     Date
                   </th>
-                  <th className="px-5 py-3.5 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-3.5 text-right text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase sm:px-6">
                     Amount
                   </th>
-                  <th className="px-5 py-3.5 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:text-left">
+                  <th className="px-5 py-3.5 text-right text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase sm:px-6 sm:text-left">
                     Status
                   </th>
                 </tr>
@@ -263,13 +329,16 @@ export default async function PatientPaymentsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 
       {/* Security Information */}
-      <div className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3.5">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-700" />
-        <p className="text-xs leading-5 text-slate-500">
+      <div className="flex items-start gap-3.5 rounded-2xl border border-[#d6e8e6] bg-gradient-to-r from-[#eef7f6] to-[#f8fbfb] px-4 py-4 sm:px-5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2c706e] shadow-sm ring-1 ring-[#2c706e]/10">
+          <ShieldCheck className="size-4" />
+        </span>
+        <p className="pt-1 text-xs leading-5 text-[#527568]">
           Your payment records are securely associated with your CareSync
           account. Keep your transaction reference for future support.
         </p>
@@ -277,4 +346,3 @@ export default async function PatientPaymentsPage() {
     </div>
   );
 }
-  

@@ -32,9 +32,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -54,6 +52,12 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import DashboardEmptyState from "@/components/dashboard/shared/DashboardEmptyState";
+import DashboardSection from "@/components/dashboard/shared/DashboardSection";
+import DashboardStatusBadge, {
+  type DashboardStatusTone,
+} from "@/components/dashboard/shared/DashboardStatusBadge";
+
 import {
   getDoctorVerifications,
   getDoctorVerificationDetails,
@@ -67,25 +71,22 @@ type VerificationAction = "approve" | "reject";
 
 const statusConfig: Record<
   DoctorStatus,
-  { label: string; icon: React.ElementType; badge: string; dot: string }
+  { label: string; icon: React.ElementType; tone: DashboardStatusTone }
 > = {
   pending: {
     label: "Pending",
     icon: Clock3,
-    badge: "border-amber-200 bg-amber-50 text-amber-700",
-    dot: "bg-amber-500",
+    tone: "warning",
   },
   approved: {
     label: "Approved",
     icon: CheckCircle2,
-    badge: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    dot: "bg-emerald-500",
+    tone: "success",
   },
   rejected: {
     label: "Rejected",
     icon: XCircle,
-    badge: "border-rose-200 bg-rose-50 text-rose-700",
-    dot: "bg-rose-500",
+    tone: "danger",
   },
 };
 
@@ -268,14 +269,13 @@ export default function DoctorVerificationContent() {
   const isApprove = confirmation?.action === "approve";
 
   const renderActions = (doctor: AdminDoctorVerificationResponse) => (
-    <div className="flex items-center justify-end gap-2">
+    <div className="flex items-center justify-end gap-1.5">
       <Button
         variant="outline"
-        size="icon"
+        size="icon-sm"
         onClick={() => openDetails(doctor.id)}
         aria-label="View doctor details"
         title="View details"
-        className="rounded-lg text-slate-600 hover:border-brand/30 hover:bg-brand/5 hover:text-brand"
       >
         <Eye className="size-4" />
       </Button>
@@ -283,22 +283,20 @@ export default function DoctorVerificationContent() {
       {doctor.status === "pending" && (
         <>
           <Button
-            variant="outline"
-            size="icon"
+            variant="default"
+            size="icon-sm"
             onClick={() => openConfirmation(doctor, "approve")}
             aria-label="Approve doctor"
             title="Approve"
-            className="rounded-lg border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"
           >
             <Check className="size-4" />
           </Button>
           <Button
-            variant="outline"
-            size="icon"
+            variant="destructive"
+            size="icon-sm"
             onClick={() => openConfirmation(doctor, "reject")}
             aria-label="Reject doctor"
             title="Reject"
-            className="rounded-lg border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white"
           >
             <X className="size-4" />
           </Button>
@@ -308,21 +306,24 @@ export default function DoctorVerificationContent() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 text-white shadow-lg sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-brand/30 blur-3xl" />
+      <div className="cs-hero-mesh relative overflow-hidden rounded-3xl p-5 text-white shadow-[0_18px_44px_-24px_rgba(25,63,91,0.6)] sm:p-8">
+        <div
+          className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-[#8CC4C2]/25 blur-3xl"
+          aria-hidden="true"
+        />
 
         <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20">
-              <ShieldCheck className="size-6" />
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 ring-inset">
+              <ShieldCheck className="size-6" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight">
+              <h1 className="text-[1.375rem] leading-tight font-bold tracking-[-0.025em] sm:text-[1.75rem]">
                 Doctor Verification
               </h1>
-              <p className="mt-1 text-sm text-slate-300">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-white/75 sm:text-sm">
                 Review credentials and manage doctor applications.
               </p>
             </div>
@@ -332,7 +333,6 @@ export default function DoctorVerificationContent() {
             variant="outline"
             onClick={reload}
             disabled={isLoading}
-            className="h-10 rounded-xl border-white/20 bg-white/10 px-4 text-white hover:bg-white/20 hover:text-white"
           >
             <RefreshCw
               className={`size-4 ${isLoading ? "animate-spin" : ""}`}
@@ -348,7 +348,7 @@ export default function DoctorVerificationContent() {
           value={activeStatus}
           onValueChange={(value) => changeStatus(value as DoctorStatus)}
         >
-          <TabsList className="w-full rounded-xl bg-slate-100 p-1 group-data-horizontal/tabs:h-11 md:w-auto">
+          <TabsList className="w-full md:w-auto">
             {statuses.map((status) => {
               const { label, icon: Icon } = statusConfig[status];
 
@@ -356,7 +356,7 @@ export default function DoctorVerificationContent() {
                 <TabsTrigger
                   key={status}
                   value={status}
-                  className="gap-2 rounded-lg px-4"
+                  className="flex-1 gap-2 px-3 sm:flex-none sm:px-4"
                 >
                   <Icon className="size-4" />
                   {label}
@@ -367,13 +367,16 @@ export default function DoctorVerificationContent() {
         </Tabs>
 
         <div className="relative w-full md:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#8AA0AA]"
+            aria-hidden="true"
+          />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search name, email, BMDC..."
             aria-label="Search applications"
-            className="h-11 rounded-xl bg-white pl-9"
+            className="h-11 pl-10"
           />
         </div>
       </div>
@@ -382,9 +385,9 @@ export default function DoctorVerificationContent() {
       {error && (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-2xl border border-red-200/70 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between"
         >
-          <p className="flex items-center gap-2 text-sm text-rose-700">
+          <p className="flex items-center gap-2 text-[13px] text-red-600">
             <AlertCircle className="size-4 shrink-0" />
             {error}
           </p>
@@ -395,20 +398,18 @@ export default function DoctorVerificationContent() {
       )}
 
       {/* Applications */}
-      <Card className="gap-0 overflow-hidden rounded-2xl border-slate-200 bg-white py-0 shadow-sm">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <div>
-            <h2 className="font-semibold text-slate-900">
-              {statusConfig[activeStatus].label} Applications
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              {isLoading
-                ? "Loading applications..."
-                : `${visibleDoctors.length} application${visibleDoctors.length === 1 ? "" : "s"} found`}
-            </p>
-          </div>
-          <StatusBadge status={activeStatus} />
-        </div>
+      <DashboardSection
+        title={`${statusConfig[activeStatus].label} Applications`}
+        description={
+          isLoading
+            ? "Loading applications..."
+            : `${visibleDoctors.length} application${visibleDoctors.length === 1 ? "" : "s"} found`
+        }
+        icon={Stethoscope}
+        iconTone="brand"
+        contentClassName="p-0"
+        action={<StatusBadge status={activeStatus} />}
+      >
 
         {isLoading ? (
           <div className="space-y-4 p-5">
@@ -424,31 +425,32 @@ export default function DoctorVerificationContent() {
             ))}
           </div>
         ) : visibleDoctors.length === 0 ? (
-          <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
-            <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <Stethoscope className="size-7" />
-            </div>
-            <h3 className="text-sm font-semibold text-slate-800">
-              {error
-                ? "Unable to display applications"
-                : search
-                  ? "No matching applications"
-                  : `No ${activeStatus} applications`}
-            </h3>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-              {error
-                ? "Please try again."
-                : search
-                  ? "Try a different name, email or BMDC number."
-                  : "Doctor applications with this status will appear here."}
-            </p>
+          <div className="p-5">
+            <DashboardEmptyState
+              icon={Stethoscope}
+              title={
+                error
+                  ? "Unable to display applications"
+                  : search
+                    ? "No matching applications"
+                    : `No ${activeStatus} applications`
+              }
+              description={
+                error
+                  ? "Please try again."
+                  : search
+                    ? "Try a different name, email or BMDC number."
+                    : "Doctor applications with this status will appear here."
+              }
+              className="border-0"
+            />
           </div>
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden md:block">
-              <Table>
-                <TableHeader className="bg-slate-50/80">
+            <div className="hidden overflow-x-auto cs-scroll md:block">
+              <Table className="min-w-[720px]">
+                <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     {[
                       "Doctor",
@@ -457,14 +459,11 @@ export default function DoctorVerificationContent() {
                       "Submitted",
                       "Status",
                     ].map((heading) => (
-                      <TableHead
-                        key={heading}
-                        className="h-11 px-5 text-xs font-semibold uppercase tracking-wide text-slate-500"
-                      >
+                      <TableHead key={heading} className="h-11 px-5">
                         {heading}
                       </TableHead>
                     ))}
-                    <TableHead className="h-11 px-5 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <TableHead className="h-11 px-5 text-right">
                       Action
                     </TableHead>
                   </TableRow>
@@ -472,17 +471,17 @@ export default function DoctorVerificationContent() {
 
                 <TableBody>
                   {visibleDoctors.map((doctor) => (
-                    <TableRow key={doctor.id} className="hover:bg-slate-50/70">
+                    <TableRow key={doctor.id}>
                       <TableCell className="px-5 py-4">
                         <DoctorIdentity doctor={doctor} />
                       </TableCell>
-                      <TableCell className="px-5 text-slate-600">
+                      <TableCell className="px-5 text-[#5C7482]">
                         {doctor.specialization || "Not provided"}
                       </TableCell>
-                      <TableCell className="px-5 font-mono text-xs text-slate-600">
+                      <TableCell className="px-5 font-mono text-xs text-[#5C7482]">
                         {doctor.bmdcNumber || "Not provided"}
                       </TableCell>
-                      <TableCell className="px-5 text-slate-500">
+                      <TableCell className="px-5 text-xs text-[#6B838E] tabular-nums">
                         {formatDate(doctor.createdAt)}
                       </TableCell>
                       <TableCell className="px-5">
@@ -498,16 +497,19 @@ export default function DoctorVerificationContent() {
             </div>
 
             {/* Mobile list */}
-            <ul className="divide-y divide-slate-100 md:hidden">
+            <ul className="divide-y divide-[#EEF4F4] md:hidden">
               {visibleDoctors.map((doctor) => (
-                <li key={doctor.id} className="space-y-3 p-4">
+                <li
+                  key={doctor.id}
+                  className="space-y-3 p-4 transition-colors hover:bg-[#F7FBFB]"
+                >
                   <DoctorIdentity doctor={doctor} />
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#6B838E]">
                     {doctor.specialization || "Not provided"} · BMDC{" "}
                     {doctor.bmdcNumber || "N/A"} ·{" "}
                     {formatDate(doctor.createdAt)}
                   </p>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <StatusBadge status={doctor.status} />
                     {renderActions(doctor)}
                   </div>
@@ -516,7 +518,7 @@ export default function DoctorVerificationContent() {
             </ul>
           </>
         )}
-      </Card>
+      </DashboardSection>
 
       {/* Details dialog */}
       <Dialog
@@ -525,9 +527,9 @@ export default function DoctorVerificationContent() {
           if (!open) closeDetails();
         }}
       >
-        <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden rounded-2xl bg-white p-0 sm:max-w-2xl">
-          <DialogHeader className="border-b border-slate-100 px-6 py-4 text-left">
-            <DialogTitle className="text-slate-900">
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+          <DialogHeader className="border-b border-[#EEF4F4] px-5 py-4 pr-12 text-left sm:px-6">
+            <DialogTitle>
               Doctor Application Details
             </DialogTitle>
             <DialogDescription>
@@ -536,11 +538,11 @@ export default function DoctorVerificationContent() {
           </DialogHeader>
 
           {detailsError ? (
-            <p role="alert" className="m-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+            <p role="alert" className="m-5 rounded-xl border border-red-200/70 bg-red-50 p-4 text-sm text-red-600 sm:m-6">
               {detailsError}
             </p>
           ) : !selectedDoctor ? (
-            <div className="space-y-4 p-6">
+            <div className="space-y-4 p-5 sm:p-6">
               <Skeleton className="h-20 w-full rounded-2xl" />
               <div className="grid gap-3 sm:grid-cols-2">
                 {[0, 1, 2, 3, 4, 5].map((item) => (
@@ -550,18 +552,18 @@ export default function DoctorVerificationContent() {
             </div>
           ) : (
             <>
-              <div className="min-h-0 space-y-6 overflow-y-auto p-6">
-                <div className="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-gradient-to-br from-brand/10 to-transparent p-4 sm:flex-row sm:items-center">
-                  <Avatar className="size-16">
-                    <AvatarFallback className="bg-white text-lg font-semibold text-brand">
+              <div className="min-h-0 space-y-6 overflow-y-auto cs-scroll p-5 sm:p-6">
+                <div className="flex flex-col gap-4 rounded-2xl border border-[#2C706E]/15 bg-gradient-to-br from-[#EAF3F3] to-[#F7FBFB] p-4 sm:flex-row sm:items-center">
+                  <Avatar className="size-16 border-2 border-white shadow-sm ring-1 ring-[#2C706E]/15">
+                    <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-lg font-semibold text-white">
                       {getInitials(selectedDoctor.user?.name)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg font-semibold text-slate-900">
+                    <h3 className="text-lg font-semibold tracking-tight text-[#16303F]">
                       {selectedDoctor.user?.name || "Unknown doctor"}
                     </h3>
-                    <p className="break-all text-sm text-slate-500">
+                    <p className="break-all text-sm text-[#5C7482]">
                       {selectedDoctor.user?.email || "No email available"}
                     </p>
                   </div>
@@ -569,7 +571,7 @@ export default function DoctorVerificationContent() {
                 </div>
 
                 <section>
-                  <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                  <h3 className="mb-3 text-[13px] font-semibold text-[#16303F]">
                     Professional Information
                   </h3>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -585,28 +587,28 @@ export default function DoctorVerificationContent() {
                 </section>
 
                 <section>
-                  <h3 className="mb-2 text-sm font-semibold text-slate-900">
+                  <h3 className="mb-2 text-[13px] font-semibold text-[#16303F]">
                     Professional Bio
                   </h3>
-                  <p className="whitespace-pre-line rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
+                  <p className="whitespace-pre-line rounded-xl border border-[#EEF4F4] bg-[#F6FAFA] p-4 text-sm leading-relaxed text-[#5C7482]">
                     {selectedDoctor.bio || "No biography provided."}
                   </p>
                 </section>
               </div>
 
               {selectedDoctor.status === "pending" && (
-                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-4 sm:flex-row sm:justify-end">
+                <div className="flex flex-col-reverse gap-3 border-t border-[#EEF4F4] bg-[#F8FBFB] px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
                   <Button
-                    variant="outline"
+                    variant="destructive"
                     onClick={() => openConfirmation(selectedDoctor, "reject")}
-                    className="h-10 rounded-lg border-rose-200 px-4 text-rose-700 hover:bg-rose-50 hover:text-rose-700"
+                    className="h-10 px-4"
                   >
                     <X className="size-4" />
                     Reject Application
                   </Button>
                   <Button
                     onClick={() => openConfirmation(selectedDoctor, "approve")}
-                    className="h-10 rounded-lg bg-brand px-4 text-white hover:bg-brand-dark"
+                    className="h-10 px-4"
                   >
                     <Check className="size-4" />
                     Approve Doctor
@@ -625,7 +627,7 @@ export default function DoctorVerificationContent() {
           if (!isUpdating) setIsConfirmOpen(open);
         }}
       >
-        <AlertDialogContent className="rounded-2xl bg-white">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <div
               className={`mx-auto mb-2 flex size-14 items-center justify-center rounded-full ring-8 ${
@@ -640,7 +642,7 @@ export default function DoctorVerificationContent() {
                 <XCircle className="size-7" />
               )}
             </div>
-            <AlertDialogTitle className="text-center text-slate-900">
+            <AlertDialogTitle className="text-center">
               {isApprove
                 ? "Approve doctor application?"
                 : "Reject doctor application?"}
@@ -648,7 +650,7 @@ export default function DoctorVerificationContent() {
             <AlertDialogDescription className="text-center">
               Are you sure you want to {isApprove ? "approve" : "reject"} the
               application of{" "}
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-[#16303F]">
                 {confirmation?.doctor.user?.name || "this doctor"}
               </span>
               ?
@@ -656,16 +658,16 @@ export default function DoctorVerificationContent() {
           </AlertDialogHeader>
 
           {confirmation?.doctor.bmdcNumber && (
-            <p className="rounded-xl bg-slate-50 p-3 text-center text-sm text-slate-600">
+            <p className="rounded-xl border border-[#E2ECEC] bg-[#F6FAFA] p-3 text-center text-sm text-[#5C7482]">
               BMDC Number:{" "}
-              <span className="font-mono font-semibold text-slate-900">
+              <span className="font-mono font-semibold text-[#16303F]">
                 {confirmation.doctor.bmdcNumber}
               </span>
             </p>
           )}
 
           {actionError && (
-            <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+            <p role="alert" className="rounded-xl border border-red-200/70 bg-red-50 p-3 text-sm text-red-600">
               {actionError}
             </p>
           )}
@@ -674,13 +676,10 @@ export default function DoctorVerificationContent() {
             <AlertDialogCancel disabled={isUpdating}>Cancel</AlertDialogCancel>
             {/* A plain Button keeps the dialog open while the request runs */}
             <Button
+              variant={isApprove ? "default" : "destructive"}
               disabled={isUpdating}
               onClick={handleVerification}
-              className={`text-white ${
-                isApprove
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : "bg-rose-600 hover:bg-rose-700"
-              }`}
+              className="min-w-32"
             >
               {isUpdating && <LoaderCircle className="size-4 animate-spin" />}
               {isUpdating
@@ -697,13 +696,12 @@ export default function DoctorVerificationContent() {
 }
 
 function StatusBadge({ status }: { status: DoctorStatus }) {
-  const { label, badge, dot } = statusConfig[status];
+  const { label, tone } = statusConfig[status];
 
   return (
-    <Badge variant="outline" className={`w-fit gap-1.5 px-2.5 py-1 ${badge}`}>
-      <span className={`size-1.5 rounded-full ${dot}`} />
+    <DashboardStatusBadge tone={tone} dot>
       {label}
-    </Badge>
+    </DashboardStatusBadge>
   );
 }
 
@@ -713,17 +711,17 @@ function DoctorIdentity({
   doctor: AdminDoctorVerificationResponse;
 }) {
   return (
-    <div className="flex items-center gap-3">
-      <Avatar className="size-10">
-        <AvatarFallback className="bg-brand/10 text-sm font-semibold text-brand">
+    <div className="flex min-w-0 items-center gap-3">
+      <Avatar className="size-10 shrink-0 shadow-sm">
+        <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-xs font-semibold text-white">
           {getInitials(doctor.user?.name)}
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0">
-        <p className="truncate font-medium text-slate-900">
+        <p className="truncate text-[13px] font-semibold text-[#16303F]">
           {doctor.user?.name || "Unknown doctor"}
         </p>
-        <p className="truncate text-xs text-slate-500">
+        <p className="truncate text-xs text-[#6B838E]">
           {doctor.user?.email || "No email available"}
         </p>
       </div>
@@ -741,13 +739,13 @@ function DetailItem({
   value?: string | number | null;
 }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-slate-100 p-3 transition hover:border-brand/30">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+    <div className="flex gap-3 rounded-xl border border-[#EEF4F4] bg-white p-3 transition-colors hover:border-[#2C706E]/25 hover:bg-[#F7FBFB]">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10 ring-inset">
         <Icon className="size-4" />
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-slate-500">{label}</p>
-        <p className="mt-1 break-words text-sm font-medium text-slate-800">
+        <p className="text-xs text-[#6B838E]">{label}</p>
+        <p className="mt-1 break-words text-sm font-medium text-[#16303F]">
           {value || "Not provided"}
         </p>
       </div>

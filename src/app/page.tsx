@@ -1,12 +1,12 @@
-import Navbar from '@/components/Shared/Navbar';
-import React from 'react';
 
-const page = () => {
+import Navbar from "@/components/Shared/Navbar";
+import HeroSection from "@/components/Home/HeroSection";
+
+export default function HomePage() {
   return (
-    <div>
-      <Navbar></Navbar>
-    </div>
+    <main>
+      <Navbar />
+      <HeroSection />
+    </main>
   );
-};
-
-export default page;
+}

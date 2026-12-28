@@ -78,7 +78,8 @@ export const DASHBOARD_ROLES: Record<DashboardRole, DashboardConfig> = {
     label: "Operator",
     portalLabel: "Operator Console",
     roleIcon: Stethoscope,
-    badgeClassName: "bg-blue-50 text-[#1746A2] ring-blue-600/10",
+    badgeClassName:
+      "bg-[#EAF3F3] text-[#193F5B] ring-[#2C706E]/15",
     nav: [
       {
         title: "Overview",
@@ -184,12 +185,31 @@ export function normalizeSessionRole(role: unknown): DashboardRole {
   return "patient";
 }
 
+/** Titles for secondary routes that live outside the primary nav list. */
+const SECONDARY_PAGE_TITLES: Record<string, string> = {
+  "/dashboard/operator/schedule": "My Schedule",
+  "/dashboard/operator/prescriptions": "Prescriptions",
+  "/dashboard/patient/saved-specialists": "Saved Specialists",
+};
+
+/** Secondary routes that should keep their parent nav item highlighted. */
+const NAV_ALIASES: Record<string, string> = {
+  "/dashboard/operator/schedule": "/dashboard/operator/slots",
+};
+
 /** Finds the nav item that owns the current pathname, if any. */
 export function findNavItem(
   pathname: string,
   role: DashboardRole
 ): DashboardNavItem | undefined {
   const nav = DASHBOARD_ROLES[role].nav;
+  const aliasTarget = NAV_ALIASES[pathname];
+
+  if (aliasTarget) {
+    const aliasedItem = nav.find((item) => item.href === aliasTarget);
+
+    if (aliasedItem) return aliasedItem;
+  }
 
   return nav.find(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
@@ -204,8 +224,13 @@ export function getPageTitle(pathname: string, role: DashboardRole): string {
 
   if (exact) return exact.title;
 
+  const secondaryTitle = SECONDARY_PAGE_TITLES[pathname];
+  if (secondaryTitle) return secondaryTitle;
+
   const partial = findNavItem(pathname, role);
-  if (partial) return partial.title;
+  if (partial && partial.href !== DASHBOARD_ROLES[role].path) {
+    return partial.title;
+  }
 
   const segments = pathname.split("/").filter(Boolean);
   const last = segments[segments.length - 1];

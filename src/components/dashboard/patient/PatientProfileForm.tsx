@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRef, useState } from "react";
@@ -35,6 +34,12 @@ type PatientProfileFormProps = {
     image?: string;
   };
 };
+
+const inputClass =
+  "h-12 rounded-xl border-[#d5e3e3] bg-[#fbfdfd] px-4 text-sm text-[#16303f] shadow-none transition-all placeholder:text-[#8ea4ae] hover:border-[#b9d4d3] focus-visible:border-[#378a88] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[#378a88]/20";
+
+const labelClass =
+  "flex items-center gap-2 text-[13px] font-semibold text-[#193f5b]";
 
 export default function PatientProfileForm({
   user,
@@ -136,114 +141,138 @@ export default function PatientProfileForm({
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       {/* Profile Overview */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#DCEAE5] bg-gradient-to-br from-[#F0F8F5] via-white to-[#F4F8FA] p-5 sm:p-7">
-        <div className="pointer-events-none absolute -right-12 -top-16 size-52 rounded-full bg-[#0D6046]/5 blur-2xl" />
+      <div className="overflow-hidden rounded-3xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_18px_40px_-28px_rgba(25,63,91,0.4)]">
+        <div className="cs-hero-mesh relative h-28 overflow-hidden sm:h-32">
+          <div
+            className="absolute -top-16 -right-8 size-56 rounded-full border border-white/10"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -top-8 -right-2 size-40 rounded-full border border-white/10"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -bottom-20 -left-10 size-48 rounded-full bg-white/5 blur-2xl"
+            aria-hidden="true"
+          />
 
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="relative size-20 shrink-0">
-            <div className="flex size-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#0D6046] text-2xl font-bold text-white shadow-md">
-              {profileImage ? (
-                <img
-                  src={profileImage}
-                  alt={name || "Patient"}
-                  className="size-full object-cover"
-                />
-              ) : (
-                initials || <UserRound className="size-9" />
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading || isSaving}
-              aria-label="Upload profile photo"
-              className="absolute -bottom-2 -right-2 flex size-8 items-center justify-center rounded-full border-2 border-white bg-[#0D6046] text-white shadow-md transition hover:bg-[#094B36] disabled:opacity-60"
-            >
-              {isUploading ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <Camera className="size-4" />
-              )}
-            </button>
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="mb-1 flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold tracking-tight text-[#193F5B] sm:text-2xl">
-                {name || "Your Profile"}
-              </h2>
-
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#CDE7DA] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0D6046]">
-                <CheckCircle2 className="size-3.5" />
-                Patient Account
-              </span>
-            </div>
-
-            <p className="break-all text-sm text-slate-500">{user.email}</p>
-
-            <p className="mt-2 text-sm text-slate-600">
-              Keep your personal information up to date for a better CareSync
-              experience.
-            </p>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="hidden"
-            />
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading || isSaving}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D6046] transition hover:text-[#378A88] disabled:opacity-50"
-            >
-              <ImagePlus className="size-3.5" />
-              {isUploading ? "Uploading photo..." : "Change profile photo"}
-            </button>
-
-            <p className="mt-1 text-xs text-slate-400">
-              JPG, PNG or other image formats. Maximum 5MB.
-            </p>
-          </div>
-
-          <div className="hidden shrink-0 items-center gap-2 self-start rounded-xl border border-[#DCEAE5] bg-white/80 px-3 py-2 text-xs font-medium text-[#0D6046] sm:flex">
+          <div className="absolute top-5 left-5 flex items-center gap-2 text-[10.5px] font-bold tracking-[0.16em] text-white/80 sm:left-7">
             <ShieldCheck className="size-4" />
-            Secure Profile
+            CARESYNC / PATIENT PROFILE
+          </div>
+        </div>
+
+        <div className="px-5 pb-6 sm:px-7">
+          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end">
+            <div className="relative size-24 shrink-0 sm:size-28">
+              <div className="flex size-full items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-gradient-to-br from-[#193f5b] to-[#2c706e] text-2xl font-bold text-white shadow-[0_18px_36px_-18px_rgba(25,63,91,0.6)]">
+                {profileImage ? (
+                  <img
+                    src={profileImage}
+                    alt={name || "Patient"}
+                    className="size-full object-cover"
+                  />
+                ) : (
+                  initials || <UserRound className="size-9" />
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading || isSaving}
+                aria-label="Upload profile photo"
+                className="absolute -right-2 -bottom-2 flex size-9 items-center justify-center rounded-xl border-2 border-white bg-[#2c706e] text-white shadow-md transition hover:bg-[#245e5c] disabled:opacity-60"
+              >
+                {isUploading ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <Camera className="size-4" />
+                )}
+              </button>
+            </div>
+
+            <div className="min-w-0 flex-1 pb-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-xl font-bold tracking-tight text-[#193f5b] sm:text-2xl">
+                  {name || "Your Profile"}
+                </h2>
+
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                  <CheckCircle2 className="size-3.5" />
+                  Patient Account
+                </span>
+              </div>
+
+              <p className="mt-1.5 text-sm break-all text-[#6b838e]">
+                {user.email}
+              </p>
+
+              <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#5c7482]">
+                Keep your personal information up to date for a better CareSync
+                experience.
+              </p>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+              />
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading || isSaving}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2c706e] transition hover:text-[#193f5b] disabled:opacity-50"
+                >
+                  <ImagePlus className="size-3.5" />
+                  {isUploading ? "Uploading photo..." : "Change profile photo"}
+                </button>
+
+                <span className="text-[11px] text-[#8aa0aa]">
+                  JPG, PNG or other image formats. Maximum 5MB.
+                </span>
+              </div>
+            </div>
+
+            <div className="hidden shrink-0 items-center gap-2 self-start rounded-xl border border-[#d6e8e6] bg-[#f3f9f8] px-3.5 py-2.5 text-xs font-semibold text-[#2c706e] sm:flex sm:self-end">
+              <ShieldCheck className="size-4" />
+              Secure Profile
+            </div>
           </div>
         </div>
       </div>
 
       {/* Profile Form */}
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="flex flex-col gap-2 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-2xl border border-[#e2ecec] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:p-7"
+      >
+        <div className="flex flex-col gap-2 border-b border-[#eef4f4] pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-lg font-bold tracking-tight text-[#193F5B]">
+            <h3 className="text-lg font-bold tracking-tight text-[#193f5b]">
               Personal Information
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-[13px] text-[#5c7482]">
               Update the details associated with your account.
             </p>
           </div>
 
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-xs font-medium text-[#8aa0aa]">
             Required fields are marked with *
           </span>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
           {/* Full Name */}
           <div className="space-y-2.5">
-            <label
-              htmlFor="profile-name"
-              className="flex items-center gap-2 text-sm font-semibold text-[#193F5B]"
-            >
-              <UserRound className="size-4 text-[#378A88]" />
+            <label htmlFor="profile-name" className={labelClass}>
+              <UserRound className="size-4 text-[#378a88]" />
               Full Name <span className="text-red-500">*</span>
             </label>
 
@@ -254,17 +283,14 @@ export default function PatientProfileForm({
               placeholder="Enter your full name"
               required
               maxLength={100}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/60 px-4 shadow-none transition focus-visible:border-[#378A88] focus-visible:ring-[#378A88]/20"
+              className={inputClass}
             />
           </div>
 
           {/* Email */}
           <div className="space-y-2.5">
-            <label
-              htmlFor="profile-email"
-              className="flex items-center gap-2 text-sm font-semibold text-[#193F5B]"
-            >
-              <Mail className="size-4 text-[#378A88]" />
+            <label htmlFor="profile-email" className={labelClass}>
+              <Mail className="size-4 text-[#378a88]" />
               Email Address
             </label>
 
@@ -273,21 +299,18 @@ export default function PatientProfileForm({
               type="email"
               value={user.email}
               disabled
-              className="h-12 rounded-xl border-slate-200 bg-slate-100 px-4 text-slate-500 shadow-none disabled:cursor-not-allowed disabled:opacity-100"
+              className="h-12 rounded-xl border-[#e2ecec] bg-[#f4f8f8] px-4 text-sm text-[#7c939e] shadow-none disabled:cursor-not-allowed disabled:opacity-100"
             />
 
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#8aa0aa]">
               Your registered email address cannot be changed here.
             </p>
           </div>
 
           {/* Phone */}
           <div className="space-y-2.5 sm:col-span-2">
-            <label
-              htmlFor="profile-phone"
-              className="flex items-center gap-2 text-sm font-semibold text-[#193F5B]"
-            >
-              <Phone className="size-4 text-[#378A88]" />
+            <label htmlFor="profile-phone" className={labelClass}>
+              <Phone className="size-4 text-[#378a88]" />
               Phone Number
             </label>
 
@@ -297,23 +320,22 @@ export default function PatientProfileForm({
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               placeholder="Enter your phone number"
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/60 px-4 shadow-none transition focus-visible:border-[#378A88] focus-visible:ring-[#378A88]/20"
+              className={inputClass}
             />
           </div>
         </div>
 
         {/* Bio */}
-        <div className="space-y-2.5">
+        <div className="mt-6 space-y-2.5">
           <div className="flex items-center justify-between gap-3">
-            <label
-              htmlFor="profile-bio"
-              className="flex items-center gap-2 text-sm font-semibold text-[#193F5B]"
-            >
-              <FileText className="size-4 text-[#378A88]" />
+            <label htmlFor="profile-bio" className={labelClass}>
+              <FileText className="size-4 text-[#378a88]" />
               About Me
             </label>
 
-            <span className="text-xs text-slate-400">{bio.length}/500</span>
+            <span className="text-xs font-medium text-[#8aa0aa] tabular-nums">
+              {bio.length}/500
+            </span>
           </div>
 
           <Textarea
@@ -323,35 +345,36 @@ export default function PatientProfileForm({
             placeholder="Tell us a little about yourself..."
             rows={5}
             maxLength={500}
-            className="min-h-32 resize-y rounded-xl border-slate-200 bg-slate-50/60 px-4 py-3 shadow-none transition focus-visible:border-[#378A88] focus-visible:ring-[#378A88]/20"
+            className="min-h-32 resize-y rounded-xl border-[#d5e3e3] bg-[#fbfdfd] px-4 py-3 text-sm leading-6 text-[#16303f] shadow-none transition-all placeholder:text-[#8ea4ae] hover:border-[#b9d4d3] focus-visible:border-[#378a88] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[#378a88]/20"
           />
 
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#8aa0aa]">
             Share a short introduction to personalize your CareSync experience.
           </p>
         </div>
 
         {/* Actions */}
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-slate-400">
+        <div className="mt-7 flex flex-col-reverse gap-4 border-t border-[#eef4f4] pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 text-xs leading-relaxed text-[#8aa0aa]">
+            <ShieldCheck className="size-4 shrink-0 text-[#378a88]" />
             Your information is securely stored with your account.
           </p>
 
           <Button
             type="submit"
             disabled={isSaving || isUploading}
-            className="h-11 rounded-xl bg-[#0D6046] px-6 font-semibold text-white shadow-sm transition hover:bg-[#094B36] disabled:opacity-70"
+            className="h-11 rounded-xl px-6 font-semibold"
           >
             {isSaving ? (
               <>
-                <LoaderCircle className="mr-2 size-4 animate-spin" />
+                <LoaderCircle className="size-4 animate-spin" />
                 Saving Changes...
               </>
             ) : (
               <>
-                <Save className="mr-2 size-4" />
+                <Save className="size-4" />
                 Save Changes
-                <ArrowUpRight className="ml-1 size-4" />
+                <ArrowUpRight className="size-4" />
               </>
             )}
           </Button>
@@ -359,14 +382,16 @@ export default function PatientProfileForm({
       </form>
 
       {/* Security Note */}
-      <div className="flex gap-3 rounded-xl border border-[#DCEAE5] bg-[#F5FAF7] p-4">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#0D6046]" />
+      <div className="flex gap-3.5 rounded-2xl border border-[#d6e8e6] bg-gradient-to-r from-[#eef7f6] to-[#f8fbfb] p-4 sm:p-5">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#2c706e] shadow-sm ring-1 ring-[#2c706e]/10">
+          <ShieldCheck className="size-5" />
+        </span>
 
         <div>
-          <h4 className="text-sm font-semibold text-[#193F5B]">
+          <h4 className="text-sm font-semibold text-[#193f5b]">
             Your privacy matters
           </h4>
-          <p className="mt-1 text-xs leading-5 text-slate-500">
+          <p className="mt-1 text-xs leading-5 text-[#527568]">
             CareSync protects your account information. Your profile details
             are only updated when you save your changes.
           </p>

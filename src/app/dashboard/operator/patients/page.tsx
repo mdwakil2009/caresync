@@ -6,13 +6,13 @@ import {
   Users,
   Mail,
   Clock3,
-  HeartPulse,
   UserRound,
 } from "lucide-react";
 
 import DashboardDataTable, {
   type DashboardColumn,
 } from "@/components/dashboard/shared/DashboardDataTable";
+import DashboardPageHeader from "@/components/dashboard/shared/DashboardPageHeader";
 import type { OperatorPatient } from "@/types/dashboard/operator.types";
 import { getMyPatients } from "@/lib/actions/dashboard/operator.action";
 
@@ -126,16 +126,16 @@ export default async function OperatorPatientsPage() {
       header: "PATIENT INFORMATION",
       className: "min-w-[230px]",
       cell: (row) => (
-        <div className="flex items-center gap-3 py-1">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-700 ring-1 ring-teal-100">
+        <div className="flex items-center gap-3 py-0.5">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#eaf3f3] to-[#dceceb] text-[13px] font-bold text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
             {getInitials(row.name)}
           </div>
 
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-800">
+            <p className="truncate text-sm font-semibold text-[#16303f]">
               {row.name}
             </p>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-[11px] text-[#8aa0aa]">
               Patient ID: {row.id.slice(-8)}
             </p>
           </div>
@@ -147,8 +147,8 @@ export default async function OperatorPatientsPage() {
       header: "CONTACT",
       className: "min-w-[220px]",
       cell: (row) => (
-        <div className="flex items-center gap-2 text-sm text-slate-600">
-          <Mail size={15} className="shrink-0 text-slate-400" />
+        <div className="flex items-center gap-2 text-[13px] text-[#4e6773]">
+          <Mail size={15} className="shrink-0 text-[#378a88]" />
           <span className="truncate">{row.email || "No email available"}</span>
         </div>
       ),
@@ -158,8 +158,8 @@ export default async function OperatorPatientsPage() {
       header: "LAST VISIT",
       className: "min-w-[145px]",
       cell: (row) => (
-        <div className="flex items-center gap-2 text-sm text-slate-600">
-          <CalendarDays size={15} className="text-slate-400" />
+        <div className="flex items-center gap-2 text-[13px] text-[#4e6773] tabular-nums">
+          <CalendarDays size={15} className="text-[#378a88]" />
           {formatDate(row.lastVisitAt)}
         </div>
       ),
@@ -170,12 +170,12 @@ export default async function OperatorPatientsPage() {
       className: "min-w-[175px]",
       cell: (row) =>
         row.nextAppointmentAt ? (
-          <div className="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-700">
-            <CalendarCheck size={14} />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-[11px] leading-none font-semibold text-emerald-700">
+            <CalendarCheck size={13} />
             {formatDate(row.nextAppointmentAt)}
           </div>
         ) : (
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[#8aa0aa]">
             Not scheduled
           </span>
         ),
@@ -188,82 +188,72 @@ export default async function OperatorPatientsPage() {
       value: patients.length,
       description: "Unique confirmed patients",
       icon: Users,
-      iconClass: "bg-teal-50 text-teal-700",
+      iconClass: "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10",
     },
     {
       label: "Upcoming Patients",
       value: upcomingCount,
       description: "With future appointments",
       icon: CalendarCheck,
-      iconClass: "bg-blue-50 text-blue-600",
+      iconClass: "bg-sky-50 text-sky-700 ring-sky-600/10",
     },
     {
       label: "Previous Visits",
       value: previousCount,
       description: "With past appointments",
       icon: Clock3,
-      iconClass: "bg-violet-50 text-violet-600",
+      iconClass: "bg-violet-50 text-violet-700 ring-violet-600/10",
     },
   ];
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="space-y-6 pb-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-teal-700">
-            <HeartPulse size={15} />
-            PATIENT MANAGEMENT
+      <DashboardPageHeader
+        eyebrow="Patient Management"
+        title="My Patients"
+        description="View and manage your confirmed patient records."
+        actions={
+          <div className="flex w-fit items-center gap-2 rounded-full border border-[#e2ecec] bg-white px-3.5 py-2 shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
+            <Users size={15} className="text-[#2c706e]" />
+            <span className="text-xs font-semibold text-[#4e6773]">
+              {patients.length} Patients
+            </span>
           </div>
-
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            My Patients
-          </h1>
-
-          <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-            View and manage your confirmed patient records.
-          </p>
-        </div>
-
-        <div className="flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
-          <Users size={16} className="text-teal-600" />
-          <span className="text-xs font-semibold text-slate-700">
-            {patients.length} Patients
-          </span>
-        </div>
-      </div>
+        }
+      />
 
       {/* Error */}
       {!result.success && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-600">
+        <div className="rounded-2xl border border-red-200/80 bg-red-50/80 px-4 py-3 text-[13px] text-red-700">
           {result.message || "Failed to load patients."}
         </div>
       )}
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <div
               key={stat.label}
-              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4"
+              className="group flex items-center gap-3.5 rounded-2xl border border-[#e2ecec] bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] sm:p-5"
             >
               <div
-                className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${stat.iconClass}`}
+                className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset transition-transform duration-300 group-hover:scale-105 ${stat.iconClass}`}
               >
-                <Icon size={19} />
+                <Icon size={20} />
               </div>
 
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-[#5c7482]">
                   {stat.label}
                 </p>
-                <p className="mt-0.5 text-2xl font-bold leading-none text-slate-900">
+                <p className="mt-1 text-2xl leading-none font-bold tracking-tight text-[#16303f] tabular-nums">
                   {stat.value}
                 </p>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1.5 text-[11px] text-[#8aa0aa]">
                   {stat.description}
                 </p>
               </div>
@@ -273,19 +263,25 @@ export default async function OperatorPatientsPage() {
       </div>
 
       {/* Patient Directory */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Patient Directory
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Patient details and appointment history.
-            </p>
+      <div className="overflow-hidden rounded-2xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#eef4f4] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+              <Users size={20} />
+            </span>
+
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold tracking-tight text-[#16303f]">
+                Patient Directory
+              </h2>
+              <p className="mt-0.5 text-xs text-[#6b838e]">
+                Patient details and appointment history.
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-500">
-            <UserRound size={14} />
+          <div className="flex w-fit items-center gap-1.5 rounded-full border border-[#e2ecec] bg-[#f6fafa] px-3 py-1.5 text-[11px] leading-none font-semibold text-[#4e6773]">
+            <UserRound size={13} className="text-[#2c706e]" />
             {patients.length} Records
           </div>
         </div>

@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -17,11 +16,15 @@ import {
   Wallet,
   ArrowUpRight,
   Activity,
+  ShieldCheck,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import DashboardEmptyState from "@/components/dashboard/shared/DashboardEmptyState";
 import DashboardPageHeader from "@/components/dashboard/shared/DashboardPageHeader";
+import DashboardStatusBadge, {
+  type DashboardStatusTone,
+} from "@/components/dashboard/shared/DashboardStatusBadge";
 import { getMyAppointments } from "@/lib/actions/dashboard/operator.action";
 import {
   formatCurrency,
@@ -75,13 +78,11 @@ export default async function PatientAppointmentsPage() {
   return (
     <div className="space-y-7 pb-6">
       <DashboardPageHeader
+        eyebrow="Patient Portal"
         title="My Appointments"
         description="Manage your consultations and keep track of your healthcare journey."
         actions={
-          <Button
-            render={<Link href="/doctors" />}
-            className="h-10 rounded-xl bg-[#0D6046] px-5 font-semibold text-white shadow-sm hover:bg-[#094D38]"
-          >
+          <Button render={<Link href="/doctors" />} className="h-11 px-5">
             <Search className="size-4" />
             Find a Doctor
           </Button>
@@ -96,6 +97,7 @@ export default async function PatientAppointmentsPage() {
             result.message ||
             "We couldn't load your appointments right now. Please try again."
           }
+          className="min-h-[320px] bg-white"
           action={
             <Button
               variant="outline"
@@ -110,6 +112,7 @@ export default async function PatientAppointmentsPage() {
           icon={CalendarClock}
           title="No appointments yet"
           description="Once you book a consultation, it will appear here with its doctor, schedule and payment status."
+          className="min-h-[340px] bg-white"
           action={
             <Button render={<Link href="/doctors" />}>
               <Search className="size-4" />
@@ -118,7 +121,7 @@ export default async function PatientAppointmentsPage() {
           }
         />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-9">
           {/* Summary Cards */}
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <SummaryStat
@@ -176,6 +179,7 @@ export default async function PatientAppointmentsPage() {
               description="Your scheduled consultations and pending bookings."
               count={upcoming.length}
               tone="green"
+              headingId="upcoming-heading"
             />
 
             {upcoming.length === 0 ? (
@@ -183,6 +187,7 @@ export default async function PatientAppointmentsPage() {
                 icon={CalendarClock}
                 title="No upcoming appointments"
                 description="Book a consultation with a verified specialist to see it listed here."
+                className="min-h-[280px] bg-white"
                 action={
                   <Button variant="outline" render={<Link href="/doctors" />}>
                     <Search className="size-4" />
@@ -213,6 +218,7 @@ export default async function PatientAppointmentsPage() {
                 description="Your previous consultations and cancelled bookings."
                 count={past.length}
                 tone="slate"
+                headingId="past-heading"
               />
 
               <ul className="space-y-4">
@@ -230,12 +236,12 @@ export default async function PatientAppointmentsPage() {
           )}
 
           {/* Footer Note */}
-          <div className="flex items-start gap-3 rounded-2xl border border-[#D8EAE3] bg-[#F3F9F6] p-4">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#0D6046]">
-              <Activity className="size-4" />
+          <div className="flex items-start gap-3.5 rounded-2xl border border-[#cfe5e3] bg-gradient-to-r from-[#eef7f6] to-[#f8fbfb] p-4 sm:p-5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#2c706e] shadow-sm ring-1 ring-[#2c706e]/10">
+              <Activity className="size-5" />
             </span>
             <div>
-              <h3 className="text-sm font-semibold text-[#164B38]">
+              <h3 className="text-sm font-semibold text-[#193f5b]">
                 Your health matters
               </h3>
               <p className="mt-1 text-xs leading-5 text-[#527568]">
@@ -267,48 +273,54 @@ function SummaryStat({
 }) {
   const styles = {
     slate: {
-      icon: "bg-slate-100 text-slate-600",
-      number: "text-slate-900",
-      accent: "bg-slate-400",
+      icon: "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10",
+      accent: "from-[#193f5b] to-[#378a88]",
+      glow: "bg-[#378a88]/10",
     },
     green: {
-      icon: "bg-emerald-50 text-[#0D6046]",
-      number: "text-[#0D6046]",
-      accent: "bg-[#0D6046]",
+      icon: "bg-emerald-50 text-emerald-700 ring-emerald-600/10",
+      accent: "from-emerald-600 to-emerald-400",
+      glow: "bg-emerald-400/12",
     },
     amber: {
-      icon: "bg-amber-50 text-amber-700",
-      number: "text-amber-700",
-      accent: "bg-amber-500",
+      icon: "bg-amber-50 text-amber-700 ring-amber-600/10",
+      accent: "from-amber-500 to-amber-300",
+      glow: "bg-amber-400/14",
     },
     red: {
-      icon: "bg-red-50 text-red-600",
-      number: "text-red-600",
-      accent: "bg-red-500",
+      icon: "bg-red-50 text-red-600 ring-red-600/10",
+      accent: "from-red-500 to-rose-300",
+      glow: "bg-rose-400/12",
     },
   }[tone];
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(15,23,42,0.18)]">
-      <div className="flex items-start justify-between gap-3">
+    <div className="group relative overflow-hidden rounded-2xl border border-[#e2ecec] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]">
+      <div
+        className={`pointer-events-none absolute -top-12 -right-10 size-32 rounded-full opacity-70 blur-2xl ${styles.glow}`}
+        aria-hidden="true"
+      />
+
+      <div className="relative flex items-start justify-between gap-3">
         <div>
-          <dt className="text-xs font-semibold text-slate-500">
-            {label}
-          </dt>
-          <dd className={`mt-3 text-3xl font-bold tracking-tight ${styles.number}`}>
+          <dt className="text-[12.5px] font-medium text-[#5c7482]">{label}</dt>
+          <dd className="mt-3 text-[1.75rem] leading-none font-bold tracking-tight text-[#16303f] tabular-nums">
             {value.toString().padStart(2, "0")}
           </dd>
-          <p className="mt-1.5 text-[11px] text-slate-400">
-            {description}
-          </p>
+          <p className="mt-2 text-xs text-[#6b838e]">{description}</p>
         </div>
 
-        <span className={`flex size-11 items-center justify-center rounded-xl ${styles.icon}`}>
+        <span
+          className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset transition-transform duration-300 group-hover:scale-105 ${styles.icon}`}
+        >
           <Icon className="size-5" />
         </span>
       </div>
 
-      <div className={`absolute bottom-0 left-0 h-[3px] w-full ${styles.accent} opacity-70`} />
+      <div
+        className={`absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r opacity-80 ${styles.accent}`}
+        aria-hidden="true"
+      />
     </div>
   );
 }
@@ -321,39 +333,42 @@ function SectionHeading({
   description,
   count,
   tone,
+  headingId,
 }: {
   icon: React.ElementType;
   title: string;
   description: string;
   count: number;
   tone: "green" | "slate";
+  headingId: string;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3.5">
         <span
-          className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
+          className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset ${
             tone === "green"
-              ? "bg-[#EAF5EF] text-[#0D6046]"
-              : "bg-slate-100 text-slate-600"
+              ? "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10"
+              : "bg-[#f1f6f6] text-[#5c7482] ring-[#5c7482]/10"
           }`}
         >
           <Icon className="size-5" />
         </span>
 
         <div>
-          <h2 className="text-base font-bold tracking-tight text-slate-900">
+          <h2
+            id={headingId}
+            className="text-[16px] font-semibold tracking-tight text-[#16303f] sm:text-[17px]"
+          >
             {title}
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            {description}
-          </p>
+          <p className="mt-0.5 text-xs text-[#6b838e]">{description}</p>
         </div>
       </div>
 
-      <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">
+      <DashboardStatusBadge tone={tone === "green" ? "brand" : "neutral"}>
         {count} {count === 1 ? "Appointment" : "Appointments"}
-      </span>
+      </DashboardStatusBadge>
     </div>
   );
 }
@@ -384,89 +399,95 @@ function AppointmentListItem({
   const paidAt = formatPaidAt(appointment.paidAt);
   const bookingReference = getBookingReference(appointment);
 
-  const statusStyles = isPaid
-    ? "bg-emerald-50 text-[#0D6046] border-emerald-200"
+  const statusTone: DashboardStatusTone = isPaid
+    ? "success"
     : isPending
-      ? "bg-amber-50 text-amber-800 border-amber-200"
+      ? "warning"
       : isCancelled
-        ? "bg-red-50 text-red-700 border-red-200"
-        : "bg-slate-100 text-slate-600 border-slate-200";
+        ? "danger"
+        : "neutral";
 
-  const paymentStyles =
-    appointment.paymentStatus === "Paid"
-      ? "bg-emerald-50 text-[#0D6046] border-emerald-200"
-      : "bg-amber-50 text-amber-800 border-amber-200";
+  const paymentTone: DashboardStatusTone =
+    appointment.paymentStatus === "Paid" ? "success" : "warning";
+
+  const accentBar = isPaid
+    ? "from-emerald-500 via-[#2c706e] to-[#378a88]"
+    : isPending
+      ? "from-amber-400 to-amber-200"
+      : isCancelled
+        ? "from-red-400 to-rose-200"
+        : "from-slate-300 to-slate-200";
+
+  const doctorTile = isPaid
+    ? "from-[#eaf3f3] to-[#d9ebea] text-[#2c706e] ring-[#2c706e]/10"
+    : isPending
+      ? "from-amber-50 to-amber-100/60 text-amber-700 ring-amber-600/10"
+      : isCancelled
+        ? "from-red-50 to-rose-50 text-red-600 ring-red-600/10"
+        : "from-[#f1f6f6] to-[#e8efef] text-[#5c7482] ring-[#5c7482]/10";
 
   return (
     <article
-      className={`group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_5px_24px_-16px_rgba(15,23,42,0.18)] transition-all duration-200 hover:border-[#B8D9CA] hover:shadow-[0_12px_30px_-16px_rgba(15,23,42,0.2)] ${
-        muted ? "bg-slate-50/50" : ""
+      className={`group relative overflow-hidden rounded-2xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)] ${
+        muted ? "bg-[#fbfdfd]" : ""
       }`}
     >
       {/* Top Accent */}
       <div
-        className={`h-1 w-full ${
-          isPaid
-            ? "bg-[#0D6046]"
-            : isPending
-              ? "bg-amber-400"
-              : isCancelled
-                ? "bg-red-400"
-                : "bg-slate-300"
-        }`}
+        className={`h-1 w-full bg-gradient-to-r ${accentBar}`}
+        aria-hidden="true"
       />
 
-      <div className="space-y-5 p-4 sm:p-5">
+      <div className="space-y-5 p-4 sm:p-6">
         {/* Doctor Information and Status */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF5EF] text-[#0D6046]">
+            <div
+              className={`flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ring-1 ring-inset ${doctorTile}`}
+            >
               <Stethoscope className="size-5" />
             </div>
 
             <div className="min-w-0">
-              <h3 className="truncate text-[15px] font-bold text-slate-900">
+              <h3 className="truncate text-[15px] font-semibold tracking-tight text-[#16303f] sm:text-base">
                 {doctorName}
               </h3>
 
-              <p className="mt-1 truncate text-xs text-slate-500">
+              <p className="mt-1 truncate text-xs text-[#6b838e]">
                 {[doctor?.specialization, doctor?.degree]
                   .filter(Boolean)
                   .join(" · ") || "Medical Consultation"}
               </p>
 
-              <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-[#0D6046]">
-                <CheckCircle2 className="size-3" />
+              <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#2c706e]">
+                <CheckCircle2 className="size-3.5" />
                 CareSync Appointment
               </span>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2 sm:justify-end">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${statusStyles}`}
+            <DashboardStatusBadge
+              tone={statusTone}
+              icon={
+                isPaid
+                  ? CheckCircle2
+                  : isPending
+                    ? Clock3
+                    : AlertCircle
+              }
             >
-              {isPaid ? (
-                <CheckCircle2 className="size-3.5" />
-              ) : isPending ? (
-                <Clock3 className="size-3.5" />
-              ) : (
-                <AlertCircle className="size-3.5" />
-              )}
               {appointment.status}
-            </span>
+            </DashboardStatusBadge>
 
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${paymentStyles}`}
-            >
-              <CreditCard className="size-3.5" />
+            <DashboardStatusBadge tone={paymentTone} icon={CreditCard}>
               {appointment.paymentStatus}
-            </span>
+            </DashboardStatusBadge>
           </div>
         </div>
 
         {/* Appointment Details */}
-        <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50/80 p-3 sm:grid-cols-4 sm:p-4">
+        <div className="grid grid-cols-2 gap-4 rounded-2xl border border-[#eaf2f2] bg-[#f7fbfb] p-4 sm:gap-5 lg:grid-cols-4">
           <DetailItem
             icon={CalendarDays}
             label="Appointment Date"
@@ -497,12 +518,12 @@ function AppointmentListItem({
         </div>
 
         {/* Booking Reference and Payment Information */}
-        <div className="flex flex-col gap-3 border-t border-slate-100 pt-4">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-slate-500">
+        <div className="flex flex-col gap-3 border-t border-[#eef4f4] pt-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#6b838e]">
             <span className="inline-flex items-center gap-1.5">
-              <ReceiptText className="size-3.5 text-slate-400" />
+              <ReceiptText className="size-3.5 text-[#8aa0aa]" />
               Reference:
-              <span className="font-mono font-semibold text-slate-700">
+              <span className="font-mono font-semibold text-[#2b4453]">
                 {bookingReference}
               </span>
             </span>
@@ -510,7 +531,7 @@ function AppointmentListItem({
             {appointment.patientName && (
               <span>
                 Patient:
-                <span className="ml-1 font-semibold text-slate-700">
+                <span className="ml-1 font-semibold text-[#2b4453]">
                   {appointment.patientName}
                 </span>
               </span>
@@ -519,25 +540,25 @@ function AppointmentListItem({
             {isPaid && paidAt && (
               <span>
                 Paid on{" "}
-                <span className="font-medium text-slate-700">{paidAt}</span>
+                <span className="font-medium text-[#2b4453]">{paidAt}</span>
               </span>
             )}
           </div>
 
           {isPaid && appointment.transactionId && (
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-              <CreditCard className="size-3.5 shrink-0 text-slate-400" />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#6b838e]">
+              <CreditCard className="size-3.5 shrink-0 text-[#8aa0aa]" />
               Transaction ID:
-              <span className="break-all font-mono font-semibold text-slate-700">
+              <span className="font-mono font-semibold break-all text-[#2b4453]">
                 {appointment.transactionId}
               </span>
             </div>
           )}
 
           {isPending && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5">
               <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-700" />
-              <p className="text-[11px] leading-5 text-amber-900">
+              <p className="text-xs leading-5 text-amber-900">
                 Payment for this booking has not been verified yet, so the
                 appointment is not confirmed. Complete it from your open Stripe
                 checkout page if it is still available; otherwise wait for the
@@ -547,9 +568,9 @@ function AppointmentListItem({
           )}
 
           {isCancelled && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <AlertCircle className="mt-0.5 size-4 shrink-0 text-slate-500" />
-              <p className="text-[11px] leading-5 text-slate-600">
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#e2ecec] bg-[#f6f9f9] p-3.5">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#6b838e]" />
+              <p className="text-xs leading-5 text-[#526b77]">
                 This appointment was cancelled and is not confirmed. No verified
                 payment is recorded for it.
               </p>
@@ -558,8 +579,9 @@ function AppointmentListItem({
         </div>
 
         {/* Actions */}
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-[10px] font-medium text-slate-400">
+        <div className="flex flex-col-reverse gap-3 border-t border-[#eef4f4] pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8aa0aa]">
+            <ShieldCheck className="size-3.5" />
             Booking reference: {bookingReference}
           </span>
 
@@ -575,7 +597,7 @@ function AppointmentListItem({
                     )}`}
                   />
                 }
-                className="h-9 rounded-lg border-slate-200 px-3 text-xs font-semibold hover:border-[#0D6046] hover:text-[#0D6046]"
+                className="h-9 rounded-xl px-3.5 text-xs"
               >
                 <ReceiptText className="size-3.5" />
                 View Receipt
@@ -587,11 +609,7 @@ function AppointmentListItem({
                 variant={isPaid ? "outline" : "default"}
                 size="sm"
                 render={<Link href={`/doctors/${appointment.doctorId}`} />}
-                className={
-                  isPaid
-                    ? "h-9 rounded-lg border-[#0D6046] px-3 text-xs font-semibold text-[#0D6046] hover:bg-[#EAF5EF]"
-                    : "h-9 rounded-lg bg-[#0D6046] px-3 text-xs font-semibold text-white hover:bg-[#094D38]"
-                }
+                className="h-9 rounded-xl px-3.5 text-xs"
               >
                 {isPending ? (
                   <>
@@ -626,12 +644,12 @@ function DetailItem({
 }) {
   return (
     <div className="min-w-0">
-      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-        <Icon className="size-3.5 shrink-0 text-[#0D6046]" />
+      <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#7b929d] uppercase">
+        <Icon className="size-3.5 shrink-0 text-[#2c706e]" />
         <span className="truncate">{label}</span>
       </div>
 
-      <p className="mt-2 break-words text-xs font-bold leading-5 text-slate-800">
+      <p className="mt-2 text-[13px] leading-5 font-semibold break-words text-[#16303f]">
         {value}
       </p>
     </div>

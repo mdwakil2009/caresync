@@ -15,7 +15,7 @@ export default function DashboardProfileTabs({ role }: { role: DashboardRole }) 
   const config = getDashboardConfig(role);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 pb-4">
       <DashboardPageHeader
         title="Profile Settings"
         description={`Manage your ${config.label.toLowerCase()} account details, security and notifications.`}
@@ -23,9 +23,18 @@ export default function DashboardProfileTabs({ role }: { role: DashboardRole }) 
 
       <Tabs defaultValue="profile">
         <TabsList>
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="security">Security</TabsTrigger>
-          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="profile" className="gap-2">
+            <UserRound className="size-4" />
+            Profile
+          </TabsTrigger>
+          <TabsTrigger value="security" className="gap-2">
+            <Lock className="size-4" />
+            Security
+          </TabsTrigger>
+          <TabsTrigger value="notifications" className="gap-2">
+            <Bell className="size-4" />
+            Notifications
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile">
@@ -33,6 +42,7 @@ export default function DashboardProfileTabs({ role }: { role: DashboardRole }) 
             icon={UserRound}
             title="Profile details"
             description="Name, email and avatar editing will appear here once account settings are connected to the session."
+            className="bg-white"
           />
         </TabsContent>
 
@@ -41,6 +51,7 @@ export default function DashboardProfileTabs({ role }: { role: DashboardRole }) 
             icon={Lock}
             title="Security settings"
             description="Password change, two-factor authentication and active sessions will be managed here."
+            className="bg-white"
           />
         </TabsContent>
 
@@ -49,6 +60,7 @@ export default function DashboardProfileTabs({ role }: { role: DashboardRole }) 
             icon={Bell}
             title="Notification preferences"
             description="Choose which email and in-app notifications you receive from CareSync."
+            className="bg-white"
           />
         </TabsContent>
       </Tabs>

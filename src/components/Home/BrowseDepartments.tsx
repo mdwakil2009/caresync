@@ -221,7 +221,10 @@ export default function BrowseDepartments() {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-white py-14 sm:py-16 lg:py-[76px]">
+   <section
+  id="departments"
+  className="relative overflow-hidden bg-white py-14 sm:py-16 lg:py-[76px]"
+>
 
       {/* Background Decorations */}
       <motion.div

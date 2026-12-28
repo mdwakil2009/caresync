@@ -57,8 +57,8 @@ const BRAND = "#1746A2";
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Find Specialists", href: "/doctors" },
-  { name: "Clinics & Departments", href: "/departments" },
-  { name: "How It Works", href: "/#how-it-works" },
+ { name: "Clinics & Departments", href: "/#departments" },
+{ name: "How It Works", href: "/#how-it-works" },
   { name: "AI Health Assistant", href: "/ai-assistant", isAI: true },
 ];
 

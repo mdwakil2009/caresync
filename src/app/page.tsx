@@ -5,8 +5,9 @@ import FeaturedDoctors from "@/components/Home/FeaturedDoctors";
 import BrowseDepartments from "@/components/Home/BrowseDepartments";
 import HowItWorks from "@/components/Home/HowItWorks";
 import TrustMetrics from "@/components/Home/TrustMetrics";
+import Contact from "@/components/Home/Contact";
 
-
+export const instant = false;
 
 export default function HomePage() {
   return (
@@ -17,6 +18,7 @@ export default function HomePage() {
      <BrowseDepartments/>
      <HowItWorks/>
      <TrustMetrics/>
+     <Contact></Contact>
     </main>
   );
 }

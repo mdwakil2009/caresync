@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 
 import "./globals.css";
+import Footer from "@/components/Shared/Footer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -38,14 +39,14 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col font-sans">
         {children}
-
+        <Footer/>
         <Toaster
           position="top-right"
           richColors
           closeButton
           offset={20}
           mobileOffset={14}
-        />
+          />
       </body>
     </html>
   );

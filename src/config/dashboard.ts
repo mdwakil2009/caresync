@@ -7,6 +7,7 @@ import {
   CreditCard,
   HeartPulse,
   LayoutDashboard,
+  MessageSquare,
   Receipt,
   Settings,
   ShieldCheck,
@@ -151,6 +152,11 @@ export const DASHBOARD_ROLES: Record<DashboardRole, DashboardConfig> = {
         title: "Analytics",
         href: "/dashboard/admin/analytics",
         icon: TrendingUp,
+      },
+      {
+        title: "Messages",
+        href: "/dashboard/admin/messages",
+        icon: MessageSquare,
       },
       {
         title: "Profile Settings",

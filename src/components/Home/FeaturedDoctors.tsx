@@ -48,58 +48,120 @@ export default async function FeaturedDoctors() {
 
   return (
     <section className="relative overflow-hidden bg-[#f5f8fc] py-12 sm:py-16 lg:py-20">
+
       {/* Premium Background Decorations */}
       <div className="pointer-events-none absolute -left-40 top-32 h-96 w-96 rounded-full bg-blue-100/40 blur-[100px]" />
+
       <div className="pointer-events-none absolute -right-40 bottom-10 h-96 w-96 rounded-full bg-teal-100/40 blur-[100px]" />
 
-      {/* Entrance Animations */}
+      {/* Scroll Reveal Animation */}
       <style>{`
-        @keyframes featuredFadeUp {
+        @keyframes featuredRevealUp {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 65px, 0) scale(0.96);
+          }
+
+          70% {
+            opacity: 1;
+          }
+
+          100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+        }
+
+        @keyframes featuredHeadingReveal {
           from {
             opacity: 0;
-            transform: translate3d(0, 24px, 0);
+            transform: translate3d(0, 40px, 0);
           }
+
           to {
             opacity: 1;
             transform: translate3d(0, 0, 0);
           }
         }
 
-        @keyframes featuredHeaderReveal {
-          from {
-            opacity: 0;
-            transform: translate3d(0, 16px, 0);
-          }
-          to {
-            opacity: 1;
-            transform: translate3d(0, 0, 0);
-          }
-        }
-
-        .featured-header-motion {
-          animation: featuredHeaderReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .featured-card-motion {
+        .featured-reveal {
           opacity: 0;
-          animation: featuredFadeUp 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          transform: translate3d(0, 65px, 0) scale(0.96);
+          transition:
+            opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: opacity, transform;
+        }
+
+        .featured-reveal.is-visible {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .featured-heading-reveal {
+          opacity: 0;
+          transform: translate3d(0, 40px, 0);
+          transition:
+            opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .featured-heading-reveal.is-visible {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+
+        .featured-hanging-line {
+          transform: scaleY(0);
+          transform-origin: top;
+          transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+          transition-delay: 0.25s;
+        }
+
+        .featured-reveal.is-visible .featured-hanging-line {
+          transform: scaleY(1);
+        }
+
+        .featured-hanging-ring {
+          opacity: 0;
+          transform: translateX(-50%) scale(0.5) rotate(-20deg);
+          transition:
+            opacity 0.6s ease,
+            transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+          transition-delay: 0.35s;
+        }
+
+        .featured-reveal.is-visible .featured-hanging-ring {
+          opacity: 1;
+          transform: translateX(-50%) scale(1) rotate(0deg);
+        }
+
+        .featured-hanging-ring:hover {
+          transform: translateX(-50%) scale(1.12) rotate(12deg) !important;
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .featured-header-motion,
-          .featured-card-motion {
-            animation: none;
+          .featured-reveal,
+          .featured-heading-reveal,
+          .featured-hanging-line,
+          .featured-hanging-ring {
             opacity: 1;
             transform: none;
+            transition: none;
           }
         }
       `}</style>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+
         {/* Section Heading */}
-        <div className="featured-header-motion mx-auto mb-9 max-w-2xl text-center sm:mb-10 lg:mb-12">
+        <div
+          data-featured-reveal
+          className="featured-heading-reveal mx-auto mb-9 max-w-2xl text-center sm:mb-10 lg:mb-12"
+        >
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-100 bg-white px-4 py-2 shadow-sm">
             <Sparkles size={15} className="text-teal-700" />
+
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-teal-800">
               Meet Our Specialists
             </span>
@@ -129,27 +191,30 @@ export default async function FeaturedDoctors() {
         {/* Doctors Section */}
         {doctors.length > 0 ? (
           <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-0">
+
             {doctors.map((doctor, index) => {
               const accent = accents[index % accents.length];
 
               return (
                 <article
                   key={doctor.id}
+                  data-featured-reveal
                   style={{
+                    transitionDelay: `${index * 160}ms`,
                     "--doctor-accent": accent.color,
                     "--doctor-soft": accent.soft,
-                    animationDelay: `${180 + index * 140}ms`,
                   } as React.CSSProperties}
-                  className={`featured-card-motion group relative pt-12 ${
+                  className={`featured-reveal group relative pt-12 ${
                     index % 2 === 1 ? "lg:translate-y-16" : ""
                   }`}
                 >
+
                   {/* Hanging Dashed Line */}
-                  <div className="absolute left-1/2 top-0 h-12 -translate-x-1/2 border-l border-dashed border-slate-400/80" />
+                  <div className="featured-hanging-line absolute left-1/2 top-0 h-12 -translate-x-1/2 border-l border-dashed border-slate-400/80" />
 
                   {/* Hanging Circular Ring */}
                   <div
-                    className="absolute left-1/2 top-5 z-20 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border-[7px] border-white shadow-[0_5px_15px_rgba(15,23,42,0.12)] transition-transform duration-500 group-hover:scale-110"
+                    className="featured-hanging-ring absolute left-1/2 top-5 z-20 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border-[7px] border-white shadow-[0_5px_15px_rgba(15,23,42,0.12)]"
                     style={{ backgroundColor: accent.color }}
                   >
                     <div className="h-6 w-6 rounded-full bg-white shadow-inner" />
@@ -157,6 +222,7 @@ export default async function FeaturedDoctors() {
 
                   {/* Doctor Card */}
                   <div className="relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white bg-white shadow-[0_10px_35px_rgba(30,55,90,0.07)] transition-all duration-500 ease-out group-hover:-translate-y-2 group-hover:shadow-[0_22px_45px_rgba(30,55,90,0.13)]">
+
                     {/* Doctor Image */}
                     <div
                       className="relative h-[225px] shrink-0 overflow-hidden"
@@ -190,6 +256,7 @@ export default async function FeaturedDoctors() {
                       {doctor.isVerified && (
                         <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur">
                           <BadgeCheck size={14} className="text-emerald-600" />
+
                           <span className="text-[10px] font-bold text-slate-700">
                             Verified
                           </span>
@@ -201,6 +268,7 @@ export default async function FeaturedDoctors() {
                         <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
                           Experience
                         </p>
+
                         <p className="text-sm font-bold text-slate-800">
                           {doctor.experience} Years
                         </p>
@@ -209,6 +277,7 @@ export default async function FeaturedDoctors() {
 
                     {/* Doctor Information */}
                     <div className="flex flex-1 flex-col px-5 pb-5 pt-5 text-center">
+
                       {/* Specialization */}
                       <div className="mb-3">
                         <span
@@ -239,6 +308,7 @@ export default async function FeaturedDoctors() {
                           size={15}
                           className="shrink-0 text-slate-400"
                         />
+
                         <p className="line-clamp-2 text-xs leading-5 text-slate-500">
                           {doctor.degree}
                         </p>
@@ -246,6 +316,7 @@ export default async function FeaturedDoctors() {
 
                       {/* Clinic Details */}
                       <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-left">
+
                         {doctor.clinicName && (
                           <div className="flex items-center gap-2.5">
                             <BriefcaseMedical
@@ -253,6 +324,7 @@ export default async function FeaturedDoctors() {
                               className="shrink-0"
                               style={{ color: accent.color }}
                             />
+
                             <span className="truncate text-xs font-medium text-slate-600">
                               {doctor.clinicName}
                             </span>
@@ -266,6 +338,7 @@ export default async function FeaturedDoctors() {
                               className="shrink-0"
                               style={{ color: accent.color }}
                             />
+
                             <span className="line-clamp-1 text-xs text-slate-500">
                               {doctor.clinicAddress}
                             </span>
@@ -276,10 +349,12 @@ export default async function FeaturedDoctors() {
                       {/* Consultation Fee */}
                       <div className="mt-auto pt-5">
                         <div className="mb-4 flex items-center justify-between border-t border-slate-100 pt-4">
+
                           <div className="text-left">
                             <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
                               Consultation Fee
                             </p>
+
                             <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
                               ৳{doctor.consultationFee}
                             </p>
@@ -303,6 +378,7 @@ export default async function FeaturedDoctors() {
                           style={{ backgroundColor: accent.color }}
                         >
                           View Doctor Profile
+
                           <MoveUpRight
                             size={15}
                             className="transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
@@ -318,9 +394,11 @@ export default async function FeaturedDoctors() {
         ) : (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
             <Stethoscope size={35} className="mx-auto text-teal-700" />
+
             <h3 className="mt-5 text-xl font-bold text-slate-900">
               Specialists Coming Soon
             </h3>
+
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
               Our verified medical specialists will be featured here as
               they become available.
@@ -328,6 +406,53 @@ export default async function FeaturedDoctors() {
           </div>
         )}
       </div>
+
+      {/* Intersection Observer */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+            (() => {
+              const initializeFeaturedReveal = () => {
+                const elements = document.querySelectorAll(
+                  '[data-featured-reveal]:not([data-reveal-ready])'
+                );
+
+                if (!elements.length) return;
+
+                const observer = new IntersectionObserver(
+                  (entries) => {
+                    entries.forEach((entry) => {
+                      if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                      }
+                    });
+                  },
+                  {
+                    threshold: 0.12,
+                    rootMargin: '0px 0px -35px 0px'
+                  }
+                );
+
+                elements.forEach((element) => {
+                  element.setAttribute('data-reveal-ready', 'true');
+                  observer.observe(element);
+                });
+              };
+
+              if (document.readyState === 'loading') {
+                document.addEventListener(
+                  'DOMContentLoaded',
+                  initializeFeaturedReveal,
+                  { once: true }
+                );
+              } else {
+                initializeFeaturedReveal();
+              }
+            })();
+          `,
+        }}
+      />
     </section>
   );
 }

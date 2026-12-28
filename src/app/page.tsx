@@ -4,6 +4,7 @@ import HeroSection from "@/components/Home/HeroSection";
 import FeaturedDoctors from "@/components/Home/FeaturedDoctors";
 import BrowseDepartments from "@/components/Home/BrowseDepartments";
 import HowItWorks from "@/components/Home/HowItWorks";
+import TrustMetrics from "@/components/Home/TrustMetrics";
 
 
 
@@ -15,6 +16,7 @@ export default function HomePage() {
       <FeaturedDoctors />
      <BrowseDepartments/>
      <HowItWorks/>
+     <TrustMetrics/>
     </main>
   );
 }

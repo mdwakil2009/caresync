@@ -69,8 +69,7 @@ const columnVariants = {
   },
 };
 
-export default function Footer() {
-  const currentYear = new Date().getFullYear();
+export default function Footer({ currentYear }: { currentYear: number }) {
   const shouldReduceMotion = useReducedMotion();
 
   const motionContainer = shouldReduceMotion

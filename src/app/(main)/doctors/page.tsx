@@ -171,13 +171,7 @@ export default async function DoctorsPage({
         </div>
 
         <div className="mx-auto max-w-7xl">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-teal-900/10 bg-white/80 px-4 text-sm font-semibold backdrop-blur transition hover:border-teal-600 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-900/80"
-          >
-            <House className="size-4" aria-hidden="true" />
-            Back to Home
-          </Link>
+         
 
           <div className="mt-10 grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
             <Reveal>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect } from "react";
@@ -25,7 +25,7 @@ export default function DashboardError({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-[#e2ecec] bg-white px-6 py-9 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_24px_50px_-28px_rgba(25,63,91,0.4)]">
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-line bg-white px-6 py-9 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_24px_50px_-28px_rgba(25,63,91,0.4)]">
         <span
           className="pointer-events-none absolute -top-16 left-1/2 size-44 -translate-x-1/2 rounded-full bg-red-100/60 blur-3xl"
           aria-hidden="true"
@@ -35,16 +35,16 @@ export default function DashboardError({
           <TriangleAlert className="size-6" aria-hidden="true" />
         </span>
 
-        <h2 className="relative mt-5 text-lg font-semibold tracking-tight text-[#16303f]">
+        <h2 className="relative mt-5 text-lg font-semibold tracking-tight text-ink">
           Something went wrong
         </h2>
-        <p className="relative mt-2 text-sm leading-relaxed text-[#5c7482]">
+        <p className="relative mt-2 text-sm leading-relaxed text-ink-soft">
           This section could not be loaded right now. Try again, or head back
           to your dashboard overview.
         </p>
 
         {error.digest && (
-          <p className="relative mt-3 text-xs text-[#8aa0aa]">
+          <p className="relative mt-3 text-xs text-ink-muted">
             Reference: {error.digest}
           </p>
         )}

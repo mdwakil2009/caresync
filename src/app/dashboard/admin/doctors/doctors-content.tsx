@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
@@ -103,14 +103,14 @@ const statusConfig = {
 } as const;
 
 const doctorStatusOptions = [
-  { value: "all", label: "All doctor statuses", dot: "bg-[#9FB3BC]" },
+  { value: "all", label: "All doctor statuses", dot: "bg-ink-muted" },
   { value: "pending", label: "Pending", dot: "bg-amber-500" },
   { value: "approved", label: "Approved", dot: "bg-emerald-500" },
   { value: "rejected", label: "Rejected", dot: "bg-rose-500" },
 ];
 
 const accountStatusOptions = [
-  { value: "all", label: "All account statuses", dot: "bg-[#9FB3BC]" },
+  { value: "all", label: "All account statuses", dot: "bg-ink-muted" },
   { value: "active", label: "Active", dot: "bg-emerald-500" },
   { value: "suspended", label: "Suspended", dot: "bg-rose-500" },
 ];
@@ -289,8 +289,8 @@ export default function DoctorsContent() {
       label: "Doctors shown",
       value: doctors.length,
       icon: Users,
-      style: "bg-[#EAF3F3] text-[#2C706E] ring-[#2C706E]/10",
-      bar: "from-[#193F5B] to-[#378A88]",
+      style: "bg-brand-soft text-brand ring-brand/10",
+      bar: "from-ink to-brand",
     },
     {
       label: "Pending review",
@@ -347,7 +347,7 @@ export default function DoctorsContent() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.07 }}
             whileHover={{ y: -2 }}
-            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#E2ECEC] bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-colors hover:border-[#B9D8D6] sm:p-5"
+            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-colors hover:border-line sm:p-5"
           >
             <div
               className={`flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset sm:size-11 sm:rounded-2xl ${style}`}
@@ -358,11 +358,11 @@ export default function DoctorsContent() {
               {isLoading ? (
                 <Skeleton className="h-7 w-10" />
               ) : (
-                <p className="text-[1.5rem] leading-none font-bold tracking-tight text-[#16303F] tabular-nums sm:text-[1.75rem]">
+                <p className="text-[1.5rem] leading-none font-bold tracking-tight text-ink tabular-nums sm:text-[1.75rem]">
                   {value}
                 </p>
               )}
-              <p className="mt-1.5 text-xs font-medium text-[#5C7482]">
+              <p className="mt-1.5 text-xs font-medium text-ink-soft">
                 {label}
               </p>
             </div>
@@ -375,11 +375,11 @@ export default function DoctorsContent() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-2xl border border-[#E2ECEC] bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+      <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
         <div className="grid gap-3 md:grid-cols-[1fr_210px_210px]">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#8AA0AA]"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
             />
             <Input
@@ -492,8 +492,8 @@ export default function DoctorsContent() {
             {/* Desktop table */}
             <div className="hidden overflow-x-auto cs-scroll md:block">
               <table className="w-full min-w-[760px] text-[13px]">
-                <thead className="bg-[#F6FAFA]">
-                  <tr className="border-b border-[#EAF1F1]">
+                <thead className="bg-surface/60">
+                  <tr className="border-b border-surface">
                     {[
                       "Doctor",
                       "Specialization",
@@ -503,12 +503,12 @@ export default function DoctorsContent() {
                     ].map((heading) => (
                       <th
                         key={heading}
-                        className="h-11 px-4 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap text-[#647C87] uppercase first:pl-5"
+                        className="h-11 px-4 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap text-ink-muted uppercase first:pl-5"
                       >
                         {heading}
                       </th>
                     ))}
-                    <th className="h-11 px-4 pr-5 text-right text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap text-[#647C87] uppercase">
+                    <th className="h-11 px-4 pr-5 text-right text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap text-ink-muted uppercase">
                       Action
                     </th>
                   </tr>
@@ -520,13 +520,13 @@ export default function DoctorsContent() {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       key={doctor.id}
-                      className="border-b border-[#EEF4F4] transition-colors last:border-0 hover:bg-[#F7FBFB]"
+                      className="border-b border-line/70 transition-colors last:border-0 hover:bg-surface/50"
                     >
                       <td className="px-4 py-3.5 first:pl-5">
                         <DoctorIdentity doctor={doctor} />
                       </td>
 
-                      <td className="px-4 py-3.5 text-[#5C7482]">
+                      <td className="px-4 py-3.5 text-ink-soft">
                         {doctor.specialization || "Not provided"}
                       </td>
 
@@ -552,15 +552,15 @@ export default function DoctorsContent() {
             </div>
 
             {/* Mobile list */}
-            <ul className="divide-y divide-[#EEF4F4] md:hidden">
+            <ul className="divide-y divide-line/70 md:hidden">
               {doctors.map((doctor) => (
                 <li
                   key={doctor.id}
-                  className="space-y-3 p-4 transition-colors hover:bg-[#F7FBFB]"
+                  className="space-y-3 p-4 transition-colors hover:bg-surface/50"
                 >
                   <DoctorIdentity doctor={doctor} />
 
-                  <p className="text-xs text-[#6B838E]">
+                  <p className="text-xs text-ink-muted">
                     {doctor.specialization || "Not provided"} · BMDC{" "}
                     {doctor.bmdcNumber || "N/A"}
                   </p>
@@ -587,7 +587,7 @@ export default function DoctorsContent() {
         onOpenChange={setIsDetailsOpen}
       >
         <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-          <DialogHeader className="border-b border-[#EEF4F4] px-5 py-4 pr-12 text-left sm:px-6">
+          <DialogHeader className="border-b border-line/70 px-5 py-4 pr-12 text-left sm:px-6">
             <DialogTitle>
               Doctor Profile
             </DialogTitle>
@@ -603,21 +603,21 @@ export default function DoctorsContent() {
           ) : (
             <div className="min-h-0 space-y-6 overflow-y-auto cs-scroll p-5 sm:p-6">
               {/* Identity */}
-              <div className="flex flex-col gap-4 rounded-2xl border border-[#2C706E]/15 bg-gradient-to-br from-[#EAF3F3] to-[#F7FBFB] p-4 sm:flex-row sm:items-center">
-                <Avatar className="size-16 border-2 border-white shadow-sm ring-1 ring-[#2C706E]/15">
+              <div className="flex flex-col gap-4 rounded-2xl border border-brand/15 bg-gradient-to-br from-brand-soft to-surface/50 p-4 sm:flex-row sm:items-center">
+                <Avatar className="size-16 border-2 border-white shadow-sm ring-1 ring-brand/15">
                   <AvatarImage
                     src={selectedDoctor.user?.image || undefined}
                     alt={selectedDoctor.user?.name || "Doctor"}
                     className="object-cover"
                   />
-                  <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-lg font-semibold text-white">
+                  <AvatarFallback className="bg-gradient-to-br from-ink to-brand text-lg font-semibold text-white">
                     {getInitials(selectedDoctor.user?.name)}
                   </AvatarFallback>
                 </Avatar>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-semibold tracking-tight text-[#16303F]">
+                    <h3 className="text-lg font-semibold tracking-tight text-ink">
                       {selectedDoctor.user?.name || "Unknown doctor"}
                     </h3>
                     {selectedDoctor.isVerified && (
@@ -625,10 +625,10 @@ export default function DoctorsContent() {
                     )}
                   </div>
 
-                  <p className="break-all text-sm text-[#5C7482]">
+                  <p className="break-all text-sm text-ink-soft">
                     {selectedDoctor.user?.email || "No email available"}
                   </p>
-                  <p className="mt-1 text-xs text-[#6B838E] tabular-nums">
+                  <p className="mt-1 text-xs text-ink-muted tabular-nums">
                     Joined {formatDate(selectedDoctor.createdAt)}
                   </p>
                 </div>
@@ -636,7 +636,7 @@ export default function DoctorsContent() {
 
               {/* Status */}
               <section>
-                <h3 className="mb-3 text-[13px] font-semibold text-[#16303F]">
+                <h3 className="mb-3 text-[13px] font-semibold text-ink">
                   Account Overview
                 </h3>
 
@@ -649,7 +649,7 @@ export default function DoctorsContent() {
 
               {/* Professional information */}
               <section>
-                <h3 className="mb-3 text-[13px] font-semibold text-[#16303F]">
+                <h3 className="mb-3 text-[13px] font-semibold text-ink">
                   Professional Information
                 </h3>
 
@@ -689,28 +689,28 @@ export default function DoctorsContent() {
 
               {/* Bio */}
               <section>
-                <h3 className="mb-2 text-[13px] font-semibold text-[#16303F]">
+                <h3 className="mb-2 text-[13px] font-semibold text-ink">
                   Professional Bio
                 </h3>
 
-                <p className="whitespace-pre-line rounded-xl border border-[#EEF4F4] bg-[#F6FAFA] p-4 text-sm leading-relaxed text-[#5C7482]">
+                <p className="whitespace-pre-line rounded-xl border border-line/70 bg-surface/60 p-4 text-sm leading-relaxed text-ink-soft">
                   {selectedDoctor.bio || "No biography provided."}
                 </p>
               </section>
 
               {/* Management actions */}
               <section>
-                <h3 className="mb-3 text-[13px] font-semibold text-[#16303F]">
+                <h3 className="mb-3 text-[13px] font-semibold text-ink">
                   Manage Doctor
                 </h3>
 
-                <div className="space-y-4 rounded-2xl border border-[#E2ECEC] bg-[#FAFDFD] p-4">
+                <div className="space-y-4 rounded-2xl border border-line bg-white p-4">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
-                      <p className="text-sm font-medium text-[#16303F]">
+                      <p className="text-sm font-medium text-ink">
                         Verification Badge
                       </p>
-                      <p className="mt-1 text-xs text-[#6B838E]">
+                      <p className="mt-1 text-xs text-ink-muted">
                         Control the public verification badge.
                       </p>
                     </div>
@@ -746,14 +746,14 @@ export default function DoctorsContent() {
                     )}
                   </div>
 
-                  <div className="border-t border-[#EEF4F4]" />
+                  <div className="border-t border-line/70" />
 
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
-                      <p className="text-sm font-medium text-[#16303F]">
+                      <p className="text-sm font-medium text-ink">
                         Account Access
                       </p>
-                      <p className="mt-1 text-xs text-[#6B838E]">
+                      <p className="mt-1 text-xs text-ink-muted">
                         Suspend or reactivate this doctor account.
                       </p>
                     </div>
@@ -814,7 +814,7 @@ export default function DoctorsContent() {
             <div
               className={`mx-auto mb-2 flex size-14 items-center justify-center rounded-full ring-8 ${
                 confirmation?.type === "verification"
-                  ? "bg-[#EAF3F3] text-[#2C706E] ring-[#EAF3F3]"
+                  ? "bg-brand-soft text-brand ring-brand-soft"
                   : confirmation?.value === "suspended"
                     ? "bg-rose-100 text-rose-700 ring-rose-50"
                     : "bg-emerald-100 text-emerald-700 ring-emerald-50"
@@ -841,7 +841,7 @@ export default function DoctorsContent() {
 
             <AlertDialogDescription className="text-center">
               Are you sure you want to continue for{" "}
-              <span className="font-semibold text-[#16303F]">
+              <span className="font-semibold text-ink">
                 {actionDoctor?.user?.name || "this doctor"}
               </span>
               ?
@@ -976,19 +976,19 @@ function DoctorIdentity({ doctor }: { doctor: AdminManagedDoctor }) {
           alt={doctor.user?.name || "Doctor"}
           className="object-cover"
         />
-        <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-xs font-semibold text-white">
+        <AvatarFallback className="bg-gradient-to-br from-ink to-brand text-xs font-semibold text-white">
           {getInitials(doctor.user?.name)}
         </AvatarFallback>
       </Avatar>
 
       <div className="min-w-0">
-        <p className="flex items-center gap-1 truncate text-[13px] font-semibold text-[#16303F]">
+        <p className="flex items-center gap-1 truncate text-[13px] font-semibold text-ink">
           {doctor.user?.name || "Unknown doctor"}
           {doctor.isVerified && (
             <BadgeCheck className="size-4 shrink-0 text-emerald-600" />
           )}
         </p>
-        <p className="truncate text-xs text-[#6B838E]">
+        <p className="truncate text-xs text-ink-muted">
           {doctor.user?.email || "No email available"}
         </p>
       </div>
@@ -1006,14 +1006,14 @@ function DetailItem({
   value?: string | number | null;
 }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-[#EEF4F4] bg-white p-3 transition-colors hover:border-[#2C706E]/25 hover:bg-[#F7FBFB]">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10 ring-inset">
+    <div className="flex gap-3 rounded-xl border border-line/70 bg-white p-3 transition-colors hover:border-brand/25 hover:bg-surface/50">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
         <Icon className="size-4" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs text-[#6B838E]">{label}</p>
-        <p className="mt-1 break-words text-sm font-medium text-[#16303F]">
+        <p className="text-xs text-ink-muted">{label}</p>
+        <p className="mt-1 break-words text-sm font-medium text-ink">
           {value || "Not provided"}
         </p>
       </div>

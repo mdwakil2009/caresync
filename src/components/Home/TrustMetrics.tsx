@@ -1,398 +1,182 @@
-
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  MotionConfig,
+  animate,
   motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
   useInView,
   useReducedMotion,
+  type Variants,
 } from "framer-motion";
-
 import {
   Activity,
   CalendarCheck,
+  ShieldCheck,
   Stethoscope,
 } from "lucide-react";
 
+import SectionHeading from "@/components/Shared/SectionHeading";
 import {
   getPublicAnalytics,
   type PublicAnalytics,
 } from "@/lib/actions/analytics.action";
 
-/* ---------------------------------------
-   Types & Initial Data
---------------------------------------- */
-
-const initialAnalytics: PublicAnalytics = {
-  verifiedSpecialists: 0,
-  completedConsultations: 0,
-  activeAppointments: 0,
-};
-
 const metrics = [
   {
     key: "verifiedSpecialists" as const,
     label: "Verified Specialists",
-    description:
-      "Qualified medical professionals dedicated to providing trusted care.",
+    description: "Medical professionals approved to practise on CareSync.",
     icon: Stethoscope,
-    number: "01",
   },
   {
     key: "completedConsultations" as const,
     label: "Completed Consultations",
-    description:
-      "Meaningful healthcare connections built through expert consultations.",
+    description: "Appointments that reached a finished consultation.",
     icon: Activity,
-    number: "02",
   },
   {
     key: "activeAppointments" as const,
     label: "Confirmed Appointments",
-    description:
-      "Patients connected with specialists through seamless scheduling.",
+    description: "Bookings currently confirmed with our specialists.",
     icon: CalendarCheck,
-    number: "03",
   },
 ];
 
-/* ---------------------------------------
-   Animated Counter
---------------------------------------- */
+const ease = [0.22, 1, 0.36, 1] as const;
 
-type AnimatedCounterProps = {
-  value: number;
-  reduceMotion: boolean;
+const rise: Variants = {
+  hidden: { opacity: 0, y: 28 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
 };
 
-function AnimatedCounter({
-  value,
-  reduceMotion,
-}: AnimatedCounterProps) {
+/** Counts up once when visible. Screen readers only hear the final value. */
+function Counter({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-
-  const isInView = useInView(ref, {
-    once: true,
-    amount: 0.5,
-  });
-
-  const motionValue = useMotionValue(0);
-
-  const springValue = useSpring(motionValue, {
-    stiffness: 55,
-    damping: 18,
-    mass: 0.8,
-  });
-
-  const displayValue = useTransform(springValue, (latest) =>
-    Math.round(latest).toLocaleString("en-US")
-  );
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const reduceMotion = useReducedMotion();
+  const [display, setDisplay] = useState(0);
 
   useEffect(() => {
-    if (!isInView || reduceMotion) return;
+    if (!inView || reduceMotion) return;
 
-    motionValue.set(value);
-  }, [isInView, motionValue, value, reduceMotion]);
+    const controls = animate(0, value, {
+      duration: 1.4,
+      ease,
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+
+    return () => controls.stop();
+  }, [inView, reduceMotion, value]);
 
   return (
-    <motion.span
-      ref={ref}
-      className="inline-block tabular-nums"
-    >
-      {reduceMotion
-        ? value.toLocaleString("en-US")
-        : displayValue}
-    </motion.span>
+    <span ref={ref} className="tabular-nums">
+      <span aria-hidden="true">
+        {(reduceMotion ? value : display).toLocaleString("en-US")}
+      </span>
+      <span className="sr-only">{value.toLocaleString("en-US")}</span>
+    </span>
   );
 }
 
-/* ---------------------------------------
-   Main Component
---------------------------------------- */
-
 export default function TrustMetrics() {
-  const [analytics, setAnalytics] =
-    useState<PublicAnalytics>(initialAnalytics);
-
+  const [analytics, setAnalytics] = useState<PublicAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
-
-  const reduceMotion = useReducedMotion();
-
-  /* Fetch Public Analytics */
 
   useEffect(() => {
-    let isActive = true;
+    let active = true;
 
-    const loadAnalytics = async () => {
+    async function load() {
       try {
         const result = await getPublicAnalytics();
-
-        if (!isActive) return;
-
-        if (result.success && result.data) {
-          setAnalytics(result.data);
-          setHasError(false);
-        } else {
-          setHasError(true);
-        }
+        if (active && result.success && result.data) setAnalytics(result.data);
       } catch (error) {
         console.error("Trust metrics error:", error);
-
-        if (isActive) {
-          setHasError(true);
-        }
       } finally {
-        if (isActive) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
-    };
+    }
 
-    loadAnalytics();
+    load();
 
     return () => {
-      isActive = false;
+      active = false;
     };
   }, []);
 
-  /* Animation Variants */
-
-  const headingVariants = {
-    hidden: {
-      opacity: 0,
-      y: reduceMotion ? 0 : 25,
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reduceMotion ? 0 : 0.7,
-        ease: "easeOut" as const,
-      },
-    },
-  };
-
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: reduceMotion ? 0 : 0.15,
-      },
-    },
-  };
-
-  const metricVariants = {
-    hidden: {
-      opacity: 0,
-      y: reduceMotion ? 0 : 25,
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reduceMotion ? 0 : 0.65,
-        ease: "easeOut" as const,
-      },
-    },
-  };
-
-  /* Render */
-
   return (
-    <section
-      id="trust"
-      className="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24"
-    >
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-
-        {/* --------------------------------
-            Section Heading
-        -------------------------------- */}
-
-        <motion.div
-          variants={headingVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{
-            once: true,
-            amount: 0.3,
-          }}
-          className="mx-auto mb-14 max-w-3xl text-center sm:mb-16"
-        >
-          {/* Eyebrow */}
-
-          <div className="mb-5 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-slate-300" />
-
-            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-500 sm:text-[11px]">
-              The CareSync Impact
-            </span>
-
-            <span className="h-px w-8 bg-slate-300" />
-          </div>
-
-          {/* Main Heading */}
-
-          <h2 className="text-[34px] font-bold leading-[1.13] tracking-[-0.045em] text-[#193F5B] sm:text-[44px] lg:text-[54px]">
-            Healthcare That
-            <span className="mt-2 block font-semibold text-slate-400">
-              Makes A Difference.
-            </span>
-          </h2>
-
-          {/* Heading Accent */}
-
-          <div className="mx-auto mt-6 flex items-center justify-center gap-1.5">
-            <span className="h-[3px] w-7 rounded-full bg-[#193F5B]" />
-            <span className="h-[3px] w-2 rounded-full bg-slate-300" />
-            <span className="h-[3px] w-2 rounded-full bg-slate-200" />
-          </div>
-
-          {/* Short Subtitle */}
-
-          <p className="mt-6 text-[13px] font-medium tracking-wide text-slate-500 sm:text-[15px]">
-            Connecting People. Empowering Doctors. Transforming Healthcare.
-          </p>
-        </motion.div>
-
-        {/* --------------------------------
-            Metrics
-        -------------------------------- */}
-
-        <div className="relative">
-
-          <div className="h-px w-full bg-slate-200" />
+    <MotionConfig reducedMotion="user">
+      <section
+        id="trust"
+        aria-labelledby="trust-heading"
+        className="relative isolate scroll-mt-20 overflow-hidden bg-gradient-to-b from-white to-surface py-14 sm:py-20"
+      >
+        <div className="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            id="trust-heading"
+            eyebrow="The CareSync Impact"
+            eyebrowIcon={<ShieldCheck size={14} aria-hidden="true" />}
+            title="Healthcare that"
+            highlight="makes a difference"
+            description="Connecting patients and doctors, one appointment at a time."
+          />
 
           <motion.div
-            variants={containerVariants}
+            variants={rise}
             initial="hidden"
             whileInView="visible"
-            viewport={{
-              once: true,
-              amount: 0.15,
-            }}
-            className="grid grid-cols-1 sm:grid-cols-3 sm:divide-x sm:divide-slate-200"
+            viewport={{ once: true, amount: 0.2 }}
+            className="relative mt-12 overflow-hidden rounded-[32px] bg-gradient-to-br from-ink to-brand p-3 shadow-2xl shadow-ink/25 sm:p-4"
           >
-            {metrics.map((metric) => {
-              const Icon = metric.icon;
-              const value = analytics[metric.key];
+            <span
+              aria-hidden="true"
+              className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10"
+            />
 
-              return (
-                <motion.div
-                  key={metric.key}
-                  variants={metricVariants}
-                  className="group relative flex flex-col items-center px-5 py-10 text-center sm:px-6 sm:py-11 lg:px-9 lg:py-12"
+            <ul className="relative grid gap-3 md:grid-cols-3">
+              {metrics.map(({ key, label, description, icon: Icon }) => (
+                <li
+                  key={key}
+                  className="rounded-3xl border border-white/15 bg-white/[0.08] p-6 text-center text-white transition-colors hover:bg-white/[0.14] sm:p-8"
                 >
-                  {/* Icon Container */}
-
-                  <div className="relative mb-7 flex h-[66px] w-[66px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-[#193F5B] shadow-[0_4px_15px_rgba(25,63,91,0.03)] transition-all duration-500 group-hover:-translate-y-1 group-hover:border-[#193F5B] group-hover:shadow-[0_10px_25px_rgba(25,63,91,0.08)]">
-                    <Icon
-                      size={28}
-                      strokeWidth={1.6}
-                      className="transition-transform duration-500 group-hover:scale-110"
-                    />
-
-                    <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-[3px] border-white bg-[#193F5B]" />
-                  </div>
-
-                  {/* Sequence */}
-
-                  <span className="mb-3 text-[10px] font-bold tracking-[0.24em] text-slate-400">
-                    IMPACT / {metric.number}
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-teal-700 shadow-lg">
+                    <Icon size={23} />
                   </span>
 
-                  {/* Number */}
-
-                  <div className="flex min-h-[66px] items-center justify-center">
-                    <span className="text-[46px] font-bold leading-none tracking-[-0.065em] text-[#193F5B] sm:text-[48px] lg:text-[56px]">
-                      {loading ? (
-                        <span className="animate-pulse text-slate-300">
-                          000
-                        </span>
-                      ) : (
-                        <AnimatedCounter
-                          value={value}
-                          reduceMotion={!!reduceMotion}
-                        />
-                      )}
-                    </span>
-
-                    {!loading && value > 0 && (
-                      <span className="ml-1 text-3xl font-semibold text-[#193F5B]">
-                        +
+                  <p className="mt-5 text-5xl font-extrabold leading-none tracking-tight">
+                    {loading ? (
+                      <span className="mx-auto block h-12 w-24 animate-pulse rounded-xl bg-white/20">
+                        <span className="sr-only">Loading</span>
                       </span>
+                    ) : analytics ? (
+                      <Counter value={analytics[key]} />
+                    ) : (
+                      <span aria-label="Not available">—</span>
                     )}
-                  </div>
-
-                  {/* Metric Title */}
-
-                  <h3 className="mt-4 text-[16px] font-bold tracking-tight text-[#193F5B] sm:text-[17px]">
-                    {metric.label}
-                  </h3>
-
-                  {/* Metric Description */}
-
-                  <p className="mt-3 max-w-[260px] text-[12px] leading-7 text-slate-500 sm:text-[13px]">
-                    {metric.description}
                   </p>
 
-                  {/* Bottom Accent */}
-
-                  <div className="mt-7 h-[2px] w-0 bg-[#193F5B] transition-all duration-500 group-hover:w-10" />
-                </motion.div>
-              );
-            })}
+                  <h3 className="mt-4 text-base font-bold text-teal-200">
+                    {label}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-[260px] text-[13px] leading-6 text-teal-50/90">
+                    {description}
+                  </p>
+                  {/* Metric values come from live public analytics, never hard-coded. */}
+                </li>
+              ))}
+            </ul>
           </motion.div>
 
-          <div className="h-px w-full bg-slate-200" />
-        </div>
-
-        {/* --------------------------------
-            Bottom Statement
-        -------------------------------- */}
-
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: reduceMotion ? 0 : 15,
-          }}
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
-          viewport={{
-            once: true,
-          }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.7,
-          }}
-          className="mt-10 flex flex-col items-center justify-center gap-3 text-center sm:mt-12"
-        >
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#193F5B]" />
-
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#193F5B] sm:text-[11px]">
-              Trust Built Through Better Care
-            </p>
-
-            <span className="h-1.5 w-1.5 rounded-full bg-[#193F5B]" />
-          </div>
-
-          <p className="max-w-xl text-[12px] leading-6 text-slate-400 sm:text-[13px]">
-            Every connection brings us one step closer to better healthcare.
+          <p
+            role="status"
+            className="mt-5 text-center text-xs font-semibold text-slate-500"
+          >
+            {!loading && !analytics
+              ? "Live platform figures are temporarily unavailable."
+              : "Figures come from CareSync platform records."}
           </p>
-
-          {hasError && (
-            <p className="mt-2 text-xs text-slate-500">
-              Live platform metrics are temporarily unavailable.
-            </p>
-          )}
-        </motion.div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </MotionConfig>
   );
 }

@@ -3,6 +3,7 @@
 
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -93,6 +94,7 @@ export async function updateMyProfile(input: UpdateProfileInput) {
       user: data.user,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Update My Profile Error:", error);
 
     return {
@@ -175,6 +177,7 @@ export async function uploadProfileImage(formData: FormData) {
       image: data.data.display_url,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Upload Profile Image Error:", error);
 
     return {
@@ -247,6 +250,7 @@ export async function updateMyDoctorProfile(
       doctor: data.doctor,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Update Doctor Profile Error:", error);
 
     return {
@@ -306,6 +310,7 @@ export async function getMyDoctorProfile() {
       doctor: data.doctor,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Doctor Profile Error:", error);
 
     return {

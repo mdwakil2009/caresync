@@ -1,458 +1,360 @@
-
-import Link from "next/link";
+﻿
+ // Server Component: no "use client" here. Animations come from "framer-motion/client".
 import Image from "next/image";
+import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
+import { MotionConfig, type Variants } from "framer-motion";
+import * as motion from "framer-motion/client";
 import {
+  ArrowRight,
   BadgeCheck,
-  BriefcaseMedical,
-  MapPin,
-  MoveUpRight,
-  Stethoscope,
+  Building2,
   GraduationCap,
-  Sparkles,
+  MapPin,
+  Stethoscope,
 } from "lucide-react";
+
+import SectionHeading from "@/components/Shared/SectionHeading";
 import { getDoctors } from "@/lib/actions/doctor.action";
 
 type FeaturedDoctor = {
   id: string;
+  name: string;
+  image: string | null;
   degree: string;
   specialization: string;
   experience: number;
   consultationFee: number;
   clinicName?: string;
   clinicAddress?: string;
-  isVerified: boolean;
-  user?: {
-    name?: string;
-    image?: string | null;
-  } | null;
 };
 
-const accents = [
-  { color: "#3978ed", soft: "#eaf1ff" },
-  { color: "#269b86", soft: "#e7f7f3" },
-  { color: "#e69b36", soft: "#fff5e8" },
-  { color: "#8b70d6", soft: "#f1edff" },
-];
+type ApiDoctor = Omit<FeaturedDoctor, "name" | "image"> & {
+  isVerified: boolean;
+  user?: { name?: string; image?: string | null } | null;
+};
 
-export default async function FeaturedDoctors() {
-  const result = await getDoctors({
-    sortBy: "experience",
-    sortOrder: "desc",
-    page: 1,
-    limit: 4,
-  });
+const ease = [0.22, 1, 0.36, 1] as const;
 
-  const doctors: FeaturedDoctor[] = result.success
-    ? (result.doctors as FeaturedDoctor[])
-    : [];
+const stagger: Variants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
 
+const rise: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 28,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease,
+    },
+  },
+};
+
+// --------------------------------------------------
+// Helpers
+// --------------------------------------------------
+
+function getInitials(name: string) {
+  return name
+    .replace(/^(dr|prof)\.?\s+/i, "")
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+// --------------------------------------------------
+// Doctor Photo
+// --------------------------------------------------
+
+function DoctorPhoto({ doctor }: { doctor: FeaturedDoctor }) {
   return (
-    <section className="relative overflow-hidden bg-[#f5f8fc] py-12 sm:py-16 lg:py-20">
+    <div
+      role="img"
+      aria-label={doctor.name}
+      className="relative flex h-full items-center justify-center overflow-hidden bg-gradient-to-br from-teal-50 to-sky-100"
+    >
+      {/* Initial fallback */}
+      <span className="flex h-24 w-24 items-center justify-center rounded-full bg-white text-2xl font-extrabold text-ink shadow-md">
+        {getInitials(doctor.name)}
+      </span>
 
-      {/* Premium Background Decorations */}
-      <div className="pointer-events-none absolute -left-40 top-32 h-96 w-96 rounded-full bg-blue-100/40 blur-[100px]" />
+      {doctor.image && (
+        <Image
+          src={doctor.image}
+          alt=""
+          fill
+          unoptimized
+          sizes="(max-width: 640px) 340px, 300px"
+          className="object-cover object-top transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none"
+        />
+      )}
+    </div>
+  );
+}
 
-      <div className="pointer-events-none absolute -right-40 bottom-10 h-96 w-96 rounded-full bg-teal-100/40 blur-[100px]" />
+// --------------------------------------------------
+// Doctor Card
+// --------------------------------------------------
 
-      {/* Scroll Reveal Animation */}
-      <style>{`
-        @keyframes featuredRevealUp {
-          0% {
-            opacity: 0;
-            transform: translate3d(0, 65px, 0) scale(0.96);
-          }
+function DoctorCard({ doctor }: { doctor: FeaturedDoctor }) {
+  return (
+    <motion.li
+      variants={rise}
+      whileHover={{
+        y: -6,
+        transition: { duration: 0.25 },
+      }}
+      className="w-full max-w-[340px] sm:w-[calc(50%-12px)] sm:max-w-[340px] lg:w-[calc(25%-18px)]"
+    >
+      <article className="group flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-2.5 shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-teal-600/40 hover:shadow-xl hover:shadow-ink/10">
 
-          70% {
-            opacity: 1;
-          }
+        {/* Image Section */}
+        <div className="relative h-[230px] overflow-hidden rounded-[20px] bg-slate-100">
+          <DoctorPhoto doctor={doctor} />
 
-          100% {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-          }
-        }
+          {/* Verified Badge */}
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/95 px-3 py-1.5 text-[10px] font-bold text-teal-800 shadow-md backdrop-blur-sm">
+            <BadgeCheck size={14} />
+            Verified
+          </span>
 
-        @keyframes featuredHeadingReveal {
-          from {
-            opacity: 0;
-            transform: translate3d(0, 40px, 0);
-          }
-
-          to {
-            opacity: 1;
-            transform: translate3d(0, 0, 0);
-          }
-        }
-
-        .featured-reveal {
-          opacity: 0;
-          transform: translate3d(0, 65px, 0) scale(0.96);
-          transition:
-            opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-            transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-          will-change: opacity, transform;
-        }
-
-        .featured-reveal.is-visible {
-          opacity: 1;
-          transform: translate3d(0, 0, 0) scale(1);
-        }
-
-        .featured-heading-reveal {
-          opacity: 0;
-          transform: translate3d(0, 40px, 0);
-          transition:
-            opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-            transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .featured-heading-reveal.is-visible {
-          opacity: 1;
-          transform: translate3d(0, 0, 0);
-        }
-
-        .featured-hanging-line {
-          transform: scaleY(0);
-          transform-origin: top;
-          transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-          transition-delay: 0.25s;
-        }
-
-        .featured-reveal.is-visible .featured-hanging-line {
-          transform: scaleY(1);
-        }
-
-        .featured-hanging-ring {
-          opacity: 0;
-          transform: translateX(-50%) scale(0.5) rotate(-20deg);
-          transition:
-            opacity 0.6s ease,
-            transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-          transition-delay: 0.35s;
-        }
-
-        .featured-reveal.is-visible .featured-hanging-ring {
-          opacity: 1;
-          transform: translateX(-50%) scale(1) rotate(0deg);
-        }
-
-        .featured-hanging-ring:hover {
-          transform: translateX(-50%) scale(1.12) rotate(12deg) !important;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .featured-reveal,
-          .featured-heading-reveal,
-          .featured-hanging-line,
-          .featured-hanging-ring {
-            opacity: 1;
-            transform: none;
-            transition: none;
-          }
-        }
-      `}</style>
-
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-
-        {/* Section Heading */}
-        <div
-          data-featured-reveal
-          className="featured-heading-reveal mx-auto mb-9 max-w-2xl text-center sm:mb-10 lg:mb-12"
-        >
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-100 bg-white px-4 py-2 shadow-sm">
-            <Sparkles size={15} className="text-teal-700" />
-
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-teal-800">
-              Meet Our Specialists
-            </span>
-          </div>
-
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-            Expert Doctors,
-            <span className="mt-1 block text-teal-700">
-              Exceptional Care.
-            </span>
-          </h2>
-
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-500 sm:mt-4 sm:text-base">
-            Meet our experienced and verified medical professionals,
-            committed to providing personalized healthcare and
-            exceptional treatment for every patient.
-          </p>
-
-          {/* Decorative Divider */}
-          <div className="mx-auto mt-5 flex items-center justify-center gap-2">
-            <span className="h-[3px] w-10 rounded-full bg-teal-700" />
-            <span className="h-[3px] w-3 rounded-full bg-teal-300" />
-            <span className="h-[3px] w-2 rounded-full bg-teal-200" />
-          </div>
+          {/* Experience Badge */}
+          <span className="absolute bottom-3 right-3 rounded-full border border-white/10 bg-ink/90 px-3 py-1.5 text-[10px] font-bold text-white shadow-md backdrop-blur-sm">
+            {doctor.experience}{" "}
+            {doctor.experience === 1 ? "yr" : "yrs"} exp.
+          </span>
         </div>
 
-        {/* Doctors Section */}
-        {doctors.length > 0 ? (
-          <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-0">
+        {/* Card Content */}
+        <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
 
-            {doctors.map((doctor, index) => {
-              const accent = accents[index % accents.length];
+          {/* Specialization */}
+          <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-teal-700">
+            {doctor.specialization}
+          </p>
 
-              return (
-                <article
-                  key={doctor.id}
-                  data-featured-reveal
-                  style={{
-                    transitionDelay: `${index * 160}ms`,
-                    "--doctor-accent": accent.color,
-                    "--doctor-soft": accent.soft,
-                  } as React.CSSProperties}
-                  className={`featured-reveal group relative pt-12 ${
-                    index % 2 === 1 ? "lg:translate-y-16" : ""
-                  }`}
-                >
+          {/* Doctor Name */}
+          <h3
+            className="mt-1.5 truncate text-lg font-extrabold tracking-tight text-ink"
+            title={doctor.name}
+          >
+            {doctor.name}
+          </h3>
 
-                  {/* Hanging Dashed Line */}
-                  <div className="featured-hanging-line absolute left-1/2 top-0 h-12 -translate-x-1/2 border-l border-dashed border-slate-400/80" />
-
-                  {/* Hanging Circular Ring */}
-                  <div
-                    className="featured-hanging-ring absolute left-1/2 top-5 z-20 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border-[7px] border-white shadow-[0_5px_15px_rgba(15,23,42,0.12)]"
-                    style={{ backgroundColor: accent.color }}
+          {/* Doctor Information */}
+          <ul className="mt-3 space-y-2.5 text-xs text-slate-600">
+            {[
+              {
+                icon: GraduationCap,
+                text: doctor.degree,
+              },
+              {
+                icon: Building2,
+                text: doctor.clinicName,
+              },
+              {
+                icon: MapPin,
+                text: doctor.clinicAddress,
+              },
+            ].map(
+              ({ icon: Icon, text }, index) =>
+                text && (
+                  <li
+                    key={index}
+                    className="flex min-w-0 items-center gap-2.5"
                   >
-                    <div className="h-6 w-6 rounded-full bg-white shadow-inner" />
-                  </div>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-teal-700 transition-colors group-hover:bg-teal-50">
+                      <Icon size={15} />
+                    </span>
 
-                  {/* Doctor Card */}
-                  <div className="relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white bg-white shadow-[0_10px_35px_rgba(30,55,90,0.07)] transition-all duration-500 ease-out group-hover:-translate-y-2 group-hover:shadow-[0_22px_45px_rgba(30,55,90,0.13)]">
-
-                    {/* Doctor Image */}
-                    <div
-                      className="relative h-[225px] shrink-0 overflow-hidden"
-                      style={{ backgroundColor: accent.soft }}
+                    <span
+                      className="min-w-0 flex-1 truncate font-medium"
+                      title={text}
                     >
-                      {doctor.user?.image ? (
-                        <Image
-                          src={doctor.user.image}
-                          alt={doctor.user.name || "Medical specialist"}
-                          fill
-                          unoptimized
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center">
-                          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-sm">
-                            <BriefcaseMedical
-                              size={42}
-                              strokeWidth={1.3}
-                              style={{ color: accent.color }}
-                            />
-                          </div>
-                        </div>
-                      )}
+                      {text}
+                    </span>
+                  </li>
+                ),
+            )}
+          </ul>
 
-                      {/* Image Bottom Gradient */}
-                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-900/20 to-transparent" />
+          {/* Pricing and Booking */}
+          <div className="mt-auto pt-4">
+            <div className="flex items-end justify-between gap-2 border-t border-dashed border-slate-200 pt-3.5">
 
-                      {/* Verified Badge */}
-                      {doctor.isVerified && (
-                        <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur">
-                          <BadgeCheck size={14} className="text-emerald-600" />
+              {/* Consultation Fee */}
+              <p className="min-w-0">
+                <span className="block text-[10px] font-semibold text-slate-500">
+                  Consultation fee
+                </span>
 
-                          <span className="text-[10px] font-bold text-slate-700">
-                            Verified
-                          </span>
-                        </div>
-                      )}
+                <span className="mt-0.5 block text-xl font-extrabold leading-tight text-ink">
+                  à§³{doctor.consultationFee.toLocaleString("en-US")}
+                </span>
+              </p>
 
-                      {/* Experience Badge */}
-                      <div className="absolute bottom-3 right-3 rounded-xl border border-white/30 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-md">
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Experience
-                        </p>
+              {/* Book Button */}
+              <Link
+                href={`/doctors/${doctor.id}`}
+                aria-label={`View ${doctor.name}'s profile and book`}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-ink to-brand px-4 py-2.5 text-xs font-bold text-white transition-all duration-300 hover:shadow-lg hover:shadow-teal-900/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+              >
+                Book
 
-                        <p className="text-sm font-bold text-slate-800">
-                          {doctor.experience} Years
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Doctor Information */}
-                    <div className="flex flex-1 flex-col px-5 pb-5 pt-5 text-center">
-
-                      {/* Specialization */}
-                      <div className="mb-3">
-                        <span
-                          className="inline-flex rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider"
-                          style={{
-                            color: accent.color,
-                            backgroundColor: accent.soft,
-                          }}
-                        >
-                          {doctor.specialization}
-                        </span>
-                      </div>
-
-                      {/* Doctor Name */}
-                      <h3 className="line-clamp-1 text-[17px] font-bold tracking-tight text-slate-900 transition-colors group-hover:text-teal-700">
-                        {doctor.user?.name || "Medical Specialist"}
-                      </h3>
-
-                      {/* Decorative Accent */}
-                      <div
-                        className="mx-auto my-3 h-[3px] w-9 rounded-full"
-                        style={{ backgroundColor: accent.color }}
-                      />
-
-                      {/* Degree */}
-                      <div className="flex min-h-10 items-center justify-center gap-2">
-                        <GraduationCap
-                          size={15}
-                          className="shrink-0 text-slate-400"
-                        />
-
-                        <p className="line-clamp-2 text-xs leading-5 text-slate-500">
-                          {doctor.degree}
-                        </p>
-                      </div>
-
-                      {/* Clinic Details */}
-                      <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-left">
-
-                        {doctor.clinicName && (
-                          <div className="flex items-center gap-2.5">
-                            <BriefcaseMedical
-                              size={15}
-                              className="shrink-0"
-                              style={{ color: accent.color }}
-                            />
-
-                            <span className="truncate text-xs font-medium text-slate-600">
-                              {doctor.clinicName}
-                            </span>
-                          </div>
-                        )}
-
-                        {doctor.clinicAddress && (
-                          <div className="flex items-center gap-2.5">
-                            <MapPin
-                              size={15}
-                              className="shrink-0"
-                              style={{ color: accent.color }}
-                            />
-
-                            <span className="line-clamp-1 text-xs text-slate-500">
-                              {doctor.clinicAddress}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Consultation Fee */}
-                      <div className="mt-auto pt-5">
-                        <div className="mb-4 flex items-center justify-between border-t border-slate-100 pt-4">
-
-                          <div className="text-left">
-                            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                              Consultation Fee
-                            </p>
-
-                            <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
-                              ৳{doctor.consultationFee}
-                            </p>
-                          </div>
-
-                          <span
-                            className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors group-hover:text-white"
-                            style={{
-                              backgroundColor: accent.soft,
-                              color: accent.color,
-                            }}
-                          >
-                            <Stethoscope size={19} />
-                          </span>
-                        </div>
-
-                        {/* View Profile Button */}
-                        <Link
-                          href={`/doctors/${doctor.id}`}
-                          className="group/btn flex w-full items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold text-white shadow-sm transition-all duration-300 hover:brightness-95"
-                          style={{ backgroundColor: accent.color }}
-                        >
-                          View Doctor Profile
-
-                          <MoveUpRight
-                            size={15}
-                            className="transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+                <ArrowRight
+                  size={14}
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                />
+              </Link>
+            </div>
           </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-            <Stethoscope size={35} className="mx-auto text-teal-700" />
+        </div>
+      </article>
+    </motion.li>
+  );
+}
 
-            <h3 className="mt-5 text-xl font-bold text-slate-900">
-              Specialists Coming Soon
-            </h3>
+// --------------------------------------------------
+// Featured Doctors Section
+// --------------------------------------------------
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-              Our verified medical specialists will be featured here as
-              they become available.
-            </p>
+export default async function FeaturedDoctors() {
+  let doctors: FeaturedDoctor[] = [];
+  let failed = false;
+
+  try {
+    const result = await getDoctors({
+      sortBy: "experience",
+      sortOrder: "desc",
+      page: 1,
+      limit: 12,
+    });
+
+    if (result.success) {
+      doctors = (result.doctors as ApiDoctor[])
+        .filter((doctor) => doctor.isVerified)
+        .slice(0, 4)
+        .map((doctor) => ({
+          id: doctor.id,
+          name: doctor.user?.name || "Medical Specialist",
+          image: doctor.user?.image || null,
+          degree: doctor.degree,
+          specialization: doctor.specialization,
+          experience: doctor.experience,
+          consultationFee: doctor.consultationFee,
+          clinicName: doctor.clinicName,
+          clinicAddress: doctor.clinicAddress,
+        }));
+    } else {
+      failed = true;
+    }
+  } catch (error) {
+    // Rethrow Next.js control-flow signals (redirect, prerender, etc.)
+    unstable_rethrow(error);
+
+    console.error("Failed to load featured doctors:", error);
+    failed = true;
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <section
+        aria-labelledby="featured-doctors-heading"
+        className="relative isolate overflow-hidden bg-gradient-to-b from-white to-surface py-14 sm:py-20"
+      >
+        {/* Background Decoration */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 top-24 -z-10 h-80 w-80 rounded-full bg-teal-200/30 blur-[100px]"
+        />
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-80 w-80 rounded-full bg-sky-200/30 blur-[100px]"
+        />
+
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+
+          {/* Section Header */}
+          <SectionHeading
+            id="featured-doctors-heading"
+            eyebrow="Featured Medical Specialists"
+            eyebrowIcon={<Stethoscope size={14} aria-hidden="true" />}
+            title="Care you can trust, from"
+            highlight="verified experts"
+            description="Compare experience, clinic and consultation fee, then book the specialist who fits your needs."
+          />
+
+          {/* Doctors Grid */}
+          {doctors.length > 0 ? (
+            <motion.ul
+              variants={stagger}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{
+                once: true,
+                amount: 0.1,
+              }}
+              className="mt-10 flex flex-wrap justify-center gap-5 sm:mt-12"
+            >
+              {doctors.map((doctor) => (
+                <DoctorCard
+                  key={doctor.id}
+                  doctor={doctor}
+                />
+              ))}
+            </motion.ul>
+          ) : (
+            /* Empty State */
+            <div className="mx-auto mt-10 max-w-lg rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+              <Stethoscope
+                size={32}
+                className="mx-auto text-teal-700"
+              />
+
+              <h3 className="mt-4 text-lg font-extrabold text-ink">
+                {failed
+                  ? "Specialists could not be loaded"
+                  : "Specialists coming soon"}
+              </h3>
+
+              <p className="mt-2 text-sm text-slate-500">
+                {failed
+                  ? "Please refresh the page in a moment."
+                  : "Verified specialists will appear here once approved."}
+              </p>
+            </div>
+          )}
+
+          {/* View All Button */}
+          <div className="mt-10 text-center">
+            <Link
+              href="/doctors"
+              className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-6 py-3 text-sm font-bold text-ink transition-all duration-300 hover:border-ink hover:bg-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            >
+              View all specialists
+
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </Link>
           </div>
-        )}
-      </div>
-
-      {/* Intersection Observer */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            (() => {
-              const initializeFeaturedReveal = () => {
-                const elements = document.querySelectorAll(
-                  '[data-featured-reveal]:not([data-reveal-ready])'
-                );
-
-                if (!elements.length) return;
-
-                const observer = new IntersectionObserver(
-                  (entries) => {
-                    entries.forEach((entry) => {
-                      if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        observer.unobserve(entry.target);
-                      }
-                    });
-                  },
-                  {
-                    threshold: 0.12,
-                    rootMargin: '0px 0px -35px 0px'
-                  }
-                );
-
-                elements.forEach((element) => {
-                  element.setAttribute('data-reveal-ready', 'true');
-                  observer.observe(element);
-                });
-              };
-
-              if (document.readyState === 'loading') {
-                document.addEventListener(
-                  'DOMContentLoaded',
-                  initializeFeaturedReveal,
-                  { once: true }
-                );
-              } else {
-                initializeFeaturedReveal();
-              }
-            })();
-          `,
-        }}
-      />
-    </section>
+        </div>
+      </section>
+    </MotionConfig>
   );
 }

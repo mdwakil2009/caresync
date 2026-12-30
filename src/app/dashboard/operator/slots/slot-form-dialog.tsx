@@ -15,7 +15,7 @@ import {
   Pencil,
 } from "lucide-react";
 
-import { toast } from "sonner";
+import { notify } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,7 +97,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
     if (date < today) {
       const message = "Please select today or a future date.";
       setError(message);
-      toast.error(message);
+      notify.error(message);
       return;
     }
 
@@ -106,7 +106,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
 
       setError(message);
 
-      toast.error(message, {
+      notify.error(message, {
         description: "Please select a valid consultation time.",
       });
 
@@ -118,7 +118,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
     if (!Number.isFinite(consultationFee) || consultationFee <= 0) {
       const message = "Please enter a valid consultation fee.";
       setError(message);
-      toast.error(message);
+      notify.error(message);
       return;
     }
 
@@ -143,11 +143,11 @@ export function SlotFormDialog({ slot, trigger }: Props) {
 
       if (!result.success) {
         setError(result.message || "Failed to save slot.");
-        toast.error(result.message || "Failed to save slot.");
+        notify.error(result.message || "Failed to save slot.");
         return;
       }
 
-      toast.success(
+      notify.success(
         isEditing
           ? "Slot updated successfully!"
           : "Slot created successfully!",
@@ -169,7 +169,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
           : "Something went wrong.";
 
       setError(message);
-      toast.error(message);
+      notify.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -195,7 +195,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e2230]/40 p-3 backdrop-blur-sm sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-3 backdrop-blur-sm sm:p-4"
           onMouseDown={(event) => {
             if (
               event.target === event.currentTarget &&
@@ -210,12 +210,12 @@ export function SlotFormDialog({ slot, trigger }: Props) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="slot-dialog-title"
-            className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg flex-col overflow-hidden rounded-3xl border border-[#e2ecec] bg-white shadow-2xl"
+            className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-2xl"
           >
             {/* Sticky Header */}
-            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#eef4f4] bg-gradient-to-r from-[#f6fafa] to-[#eaf3f3]/60 px-5 py-4 sm:px-6 sm:py-5">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line/70 bg-gradient-to-r from-surface/60 to-brand-soft/60 px-5 py-4 sm:px-6 sm:py-5">
               <div className="flex min-w-0 items-start gap-3.5">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#193f5b] to-[#2c706e] text-white shadow-[0_12px_24px_-14px_rgba(25,63,91,0.65)]">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ink to-brand text-white shadow-[0_12px_24px_-14px_rgba(25,63,91,0.65)]">
                   {isEditing ? (
                     <Pencil size={19} />
                   ) : (
@@ -226,12 +226,12 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                 <div className="min-w-0">
                   <h2
                     id="slot-dialog-title"
-                    className="text-lg font-bold tracking-tight text-[#16303f]"
+                    className="text-lg font-bold tracking-tight text-ink"
                   >
                     {isEditing ? "Update Slot" : "Create New Slot"}
                   </h2>
 
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#6b838e]">
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                     Set your availability for patient consultations.
                   </p>
                 </div>
@@ -244,7 +244,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                 onClick={closeDialog}
                 disabled={isSubmitting}
                 aria-label="Close dialog"
-                className="shrink-0 rounded-xl text-[#6b838e] hover:bg-white hover:text-[#193f5b]"
+                className="shrink-0 rounded-xl text-ink-muted hover:bg-white hover:text-ink"
               >
                 <X size={16} />
               </Button>
@@ -260,7 +260,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
               <div className="space-y-1.5">
                 <Label
                   htmlFor="slot-date"
-                  className="text-[13px] font-semibold text-[#193f5b]"
+                  className="text-[13px] font-semibold text-ink"
                 >
                   Consultation Date
                 </Label>
@@ -268,7 +268,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                 <div className="relative">
                   <CalendarDays
                     size={15}
-                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#7c939e]"
+                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-muted"
                   />
 
                   <Input
@@ -286,8 +286,8 @@ export function SlotFormDialog({ slot, trigger }: Props) {
 
               {/* Consultation Time */}
               <div className="space-y-1.5">
-                <Label className="flex items-center gap-2 text-[13px] font-semibold text-[#193f5b]">
-                  <Clock3 size={15} className="text-[#378a88]" />
+                <Label className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+                  <Clock3 size={15} className="text-brand" />
                   Consultation Time
                 </Label>
 
@@ -295,7 +295,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                   <div className="space-y-1.5">
                     <Label
                       htmlFor="start-time"
-                      className="text-xs font-semibold text-[#193f5b]"
+                      className="text-xs font-semibold text-ink"
                     >
                       Start Time
                     </Label>
@@ -303,7 +303,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                     <div className="relative">
                       <Clock3
                         size={14}
-                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#7c939e]"
+                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
                       />
 
                       <Input
@@ -323,7 +323,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                   <div className="space-y-1.5">
                     <Label
                       htmlFor="end-time"
-                      className="text-xs font-semibold text-[#193f5b]"
+                      className="text-xs font-semibold text-ink"
                     >
                       End Time
                     </Label>
@@ -331,7 +331,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                     <div className="relative">
                       <Clock3
                         size={14}
-                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#7c939e]"
+                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
                       />
 
                       <Input
@@ -354,7 +354,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
               <div className="space-y-1.5">
                 <Label
                   htmlFor="consultation-fee"
-                  className="text-[13px] font-semibold text-[#193f5b]"
+                  className="text-[13px] font-semibold text-ink"
                 >
                   Consultation Fee
                 </Label>
@@ -362,7 +362,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                 <div className="relative">
                   <Banknote
                     size={15}
-                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#7c939e]"
+                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-muted"
                   />
 
                   <Input
@@ -378,14 +378,14 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                   />
                 </div>
 
-                <p className="text-xs leading-relaxed text-[#8aa0aa]">
+                <p className="text-xs leading-relaxed text-ink-muted">
                   Set your consultation fee in Bangladeshi Taka (BDT).
                 </p>
               </div>
 
               {/* Consultation Mode */}
               <div className="space-y-1.5">
-                <Label className="text-[13px] font-semibold text-[#193f5b]">
+                <Label className="text-[13px] font-semibold text-ink">
                   Consultation Mode
                 </Label>
 
@@ -399,25 +399,25 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                     aria-pressed={mode === "online"}
                     className={`h-auto justify-start gap-2.5 rounded-2xl p-3 text-left ${
                       mode === "online"
-                        ? "border-[#378a88] bg-[#eaf3f3] hover:border-[#378a88] hover:bg-[#eaf3f3]"
-                        : "border-[#e2ecec] bg-white hover:border-[#b9d8d6]"
+                        ? "border-brand bg-brand-soft hover:border-brand hover:bg-brand-soft"
+                        : "border-line bg-white hover:border-line"
                     }`}
                   >
                     <span
                       className={`rounded-xl p-2 ring-1 ring-inset ${
                         mode === "online"
-                          ? "bg-white text-[#2c706e] ring-[#2c706e]/10"
-                          : "bg-[#f3f8f8] text-[#7b929d] ring-[#e6efef]"
+                          ? "bg-white text-brand ring-brand/10"
+                          : "bg-surface text-ink-muted ring-line"
                       }`}
                     >
                       <Video size={15} />
                     </span>
 
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-semibold text-[#193f5b]">
+                      <span className="block text-[13px] font-semibold text-ink">
                         Online
                       </span>
-                      <span className="mt-0.5 block text-xs font-normal text-[#6b838e]">
+                      <span className="mt-0.5 block text-xs font-normal text-ink-muted">
                         Video consultation
                       </span>
                     </span>
@@ -432,25 +432,25 @@ export function SlotFormDialog({ slot, trigger }: Props) {
                     aria-pressed={mode === "in-person"}
                     className={`h-auto justify-start gap-2.5 rounded-2xl p-3 text-left ${
                       mode === "in-person"
-                        ? "border-[#378a88] bg-[#eaf3f3] hover:border-[#378a88] hover:bg-[#eaf3f3]"
-                        : "border-[#e2ecec] bg-white hover:border-[#b9d8d6]"
+                        ? "border-brand bg-brand-soft hover:border-brand hover:bg-brand-soft"
+                        : "border-line bg-white hover:border-line"
                     }`}
                   >
                     <span
                       className={`rounded-xl p-2 ring-1 ring-inset ${
                         mode === "in-person"
-                          ? "bg-white text-[#2c706e] ring-[#2c706e]/10"
-                          : "bg-[#f3f8f8] text-[#7b929d] ring-[#e6efef]"
+                          ? "bg-white text-brand ring-brand/10"
+                          : "bg-surface text-ink-muted ring-line"
                       }`}
                     >
                       <MapPin size={15} />
                     </span>
 
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-semibold text-[#193f5b]">
+                      <span className="block text-[13px] font-semibold text-ink">
                         In-Person
                       </span>
-                      <span className="mt-0.5 block text-xs font-normal text-[#6b838e]">
+                      <span className="mt-0.5 block text-xs font-normal text-ink-muted">
                         Clinic visit
                       </span>
                     </span>
@@ -470,7 +470,7 @@ export function SlotFormDialog({ slot, trigger }: Props) {
             </form>
 
             {/* Sticky Footer */}
-            <div className="sticky bottom-0 z-10 flex shrink-0 flex-col-reverse gap-2 border-t border-[#eef4f4] bg-white/95 px-5 py-4 backdrop-blur sm:flex-row sm:justify-end sm:px-6">
+            <div className="sticky bottom-0 z-10 flex shrink-0 flex-col-reverse gap-2 border-t border-line/70 bg-white/95 px-5 py-4 backdrop-blur sm:flex-row sm:justify-end sm:px-6">
               <Button
                 type="button"
                 variant="outline"

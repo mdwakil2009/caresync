@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -38,13 +38,13 @@ type Props = {
 type HeroTone = "success" | "amber" | "red" | "slate";
 
 const primaryButton =
-  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#0D6046] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#094D38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2 sm:w-auto";
+  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-success px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto";
 
 const secondaryButton =
-  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#193F5B]/15 bg-white px-4 py-2.5 text-xs font-bold text-[#193F5B] transition-colors hover:border-[#378A88]/50 hover:bg-[#F4F8F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2 sm:w-auto";
+  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-ink/15 bg-white px-4 py-2.5 text-xs font-bold text-ink transition-colors hover:border-brand/50 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto";
 
 const textLink =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold text-[#378A88] transition-colors hover:text-[#0D6046] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold text-brand transition-colors hover:text-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
 
 export default async function AppointmentSuccessPage({ searchParams }: Props) {
   const resolvedSearchParams = await searchParams;
@@ -69,7 +69,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
           />
 
           <CardBody>
-            <p className="text-[11px] leading-5 text-[#71817E]">
+            <p className="text-[11px] leading-5 text-ink-muted">
               Only your patient account can reveal the verified status of a
               booking. Nothing was changed on this page.
             </p>
@@ -124,7 +124,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
             />
 
             <CardBody>
-              <p className="text-[11px] leading-5 text-[#71817E]">
+              <p className="text-[11px] leading-5 text-ink-muted">
                 If you paid from a different account, sign in with that account
                 and open this page again from your payment confirmation.
               </p>
@@ -164,7 +164,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
             />
 
             <CardBody>
-              <p className="text-[11px] leading-5 text-[#71817E]">
+              <p className="text-[11px] leading-5 text-ink-muted">
                 No payment confirmation is shown here because none could be
                 verified for this reference.
               </p>
@@ -209,7 +209,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
           />
 
           <CardBody>
-            <p className="text-[11px] leading-5 text-[#71817E]">
+            <p className="text-[11px] leading-5 text-ink-muted">
               If you completed a payment, it is not lost. Try verifying again in
               a moment or check My Appointments for its latest status.
             </p>
@@ -267,29 +267,29 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
 
           <CardBody>
             {/* Payment outcome */}
-            <div className="grid gap-3 rounded-xl border border-[#CFE5DC] bg-[#F1F8F5] p-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div className="grid gap-3 rounded-xl border border-line bg-surface p-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
               <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#527F70]">
+                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-ink-soft">
                   Amount Paid
                 </p>
-                <p className="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums text-[#193F5B]">
+                <p className="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums text-ink">
                   {formatCurrency(paidAmount)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#71817E]">
+                <p className="mt-0.5 text-[11px] text-ink-muted">
                   Paid securely via Stripe
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 sm:flex-col sm:items-end">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-[#0D6046]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-success">
                   <BadgeCheck size={13} aria-hidden="true" />
                   Payment Status: Paid
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#193F5B] ring-1 ring-[#CFE5DC]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-ink ring-1 ring-line">
                   <ShieldCheck
                     size={12}
                     aria-hidden="true"
-                    className="text-[#378A88]"
+                    className="text-brand"
                   />
                   Server verified
                 </span>
@@ -297,7 +297,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
             </div>
 
             {/* Transaction identifiers */}
-            <dl className="grid gap-3 rounded-xl border border-[#193F5B]/10 bg-white p-3.5 sm:grid-cols-3">
+            <dl className="grid gap-3 rounded-xl border border-ink/10 bg-white p-3.5 sm:grid-cols-3">
               <TransactionTile
                 label="Transaction ID"
                 value={appointment.transactionId || "Not provided by Stripe"}
@@ -323,7 +323,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
               showBookingReference={false}
             />
 
-            <p className="text-[10px] leading-4 text-[#71817E]">
+            <p className="text-[10px] leading-4 text-ink-muted">
               Please keep your booking reference for any communication with
               CareSync support.
             </p>
@@ -375,7 +375,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
               showBookingReference={false}
             />
 
-            <p className="text-[10px] leading-4 text-[#71817E]">
+            <p className="text-[10px] leading-4 text-ink-muted">
               If you notice a charge on your statement, please contact CareSync
               support with your booking reference.
             </p>
@@ -434,7 +434,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
             showBookingReference={false}
           />
 
-          <p className="text-[10px] leading-4 text-[#71817E]">
+          <p className="text-[10px] leading-4 text-ink-muted">
             Only a verified payment marks an appointment as Paid and Confirmed.
             Keep this page open for automatic checks, or check My Appointments
             later.
@@ -469,7 +469,7 @@ export default async function AppointmentSuccessPage({ searchParams }: Props) {
 
 function ResultCard({ children }: { children: ReactNode }) {
   return (
-    <article className="flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-[#193F5B]/10 bg-white shadow-[0_20px_50px_-32px_rgba(16,42,67,0.4)] sm:max-h-[calc(100dvh-3rem)]">
+    <article className="flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_20px_50px_-32px_rgba(16,42,67,0.4)] sm:max-h-[calc(100dvh-3rem)]">
       {children}
     </article>
   );
@@ -485,7 +485,7 @@ function CardBody({ children }: { children: ReactNode }) {
 
 function CardActions({ children }: { children: ReactNode }) {
   return (
-    <div className="flex shrink-0 flex-col gap-2 border-t border-[#193F5B]/10 bg-[#FAFCFC] px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
+    <div className="flex shrink-0 flex-col gap-2 border-t border-ink/10 bg-white px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
       {children}
     </div>
   );
@@ -506,9 +506,9 @@ function StatusHeader({
 }) {
   const styles = {
     success: {
-      wrap: "border-[#CFE5DC] bg-[#EFF5F2]",
-      icon: "bg-[#DCEFE7] text-[#0D6046]",
-      eyebrow: "text-[#0D6046]",
+      wrap: "border-line bg-surface",
+      icon: "bg-line text-success",
+      eyebrow: "text-success",
     },
     amber: {
       wrap: "border-amber-200/80 bg-amber-50/80",
@@ -521,9 +521,9 @@ function StatusHeader({
       eyebrow: "text-rose-700",
     },
     slate: {
-      wrap: "border-[#193F5B]/10 bg-[#F4F7F8]",
-      icon: "bg-white text-[#378A88]",
-      eyebrow: "text-[#52706D]",
+      wrap: "border-ink/10 bg-surface",
+      icon: "bg-white text-brand",
+      eyebrow: "text-ink-soft",
     },
   };
 
@@ -548,10 +548,10 @@ function StatusHeader({
           )}
           {eyebrow}
         </p>
-        <h1 className="mt-0.5 text-lg font-bold leading-snug tracking-tight text-[#193F5B] sm:text-xl">
+        <h1 className="mt-0.5 text-lg font-bold leading-snug tracking-tight text-ink sm:text-xl">
           {title}
         </h1>
-        <p className="mt-0.5 text-[11px] leading-5 text-[#526476] sm:text-xs">
+        <p className="mt-0.5 text-[11px] leading-5 text-ink-soft sm:text-xs">
           {description}
         </p>
       </div>
@@ -570,16 +570,16 @@ function TransactionTile({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#71817E]">
+      <dt className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-ink-muted">
         <ReceiptText
           size={12}
           aria-hidden="true"
-          className="text-[#378A88]"
+          className="text-brand"
         />
         {label}
       </dt>
       <dd
-        className={`mt-0.5 break-words text-xs font-bold text-[#193F5B] ${
+        className={`mt-0.5 break-words text-xs font-bold text-ink ${
           mono ? "break-all font-mono tracking-tight" : ""
         }`}
       >

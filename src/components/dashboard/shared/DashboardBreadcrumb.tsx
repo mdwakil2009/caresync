@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 
@@ -26,16 +26,16 @@ export default function DashboardBreadcrumb({ role }: { role: DashboardRole }) {
         <BreadcrumbItem>
           <BreadcrumbLink
             render={<Link href="/dashboard" />}
-            className="text-[#7b929d] transition-colors hover:text-[#193f5b]"
+            className="text-ink-muted transition-colors hover:text-ink"
           >
             Dashboard
           </BreadcrumbLink>
         </BreadcrumbItem>
 
-        <BreadcrumbSeparator className="text-[#b3c6cc]" />
+        <BreadcrumbSeparator className="text-ink-muted/60" />
 
         <BreadcrumbItem>
-          <BreadcrumbPage className="font-semibold text-[#2c706e]">
+          <BreadcrumbPage className="font-semibold text-brand">
             {config.label}
           </BreadcrumbPage>
         </BreadcrumbItem>

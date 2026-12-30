@@ -1,4 +1,4 @@
-
+﻿
 import type { LucideIcon } from "lucide-react";
 import {
   Building2,
@@ -80,7 +80,7 @@ export const DASHBOARD_ROLES: Record<DashboardRole, DashboardConfig> = {
     portalLabel: "Operator Console",
     roleIcon: Stethoscope,
     badgeClassName:
-      "bg-[#EAF3F3] text-[#193F5B] ring-[#2C706E]/15",
+      "bg-brand-soft text-ink ring-brand/15",
     nav: [
       {
         title: "Overview",

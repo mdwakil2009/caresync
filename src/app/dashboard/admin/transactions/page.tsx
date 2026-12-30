@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
@@ -132,7 +132,11 @@ export default function AdminTransactionsPage() {
   }, []);
 
   useEffect(() => {
-    void fetchTransactions();
+    const timer = window.setTimeout(() => {
+      void fetchTransactions();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [fetchTransactions]);
 
   const stats = useMemo(() => {
@@ -228,7 +232,7 @@ export default function AdminTransactionsPage() {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#16303F] via-[#193F5B] to-[#2C706E] p-5 text-white shadow-xl shadow-[#16303F]/15 sm:p-6"
+          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-ink to-brand p-5 text-white shadow-xl shadow-ink/15 sm:p-6"
         >
           <motion.div
             aria-hidden
@@ -240,7 +244,7 @@ export default function AdminTransactionsPage() {
 
           <div className="relative flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold tracking-[0.18em] text-[#B9D8D6] uppercase">
+              <p className="text-[10px] font-semibold tracking-[0.18em] text-line uppercase">
                 Finance management
               </p>
               <h1 className="mt-1.5 text-2xl font-bold tracking-tight">
@@ -296,10 +300,10 @@ export default function AdminTransactionsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.06 }}
                 whileHover={{ y: -4 }}
-                className={`cursor-pointer rounded-2xl border bg-white p-4 text-left shadow-sm transition-shadow hover:shadow-lg hover:shadow-[#16303F]/5 focus-visible:ring-2 focus-visible:ring-[#2C706E] focus-visible:outline-none ${
+                className={`cursor-pointer rounded-2xl border bg-white p-4 text-left shadow-sm transition-shadow hover:shadow-lg hover:shadow-ink/5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
                   filter === key
-                    ? "border-[#2C706E] ring-4 ring-[#2C706E]/10"
-                    : "border-[#E2ECEC]"
+                    ? "border-brand ring-4 ring-brand/10"
+                    : "border-line"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -309,13 +313,13 @@ export default function AdminTransactionsPage() {
                   {loading ? (
                     <Skeleton className="h-7 w-10 rounded-lg" />
                   ) : (
-                    <span className="text-2xl font-bold text-[#16303F] tabular-nums">
+                    <span className="text-2xl font-bold text-ink tabular-nums">
                       {value}
                     </span>
                   )}
                 </div>
-                <p className="mt-3 text-xs font-medium text-[#6B838E]">{label}</p>
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#EEF4F4]">
+                <p className="mt-3 text-xs font-medium text-ink-muted">{label}</p>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-line/70">
                   <motion.div
                     className={`h-full rounded-full ${bar}`}
                     initial={{ width: 0 }}
@@ -330,18 +334,18 @@ export default function AdminTransactionsPage() {
 
         {/* Incoming Payments */}
         <section className="cs-card overflow-hidden rounded-2xl">
-          <div className="flex flex-col gap-4 border-b border-[#EEF4F4] px-5 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 border-b border-line/70 px-5 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex items-center gap-3.5">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10 ring-inset">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
                   <ArrowDownToLine className="size-5" />
                 </div>
 
                 <div>
-                  <h2 className="text-[15px] font-semibold tracking-tight text-[#16303F]">
+                  <h2 className="text-[15px] font-semibold tracking-tight text-ink">
                     Incoming Payments
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#6B838E]">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     Actual payment records from the platform
                   </p>
                 </div>
@@ -350,21 +354,21 @@ export default function AdminTransactionsPage() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8AA0AA]" />
+                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
 
                 <input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search payments..."
-                  className="h-10 w-full rounded-xl border border-[#D5E3E3] bg-white pl-9 pr-3 text-sm text-[#16303F] shadow-[0_1px_2px_rgba(22,48,63,0.03)] outline-none transition placeholder:text-[#8EA4AE] hover:border-[#B9D4D3] focus:border-[#378A88] focus:ring-[3px] focus:ring-[#378A88]/20 sm:w-64"
+                  className="h-10 w-full rounded-xl border border-line bg-white pl-9 pr-3 text-sm text-ink shadow-[0_1px_2px_rgba(22,48,63,0.03)] outline-none transition placeholder:text-ink-muted/70 hover:border-brand/40 focus:border-brand focus:ring-[3px] focus:ring-brand/20 sm:w-64"
                 />
               </div>
 
               <div
                 role="group"
                 aria-label="Filter by payment status"
-                className="flex flex-wrap gap-1 rounded-xl bg-[#F1F6F6] p-1"
+                className="flex flex-wrap gap-1 rounded-xl bg-surface p-1"
               >
                 {filterOptions.map((option) => (
                   <button
@@ -374,8 +378,8 @@ export default function AdminTransactionsPage() {
                     aria-pressed={filter === option.value}
                     className={`relative cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       filter === option.value
-                        ? "text-[#16303F]"
-                        : "text-[#6B838E] hover:text-[#16303F]"
+                        ? "text-ink"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     {filter === option.value && (
@@ -418,8 +422,8 @@ export default function AdminTransactionsPage() {
           {/* Loading */}
           {loading ? (
             <div>
-              <div className="flex items-center justify-center gap-2 border-b border-[#EEF4F4] bg-[#F6FAFA] px-5 py-3.5 text-xs font-medium text-[#6B838E]">
-                <LoaderCircle className="size-4 animate-spin text-[#2C706E]" />
+              <div className="flex items-center justify-center gap-2 border-b border-line/70 bg-surface/60 px-5 py-3.5 text-xs font-medium text-ink-muted">
+                <LoaderCircle className="size-4 animate-spin text-brand" />
                 Loading payment transactions...
               </div>
 
@@ -427,7 +431,7 @@ export default function AdminTransactionsPage() {
                 {Array.from({ length: 5 }).map((_, row) => (
                   <div
                     key={row}
-                    className="grid grid-cols-2 items-center gap-4 rounded-2xl border border-[#EEF4F4] bg-white p-4 md:grid-cols-6"
+                    className="grid grid-cols-2 items-center gap-4 rounded-2xl border border-line/70 bg-white p-4 md:grid-cols-6"
                   >
                     {Array.from({ length: 6 }).map((__, cell) => (
                       <Skeleton
@@ -462,7 +466,7 @@ export default function AdminTransactionsPage() {
                         setSearch("");
                         setFilter("all");
                       }}
-                      className="text-sm font-semibold text-[#2C706E] transition hover:text-[#193F5B] hover:underline"
+                      className="text-sm font-semibold text-brand transition hover:text-ink hover:underline"
                     >
                       Clear filters
                     </button>
@@ -472,7 +476,7 @@ export default function AdminTransactionsPage() {
             </div>
           ) : (
             <>
-              <ul className="divide-y divide-[#EEF4F4] md:hidden">
+              <ul className="divide-y divide-line/70 md:hidden">
                 {filteredTransactions.map((transaction) => {
                   const status = getPaymentStatus(transaction.paymentStatus);
 
@@ -480,10 +484,10 @@ export default function AdminTransactionsPage() {
                     <li key={transaction._id} className="space-y-2.5 p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-[13px] font-semibold text-[#16303F]">
+                          <p className="text-[13px] font-semibold text-ink">
                             {transaction.patientName || "Unknown Patient"}
                           </p>
-                          <p className="font-mono text-xs break-all text-[#6B838E]">
+                          <p className="font-mono text-xs break-all text-ink-muted">
                             {transaction.bookingReference || "—"}
                           </p>
                         </div>
@@ -491,14 +495,14 @@ export default function AdminTransactionsPage() {
                           {status.label}
                         </DashboardStatusBadge>
                       </div>
-                      <p className="font-mono text-[11px] break-all text-[#8AA0AA]">
+                      <p className="font-mono text-[11px] break-all text-ink-muted">
                         {transaction.transactionId || transaction.stripeSessionId || "—"}
                       </p>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-[#5C7482]">
+                        <span className="text-xs text-ink-soft">
                           {formatDate(transaction.paidAt || transaction.createdAt)}
                         </span>
-                        <span className="text-sm font-bold text-[#16303F] tabular-nums">
+                        <span className="text-sm font-bold text-ink tabular-nums">
                           {formatAmount(transaction.amount, transaction.currency)}
                         </span>
                       </div>
@@ -509,8 +513,8 @@ export default function AdminTransactionsPage() {
 
               <div className="cs-scroll hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[1050px] border-collapse text-left">
-                  <thead className="border-b border-[#EAF1F1] bg-[#F6FAFA]">
-                    <tr className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#647C87]">
+                  <thead className="border-b border-surface bg-surface/60">
+                    <tr className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted">
                       <th className="px-5 py-3.5 sm:px-6">Patient</th>
                       <th className="px-5 py-3.5 sm:px-6">Booking Reference</th>
                       <th className="px-5 py-3.5 sm:px-6">Transaction ID</th>
@@ -520,7 +524,7 @@ export default function AdminTransactionsPage() {
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-[#EEF4F4]">
+                  <tbody className="divide-y divide-line/70">
                     {filteredTransactions.map((transaction) => {
                       const status = getPaymentStatus(
                         transaction.paymentStatus,
@@ -529,18 +533,18 @@ export default function AdminTransactionsPage() {
                       return (
                         <tr
                           key={transaction._id}
-                          className="transition-colors hover:bg-[#F7FBFB]"
+                          className="transition-colors hover:bg-surface/50"
                         >
                           <td className="px-5 py-3 sm:px-6">
                             <div className="flex items-center gap-2.5">
-                              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#EAF3F3] text-xs font-bold text-[#2C706E]">
+                              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand">
                                 {getInitials(transaction.patientName)}
                               </span>
                               <div>
-                                <p className="text-[13px] font-semibold text-[#16303F]">
+                                <p className="text-[13px] font-semibold text-ink">
                                   {transaction.patientName || "Unknown Patient"}
                                 </p>
-                                <p className="text-xs text-[#8AA0AA]">
+                                <p className="text-xs text-ink-muted">
                                   Appointment payment
                                 </p>
                               </div>
@@ -548,14 +552,14 @@ export default function AdminTransactionsPage() {
                           </td>
 
                           <td className="px-5 py-3 sm:px-6">
-                            <span className="font-mono text-xs text-[#4E6773]">
+                            <span className="font-mono text-xs text-ink-soft">
                               {transaction.bookingReference || "—"}
                             </span>
                           </td>
 
                           <td className="px-5 py-3 sm:px-6">
                             <span
-                              className="block max-w-52 truncate font-mono text-xs text-[#6B838E]"
+                              className="block max-w-52 truncate font-mono text-xs text-ink-muted"
                               title={
                                 transaction.transactionId ||
                                 transaction.stripeSessionId ||
@@ -569,7 +573,7 @@ export default function AdminTransactionsPage() {
                           </td>
 
                           <td className="px-5 py-3 sm:px-6">
-                            <span className="text-sm font-semibold text-[#16303F] tabular-nums">
+                            <span className="text-sm font-semibold text-ink tabular-nums">
                               {formatAmount(
                                 transaction.amount,
                                 transaction.currency,
@@ -586,7 +590,7 @@ export default function AdminTransactionsPage() {
                             </DashboardStatusBadge>
                           </td>
 
-                          <td className="whitespace-nowrap px-5 py-4 text-[13px] text-[#5C7482] sm:px-6">
+                          <td className="whitespace-nowrap px-5 py-4 text-[13px] text-ink-soft sm:px-6">
                             {formatDate(
                               transaction.paidAt || transaction.createdAt,
                             )}
@@ -598,20 +602,20 @@ export default function AdminTransactionsPage() {
                 </table>
               </div>
 
-              <div className="flex flex-col gap-2 border-t border-[#EEF4F4] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <p className="text-xs text-[#6B838E]">
+              <div className="flex flex-col gap-2 border-t border-line/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <p className="text-xs text-ink-muted">
                   Showing{" "}
-                  <span className="font-semibold text-[#16303F] tabular-nums">
+                  <span className="font-semibold text-ink tabular-nums">
                     {filteredTransactions.length}
                   </span>{" "}
                   of{" "}
-                  <span className="font-semibold text-[#16303F] tabular-nums">
+                  <span className="font-semibold text-ink tabular-nums">
                     {transactions.length}
                   </span>{" "}
                   payment records
                 </p>
 
-                <p className="text-xs text-[#8AA0AA]">
+                <p className="text-xs text-ink-muted">
                   Data fetched from the CareSync payment records.
                 </p>
               </div>
@@ -620,16 +624,16 @@ export default function AdminTransactionsPage() {
         </section>
 
         {/* Payment Information */}
-        <div className="flex items-start gap-3.5 rounded-2xl border border-[#D6E8E6] bg-gradient-to-r from-[#F6FAFA] to-[#EAF3F3] p-4 sm:p-5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2C706E] shadow-sm ring-1 ring-[#2C706E]/10">
+        <div className="flex items-start gap-3.5 rounded-2xl border border-line bg-gradient-to-r from-surface/60 to-brand-soft p-4 sm:p-5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand shadow-sm ring-1 ring-brand/10">
             <ShieldCheck className="size-4" />
           </span>
 
           <div>
-            <p className="text-[13px] font-semibold text-[#16303F]">
+            <p className="text-[13px] font-semibold text-ink">
               Secure payment monitoring
             </p>
-            <p className="mt-1 text-xs leading-5 text-[#5C7482]">
+            <p className="mt-1 text-xs leading-5 text-ink-soft">
               This page displays payment information retrieved from the
               platform database. Refund and payout records are not displayed
               because separate refund and payout records are not currently

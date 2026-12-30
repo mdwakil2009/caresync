@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -24,21 +24,21 @@ export default function DashboardPageHeader({
     >
       <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#2c706e] uppercase">
+          <p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-brand uppercase">
             <span
-              className="h-1 w-5 rounded-full bg-gradient-to-r from-[#193f5b] to-[#378a88]"
+              className="h-1 w-5 rounded-full bg-gradient-to-r from-ink to-brand"
               aria-hidden="true"
             />
             {eyebrow}
           </p>
         )}
 
-        <h1 className="text-[1.375rem] leading-tight font-bold tracking-[-0.025em] text-[#16303f] sm:text-[1.75rem]">
+        <h1 className="text-[1.375rem] leading-tight font-bold tracking-[-0.025em] text-ink sm:text-[1.75rem]">
           {title}
         </h1>
 
         {description && (
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#5c7482] sm:text-sm">
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-ink-soft sm:text-sm">
             {description}
           </p>
         )}

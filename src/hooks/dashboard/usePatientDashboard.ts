@@ -5,6 +5,7 @@ import {
   Clock3,
   CreditCard,
 } from "lucide-react";
+import { unstable_rethrow } from "next/navigation";
 
 import { getMyAppointments } from "@/lib/actions/dashboard/operator.action";
 import {
@@ -257,6 +258,7 @@ export async function getPatientDashboard(): Promise<PatientDashboardState> {
       error: null,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Patient Dashboard Error:", error);
 
     return {

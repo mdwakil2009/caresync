@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
@@ -16,7 +16,7 @@ function Avatar({
       data-slot="avatar"
       data-size={size}
       className={cn(
-        "group/avatar relative flex size-9 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-[#dce9e9] data-[size=lg]:size-11 data-[size=sm]:size-7",
+        "group/avatar relative flex size-9 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-line data-[size=lg]:size-11 data-[size=sm]:size-7",
         className
       )}
       {...props}

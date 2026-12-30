@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+﻿import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 type IconTone = "brand" | "blue" | "amber" | "emerald" | "violet" | "rose";
 
 const ICON_TONES: Record<IconTone, string> = {
-  brand: "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10",
+  brand: "bg-brand-soft text-brand ring-brand/10",
   blue: "bg-sky-50 text-sky-700 ring-sky-600/10",
   amber: "bg-amber-50 text-amber-700 ring-amber-600/10",
   emerald: "bg-emerald-50 text-emerald-700 ring-emerald-600/10",
@@ -38,12 +38,12 @@ export default function DashboardSection({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]",
+        "rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]",
         className,
       )}
     >
       {(title || action) && (
-        <div className="flex flex-col gap-3 border-b border-[#eef4f4] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+        <div className="flex flex-col gap-3 border-b border-line/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
           <div className="flex min-w-0 items-center gap-3.5">
             {Icon && (
               <span
@@ -60,13 +60,13 @@ export default function DashboardSection({
               {title && (
                 <h2
                   id={titleId}
-                  className="truncate text-[15px] font-semibold tracking-tight text-[#16303f]"
+                  className="truncate text-[15px] font-semibold tracking-tight text-ink"
                 >
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="mt-0.5 text-xs leading-relaxed text-[#6b838e]">
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                   {description}
                 </p>
               )}

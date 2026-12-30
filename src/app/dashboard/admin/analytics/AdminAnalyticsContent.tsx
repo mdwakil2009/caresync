@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -65,7 +65,11 @@ export default function AdminAnalyticsContent() {
   }, []);
 
   useEffect(() => {
-    void fetchAnalytics();
+    const timer = window.setTimeout(() => {
+      void fetchAnalytics();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [fetchAnalytics]);
 
   const stats = [
@@ -83,7 +87,7 @@ export default function AdminAnalyticsContent() {
       description: "Registered platform users",
       icon: Users,
       tile: "bg-sky-50 text-sky-700 ring-sky-600/10",
-      accent: "from-[#193F5B] to-[#378A88]",
+      accent: "from-ink to-brand",
     },
     {
       title: "Active Appointments",
@@ -119,7 +123,7 @@ export default function AdminAnalyticsContent() {
       {/* Header */}
       <div className="cs-hero-mesh relative overflow-hidden rounded-3xl px-5 py-6 text-white shadow-[0_20px_44px_-28px_rgba(25,63,91,0.65)] sm:px-8 sm:py-7">
         <div className="absolute -right-12 -top-20 size-64 rounded-full bg-white/[0.04]" />
-        <div className="absolute -bottom-28 right-32 size-64 rounded-full bg-[#7FB6B4]/20" />
+        <div className="absolute -bottom-28 right-32 size-64 rounded-full bg-brand-accent/20" />
 
         <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>
@@ -193,10 +197,10 @@ export default function AdminAnalyticsContent() {
       {/* Section Heading */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-[17px] font-semibold tracking-tight text-[#16303F]">
+          <h2 className="text-[17px] font-semibold tracking-tight text-ink">
             Key Performance Indicators
           </h2>
-          <p className="mt-1 text-[13px] text-[#6B838E]">
+          <p className="mt-1 text-[13px] text-ink-muted">
             A snapshot of your platform performance.
           </p>
         </div>
@@ -214,7 +218,7 @@ export default function AdminAnalyticsContent() {
           return (
             <div
               key={stat.title}
-              className="group relative overflow-hidden rounded-2xl border border-[#E2ECEC] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B9D8D6] hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]"
+              className="group relative overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]"
             >
               <div
                 className={`absolute left-0 top-0 h-1 w-full bg-gradient-to-r ${stat.accent} opacity-80`}
@@ -222,14 +226,14 @@ export default function AdminAnalyticsContent() {
 
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[12.5px] font-medium text-[#5C7482]">
+                  <p className="text-[12.5px] font-medium text-ink-soft">
                     {stat.title}
                   </p>
 
                   {loading ? (
                     <Skeleton className="mt-4 h-8 w-28 rounded-lg" />
                   ) : (
-                    <p className="mt-3 break-words text-2xl font-bold tracking-tight text-[#16303F] tabular-nums">
+                    <p className="mt-3 break-words text-2xl font-bold tracking-tight text-ink tabular-nums">
                       {stat.value}
                     </p>
                   )}
@@ -242,11 +246,11 @@ export default function AdminAnalyticsContent() {
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#EEF4F4] pt-3">
-                <p className="text-xs text-[#6B838E]">
+              <div className="mt-5 flex items-center justify-between gap-3 border-t border-line/70 pt-3">
+                <p className="text-xs text-ink-muted">
                   {stat.description}
                 </p>
-                <ArrowUpRight className="size-4 shrink-0 text-[#8AA0AA] transition group-hover:text-[#378A88]" />
+                <ArrowUpRight className="size-4 shrink-0 text-ink-muted transition group-hover:text-brand" />
               </div>
             </div>
           );
@@ -287,28 +291,28 @@ export default function AdminAnalyticsContent() {
                   <div key={specialty.specialization}>
                     <div className="mb-2.5 flex items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#E2ECEC] bg-[#F6FAFA] text-xs font-bold text-[#2C706E] tabular-nums">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-line bg-surface/60 text-xs font-bold text-brand tabular-nums">
                           {String(index + 1).padStart(2, "0")}
                         </span>
 
-                        <p className="truncate text-[13px] font-semibold text-[#16303F]">
+                        <p className="truncate text-[13px] font-semibold text-ink">
                           {specialty.specialization}
                         </p>
                       </div>
 
                       <div className="shrink-0 text-right">
-                        <span className="text-sm font-bold text-[#16303F] tabular-nums">
+                        <span className="text-sm font-bold text-ink tabular-nums">
                           {specialty.totalDoctors}
                         </span>
-                        <span className="ml-1 text-xs text-[#8AA0AA]">
+                        <span className="ml-1 text-xs text-ink-muted">
                           doctors
                         </span>
                       </div>
                     </div>
 
-                    <div className="ml-11 h-2.5 overflow-hidden rounded-full bg-[#EEF4F4]">
+                    <div className="ml-11 h-2.5 overflow-hidden rounded-full bg-line/70">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#193F5B] via-[#2C706E] to-[#7FB6B4] transition-all duration-700"
+                        className="h-full rounded-full bg-gradient-to-r from-ink via-brand to-brand-accent transition-all duration-700"
                         style={{ width: `${percentage}%` }}
                       />
                     </div>
@@ -326,7 +330,7 @@ export default function AdminAnalyticsContent() {
           </div>
 
           {!loading && specialties.length > 0 && (
-            <div className="mt-7 flex items-center gap-2 border-t border-[#EEF4F4] pt-4 text-xs text-[#8AA0AA]">
+            <div className="mt-7 flex items-center gap-2 border-t border-line/70 pt-4 text-xs text-ink-muted">
               <Activity className="size-3.5 shrink-0" />
               <span>
                 Based on available specialty statistics from the backend.
@@ -348,69 +352,69 @@ export default function AdminAnalyticsContent() {
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/10 ring-inset">
                   <Wallet className="size-4" />
                 </div>
-                <span className="text-[13px] text-[#4E6773]">
+                <span className="text-[13px] text-ink-soft">
                   Total Revenue
                 </span>
               </div>
 
-              <span className="text-right text-sm font-bold text-[#16303F] tabular-nums">
+              <span className="text-right text-sm font-bold text-ink tabular-nums">
                 {loading
                   ? "—"
                   : formatCurrency(analytics?.totalRevenue ?? 0)}
               </span>
             </div>
 
-            <div className="h-px bg-[#EEF4F4]" />
+            <div className="h-px bg-line/70" />
 
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-sky-600/10 ring-inset">
                   <Users className="size-4" />
                 </div>
-                <span className="text-[13px] text-[#4E6773]">
+                <span className="text-[13px] text-ink-soft">
                   Total Users
                 </span>
               </div>
 
-              <span className="text-sm font-bold text-[#16303F] tabular-nums">
+              <span className="text-sm font-bold text-ink tabular-nums">
                 {loading
                   ? "—"
                   : analytics?.totalUsers.toLocaleString() ?? "—"}
               </span>
             </div>
 
-            <div className="h-px bg-[#EEF4F4]" />
+            <div className="h-px bg-line/70" />
 
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 ring-1 ring-violet-600/10 ring-inset">
                   <CalendarCheck className="size-4" />
                 </div>
-                <span className="text-[13px] text-[#4E6773]">
+                <span className="text-[13px] text-ink-soft">
                   Active Appointments
                 </span>
               </div>
 
-              <span className="text-sm font-bold text-[#16303F] tabular-nums">
+              <span className="text-sm font-bold text-ink tabular-nums">
                 {loading
                   ? "—"
                   : analytics?.activeAppointments.toLocaleString() ?? "—"}
               </span>
             </div>
 
-            <div className="h-px bg-[#EEF4F4]" />
+            <div className="h-px bg-line/70" />
 
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-600/10 ring-inset">
                   <ShieldCheck className="size-4" />
                 </div>
-                <span className="text-[13px] text-[#4E6773]">
+                <span className="text-[13px] text-ink-soft">
                   Pending Reviews
                 </span>
               </div>
 
-              <span className="text-sm font-bold text-[#16303F] tabular-nums">
+              <span className="text-sm font-bold text-ink tabular-nums">
                 {loading
                   ? "—"
                   : analytics?.pendingVerifications.toLocaleString() ?? "—"}
@@ -418,16 +422,16 @@ export default function AdminAnalyticsContent() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-xl border border-[#D6E8E6] bg-gradient-to-r from-[#F6FAFA] to-[#EAF3F3] p-4">
+          <div className="mt-6 rounded-xl border border-line bg-gradient-to-r from-surface/60 to-brand-soft p-4">
             <div className="flex items-start gap-2.5">
-              <div className="rounded-lg bg-white p-2 text-[#2C706E] shadow-sm ring-1 ring-[#2C706E]/10">
+              <div className="rounded-lg bg-white p-2 text-brand shadow-sm ring-1 ring-brand/10">
                 <TrendingUp className="size-4" />
               </div>
               <div>
-                <p className="text-[13px] font-semibold text-[#16303F]">
+                <p className="text-[13px] font-semibold text-ink">
                   Platform activity
                 </p>
-                <p className="mt-1 text-xs leading-5 text-[#5C7482]">
+                <p className="mt-1 text-xs leading-5 text-ink-soft">
                   All figures reflect the actual records returned by the
                   CareSync backend.
                 </p>
@@ -438,24 +442,24 @@ export default function AdminAnalyticsContent() {
       </div>
 
       {/* Footer */}
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E2ECEC] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-[#EAF3F3] p-2 text-[#2C706E] ring-1 ring-[#2C706E]/10">
+          <div className="rounded-xl bg-brand-soft p-2 text-brand ring-1 ring-brand/10">
             <Activity className="size-4" />
           </div>
           <div>
-            <p className="text-[13px] font-semibold text-[#16303F]">
+            <p className="text-[13px] font-semibold text-ink">
               Analytics insights
             </p>
-            <p className="mt-0.5 text-xs text-[#8AA0AA]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Data is retrieved from the CareSync database.
             </p>
           </div>
         </div>
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs font-medium text-[#6B838E]">
-            <LoaderCircle className="size-4 animate-spin text-[#2C706E]" />
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
+            <LoaderCircle className="size-4 animate-spin text-brand" />
             Fetching platform analytics...
           </div>
         )}

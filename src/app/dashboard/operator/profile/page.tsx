@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { UserRound } from "lucide-react";
@@ -26,16 +26,16 @@ export default async function OperatorProfilePage() {
     }
 
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-[#e2ecec] bg-white px-4 text-center shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
-        <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-line bg-white px-4 text-center shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+        <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
           <UserRound className="size-7" />
         </div>
 
-        <h2 className="text-lg font-bold tracking-tight text-[#16303f]">
+        <h2 className="text-lg font-bold tracking-tight text-ink">
           Unable to Load Profile
         </h2>
 
-        <p className="mt-2 max-w-md text-[13px] leading-relaxed text-[#5c7482]">
+        <p className="mt-2 max-w-md text-[13px] leading-relaxed text-ink-soft">
           {result.message || "We could not load your doctor profile. Please try again."}
         </p>
       </div>

@@ -1,17 +1,17 @@
-
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, type Variants } from "framer-motion";
+import { MotionConfig, motion, type Variants } from "framer-motion";
 import {
   ArrowUpRight,
-  HeartPulse,
+  Building2,
   Stethoscope,
   Users,
   ArrowRight,
 } from "lucide-react";
 
+import SectionHeading from "@/components/Shared/SectionHeading";
 import {
   getDepartments,
   type Department,
@@ -20,37 +20,6 @@ import {
 /* -----------------------------------------
    Animation Variants
 ----------------------------------------- */
-
-const headingVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 35,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.8,
-      ease: [0.22, 1, 0.36, 1],
-      staggerChildren: 0.12,
-    },
-  },
-};
-
-const headingChildVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 18,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-};
 
 const galleryVariants: Variants = {
   hidden: {},
@@ -170,13 +139,14 @@ const defaultDepartmentStyle: DepartmentStyle = {
    Gallery Image Heights
 ----------------------------------------- */
 
+// Staggered gallery. Each desktop column totals 560px, so the bottoms line up.
 const imageHeights = [
-  "h-[190px] sm:h-[205px] lg:h-[190px]",
-  "h-[290px] sm:h-[330px] lg:h-[370px]",
-  "h-[240px] sm:h-[270px] lg:h-[270px]",
-  "h-[190px] sm:h-[210px] lg:h-[215px]",
-  "h-[290px] sm:h-[320px] lg:h-[320px]",
-  "h-[190px] sm:h-[210px] lg:h-[195px]",
+  "h-[220px] lg:h-[200px]",
+  "h-[220px] sm:h-[310px] lg:h-[360px]",
+  "h-[220px] sm:h-[310px] lg:h-[320px]",
+  "h-[220px] lg:h-[240px]",
+  "h-[220px] sm:h-[260px] lg:h-[260px]",
+  "h-[220px] sm:h-[260px] lg:h-[300px]",
 ];
 
 /* -----------------------------------------
@@ -186,6 +156,7 @@ const imageHeights = [
 export default function BrowseDepartments() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -194,11 +165,13 @@ export default function BrowseDepartments() {
       try {
         const result = await getDepartments();
 
-        if (mounted && result.success) {
-          setDepartments(result.departments);
-        }
+        if (!mounted) return;
+
+        if (result.success) setDepartments(result.departments);
+        else setFailed(true);
       } catch (error) {
         console.error("Failed to load departments:", error);
+        if (mounted) setFailed(true);
       } finally {
         if (mounted) {
           setLoading(false);
@@ -220,382 +193,181 @@ export default function BrowseDepartments() {
     departments.slice(4, 6),
   ];
 
+  // On tablets the third column spans the full width, so no half is left empty
+  const columnClass = (index: number) =>
+    index === 2
+      ? "flex flex-col gap-5 sm:col-span-2 sm:grid sm:grid-cols-2 lg:col-span-1 lg:flex"
+      : "flex flex-col gap-5";
+
+  const gridClass =
+    "mt-10 grid grid-cols-1 items-start gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3";
+
   return (
-   <section
-  id="departments"
-  className="relative overflow-hidden bg-white py-14 sm:py-16 lg:py-[76px]"
->
+    <MotionConfig reducedMotion="user">
+      <section
+        id="departments"
+        aria-labelledby="departments-heading"
+        className="relative isolate scroll-mt-20 overflow-hidden bg-gradient-to-b from-white to-surface py-14 sm:py-20"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 top-24 -z-10 h-80 w-80 rounded-full bg-teal-200/30 blur-[100px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-80 w-80 rounded-full bg-sky-200/30 blur-[100px]"
+        />
 
-      {/* Background Decorations */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1.2 }}
-        className="pointer-events-none absolute -left-40 top-32 h-80 w-80 rounded-full bg-blue-50/70 blur-[110px]"
-      />
+      <div className="mx-auto max-w-[1259px] px-4 sm:px-6 lg:px-8">
+          {/* Heading */}
+          <SectionHeading
+            id="departments-heading"
+            eyebrow="Clinics & Departments"
+            eyebrowIcon={<Building2 size={14} aria-hidden="true" />}
+            title="Find the right care for"
+            highlight="every health need"
+            description="Explore our medical departments and discover experienced specialists dedicated to your health and wellbeing."
+          />
 
-      <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1.4, delay: 0.2 }}
-        className="pointer-events-none absolute -right-40 bottom-16 h-80 w-80 rounded-full bg-teal-50/60 blur-[110px]"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-
-        {/* ---------------------------------
-            Animated Section Heading
-        --------------------------------- */}
-
-        <motion.div
-          variants={headingVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{
-            once: true,
-            amount: 0.35,
-          }}
-          className="mx-auto mb-9 max-w-2xl text-center sm:mb-11"
-        >
-          {/* Eyebrow */}
-          <motion.div
-            variants={headingChildVariants}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/70 px-4 py-2"
-          >
-            <HeartPulse
-              size={15}
-              className="text-[#3978ED]"
-            />
-
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#3978ED]">
-              Explore Our Specialties
-            </span>
-          </motion.div>
-
-          {/* Main Heading */}
-          <motion.h2
-            variants={headingChildVariants}
-            className="text-[30px] font-bold leading-[1.2] tracking-[-0.04em] text-[#193F5B] sm:text-4xl lg:text-[44px]"
-          >
-            Find the Right Care for
-
-            <span className="mt-1 block text-[#3978ED]">
-              Every Health Need
-            </span>
-          </motion.h2>
-
-          {/* Description */}
-          <motion.p
-            variants={headingChildVariants}
-            className="mx-auto mt-4 max-w-lg text-sm leading-7 text-slate-500 sm:text-[15px]"
-          >
-            Explore our medical departments and discover experienced
-            specialists dedicated to your health and wellbeing.
-          </motion.p>
-
-          {/* Decorative Divider */}
-          <motion.div
-            variants={headingChildVariants}
-            className="mt-5 flex items-center justify-center gap-2"
-          >
-            <span className="h-[3px] w-9 rounded-full bg-[#3978ED]" />
-            <span className="h-[3px] w-3 rounded-full bg-blue-300" />
-            <span className="h-[3px] w-1.5 rounded-full bg-blue-200" />
-          </motion.div>
-        </motion.div>
-
-        {/* ---------------------------------
-            Loading Skeleton
-        --------------------------------- */}
-
-        {loading ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div
-                key={index}
-                className="animate-pulse"
-              >
-                <div
-                  className={`${imageHeights[index]} rounded-sm bg-slate-100`}
-                />
-
-                <div className="mt-4 h-5 w-2/3 rounded bg-slate-100" />
-
-                <div className="mt-3 h-px w-full bg-slate-100" />
-              </div>
-            ))}
-          </div>
-        ) : departments.length > 0 ? (
-
-          /* ---------------------------------
-              Animated Masonry Gallery
-          --------------------------------- */
-
-          <motion.div
-            variants={galleryVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{
-              once: true,
-              amount: 0.08,
-            }}
-            className="grid grid-cols-1 items-start gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6"
-          >
-
-            {columns.map((column, columnIndex) => (
-              <div
-                key={columnIndex}
-                className="flex flex-col gap-5 sm:gap-6"
-              >
-
-                {column.map((department, itemIndex) => {
-                  const normalizedName = department.name
-                    .toLowerCase()
-                    .trim();
-
-                  const style =
-                    departmentStyles[normalizedName] ||
-                    defaultDepartmentStyle;
-
-                  const globalIndex = columnIndex * 2 + itemIndex;
-
-                  const imageHeight =
-                    imageHeights[
-                      globalIndex % imageHeights.length
-                    ];
-
-                  return (
-                    <motion.div
-                      key={department._id}
-                      variants={cardVariants}
-                      whileHover={{
-                        y: -5,
-                        transition: {
-                          duration: 0.3,
-                          ease: "easeOut",
-                        },
-                      }}
+          {loading ? (
+            <div
+              role="status"
+              aria-label="Loading departments"
+              className={gridClass}
+            >
+              {[0, 1, 2].map((columnIndex) => (
+                <div key={columnIndex} className={columnClass(columnIndex)}>
+                  {[0, 1].map((itemIndex) => (
+                    <div
+                      key={itemIndex}
+                      className="animate-pulse rounded-3xl border border-slate-200/80 bg-white p-2"
                     >
-                      <Link
-                        href={`/doctors?specialization=${encodeURIComponent(
-                          department.name
-                        )}`}
-                        className="group block outline-none focus-visible:ring-2 focus-visible:ring-[#3978ED] focus-visible:ring-offset-4"
+                      <div
+                        className={`${imageHeights[columnIndex * 2 + itemIndex]} rounded-[18px] bg-slate-100`}
+                      />
+                      <div className="mx-2.5 my-4 h-5 w-2/3 rounded bg-slate-100" />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : departments.length > 0 ? (
+            <motion.div
+              variants={galleryVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.08 }}
+              className={gridClass}
+            >
+              {columns.map((column, columnIndex) => (
+                <div key={columnIndex} className={columnClass(columnIndex)}>
+                  {column.map((department, itemIndex) => {
+                    const style =
+                      departmentStyles[department.name.toLowerCase().trim()] ||
+                      defaultDepartmentStyle;
+
+                    return (
+                      <motion.div
+                        key={department._id}
+                        variants={cardVariants}
+                        whileHover={{ y: -6, transition: { duration: 0.25 } }}
                       >
-
-                        {/* Department Image */}
-                        <div
-                          className={`relative ${imageHeight} overflow-hidden rounded-[3px] bg-slate-100`}
+                        <Link
+                          href={`/doctors?specialization=${encodeURIComponent(department.name)}`}
+                          className="group block rounded-3xl border border-slate-200/80 bg-white p-2 shadow-sm outline-none transition-[border-color,box-shadow] duration-300 hover:border-teal-600/40 hover:shadow-xl hover:shadow-ink/10 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
                         >
-                          {/* Image Motion */}
-                          <motion.img
-                            src={style.image}
-                            alt={`${department.name} medical department`}
-                            loading="lazy"
-                            initial={{
-                              scale: 1.08,
-                            }}
-                            whileInView={{
-                              scale: 1,
-                            }}
-                            viewport={{
-                              once: true,
-                            }}
-                            whileHover={{
-                              scale: 1.07,
-                            }}
-                            transition={{
-                              duration: 0.9,
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                            className="absolute inset-0 h-full w-full object-cover"
-                            style={{
-                              objectPosition: style.position,
-                            }}
-                          />
-
-                          {/* Image Overlay */}
-                          <motion.div
-                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#102C41]/45 via-transparent to-transparent"
-                            initial={{
-                              opacity: 0,
-                            }}
-                            whileHover={{
-                              opacity: 1,
-                            }}
-                            transition={{
-                              duration: 0.35,
-                            }}
-                          />
-
-                          {/* Specialist Count */}
-                          <motion.div
-                            initial={{
-                              opacity: 0,
-                              y: 12,
-                            }}
-                            whileHover={{
-                              opacity: 1,
-                              y: 0,
-                            }}
-                            transition={{
-                              duration: 0.35,
-                              ease: "easeOut",
-                            }}
-                            className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/40 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-md"
+                          <div
+                            className={`relative ${imageHeights[columnIndex * 2 + itemIndex]} overflow-hidden rounded-[18px] bg-gradient-to-br from-teal-100 to-sky-100`}
                           >
-                            <Users
-                              size={13}
-                              className="text-[#3978ED]"
+                            <Stethoscope
+                              aria-hidden="true"
+                              size={44}
+                              strokeWidth={1.4}
+                              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-teal-700/40"
                             />
 
-                            <span className="text-[10px] font-bold text-[#193F5B]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={style.image}
+                              alt=""
+                              loading="lazy"
+                              onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                              }}
+                              style={{ objectPosition: style.position }}
+                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none"
+                            />
+
+                            <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
+
+                            <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-ink shadow-md">
+                              <Users size={13} className="text-teal-700" />
                               {department.specialists}{" "}
                               {department.specialists === 1
                                 ? "Specialist"
                                 : "Specialists"}
                             </span>
-                          </motion.div>
-
-                          {/* Explore Arrow */}
-                          <motion.div
-                            initial={{
-                              opacity: 0,
-                              scale: 0.8,
-                              y: 8,
-                            }}
-                            whileHover={{
-                              opacity: 1,
-                              scale: 1,
-                              y: 0,
-                            }}
-                            transition={{
-                              duration: 0.3,
-                              ease: "easeOut",
-                            }}
-                            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#193F5B] shadow-md"
-                          >
-                            <ArrowUpRight size={19} />
-                          </motion.div>
-                        </div>
-
-                        {/* Department Information */}
-                        <div className="flex items-center justify-between gap-3 border-b border-slate-200 py-3.5">
-
-                          <div className="min-w-0">
-
-                            <h3 className="truncate font-serif text-base font-medium tracking-tight text-[#193F5B] transition-colors duration-300 group-hover:text-[#3978ED] sm:text-[17px]">
-                              {department.name}
-                            </h3>
-
-                            <p className="mt-1 truncate text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">
-                              {style.description}
-                            </p>
-
                           </div>
 
-                          {/* Animated Arrow */}
-                          <motion.span
-                            className="flex h-8 w-8 shrink-0 items-center justify-center text-slate-400 transition-colors duration-300 group-hover:text-[#3978ED]"
-                            whileHover={{
-                              x: 4,
-                              y: -4,
-                            }}
-                            transition={{
-                              duration: 0.25,
-                              ease: "easeOut",
-                            }}
-                          >
-                            <ArrowUpRight size={18} />
-                          </motion.span>
+                          <div className="flex items-center justify-between gap-3 px-2.5 pb-1.5 pt-3">
+                            <div className="min-w-0">
+                              <h3 className="truncate text-base font-extrabold text-ink transition-colors group-hover:text-teal-700">
+                                {department.name}
+                              </h3>
+                              <p className="mt-0.5 truncate text-xs text-slate-500">
+                                {style.description}
+                              </p>
+                            </div>
 
-                        </div>
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-
-              </div>
-            ))}
-
-          </motion.div>
-
-        ) : (
-
-          /* ---------------------------------
-              Empty State
-          --------------------------------- */
-
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              duration: 0.6,
-            }}
-            className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center"
-          >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-[#3978ED]">
-              <Stethoscope size={27} />
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 transition-all duration-300 group-hover:rotate-45 group-hover:bg-ink group-hover:text-white motion-reduce:transform-none">
+                              <ArrowUpRight size={17} />
+                            </span>
+                          </div>
+                        </Link>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              ))}
+            </motion.div>
+          ) : (
+            <div className="mx-auto mt-10 max-w-lg rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+              <Stethoscope size={32} className="mx-auto text-teal-700" />
+              <h3 className="mt-4 text-lg font-extrabold text-ink">
+                {failed
+                  ? "Departments could not be loaded"
+                  : "No departments available"}
+              </h3>
+              <p className="mt-2 text-sm text-slate-500">
+                {failed
+                  ? "Please refresh the page in a moment."
+                  : "Departments will appear here once the administrator adds them."}
+              </p>
             </div>
+          )}
 
-            <h3 className="mt-4 text-lg font-bold text-[#193F5B]">
-              No Departments Available
-            </h3>
-
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-              Medical departments will appear here once they are
-              added by the administrator.
-            </p>
-          </motion.div>
-        )}
-
-        {/* ---------------------------------
-            Animated Bottom Link
-        --------------------------------- */}
-
-        {!loading && departments.length > 0 && (
-          <motion.div
-            variants={bottomLinkVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{
-              once: true,
-              amount: 0.5,
-            }}
-            className="mt-9 flex justify-center sm:mt-11"
-          >
-            <Link
-              href="/doctors"
-              className="group inline-flex items-center gap-2 border-b border-[#3978ED]/30 pb-1.5 text-sm font-semibold text-[#3978ED] transition-colors duration-300 hover:border-[#3978ED] hover:text-blue-800"
+          {!loading && departments.length > 0 && (
+            <motion.div
+              variants={bottomLinkVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.5 }}
+              className="mt-10 text-center"
             >
-              Explore all specialists
-
-              <motion.span
-                className="inline-flex"
-                whileHover={{
-                  x: 5,
-                }}
-                transition={{
-                  duration: 0.25,
-                }}
+              <Link
+                href="/doctors"
+                className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-6 py-3 text-sm font-bold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
               >
-                <ArrowRight size={16} />
-              </motion.span>
-            </Link>
-          </motion.div>
-        )}
-
-      </div>
-    </section>
+                Explore all specialists
+                <ArrowRight
+                  size={16}
+                  className="transition-transform group-hover:translate-x-1"
+                />
+              </Link>
+            </motion.div>
+          )}
+        </div>
+      </section>
+    </MotionConfig>
   );
 }

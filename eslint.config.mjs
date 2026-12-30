@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local QA helper scripts are not part of the application build.
+    ".qa/**",
   ]),
 ]);
 

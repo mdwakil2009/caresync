@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import {
   CalendarDays,
   Clock3,
@@ -68,15 +68,15 @@ export default function AppointmentSummaryCard({
   return (
     <section
       aria-label={title}
-      className={`rounded-xl border border-[#193F5B]/10 bg-white p-3.5 sm:p-4 ${className}`}
+      className={`rounded-xl border border-ink/10 bg-white p-3.5 sm:p-4 ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[13px] font-bold text-[#193F5B] sm:text-sm">
+          <h2 className="text-[13px] font-bold text-ink sm:text-sm">
             {title}
           </h2>
           {description && (
-            <p className="mt-0.5 text-[11px] leading-4 text-[#71817E]">
+            <p className="mt-0.5 text-[11px] leading-4 text-ink-muted">
               {description}
             </p>
           )}
@@ -84,15 +84,15 @@ export default function AppointmentSummaryCard({
 
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF5F2] text-[#378A88]"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface text-brand"
         >
           <ReceiptText size={15} />
         </span>
       </div>
 
       {/* Doctor */}
-      <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-[#DCE9E5] bg-[#F6FAF9] p-2.5">
-        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#102A43] text-xs font-bold tracking-wide text-[#A8DCD5]">
+      <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-line bg-surface p-2.5">
+        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ink text-xs font-bold tracking-wide text-brand-accent">
           {doctorImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -108,25 +108,25 @@ export default function AppointmentSummaryCard({
         </span>
 
         <div className="min-w-0">
-          <p className="break-words text-[13px] font-bold leading-5 text-[#193F5B]">
+          <p className="break-words text-[13px] font-bold leading-5 text-ink">
             {doctorName}
           </p>
           {doctorSubtitle ? (
-            <p className="break-words text-[10px] font-semibold leading-4 text-[#378A88]">
+            <p className="break-words text-[10px] font-semibold leading-4 text-brand">
               {doctorSubtitle}
             </p>
           ) : (
-            <p className="flex items-center gap-1 text-[10px] leading-4 text-[#71817E]">
+            <p className="flex items-center gap-1 text-[10px] leading-4 text-ink-muted">
               <Stethoscope size={11} aria-hidden="true" />
               Specialist
             </p>
           )}
           {doctorInfo?.clinicName && (
-            <p className="mt-0.5 flex items-start gap-1 text-[10px] leading-4 text-[#71817E]">
+            <p className="mt-0.5 flex items-start gap-1 text-[10px] leading-4 text-ink-muted">
               <MapPin
                 size={11}
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-[#378A88]"
+                className="mt-0.5 shrink-0 text-brand"
               />
               <span className="break-words">
                 {doctorInfo.clinicName}
@@ -194,7 +194,7 @@ export default function AppointmentSummaryCard({
               icon={<CreditCard size={13} />}
               label="Payment Status"
               value={appointment.paymentStatus || "Unpaid"}
-              valueClassName={isPaid ? "text-[#0D6046]" : "text-amber-700"}
+              valueClassName={isPaid ? "text-success" : "text-amber-700"}
             />
 
             <DetailItem
@@ -205,7 +205,7 @@ export default function AppointmentSummaryCard({
                   ? formatCurrency(paidAmount)
                   : "Not paid"
               }
-              valueClassName={isPaid ? "text-[#0D6046]" : undefined}
+              valueClassName={isPaid ? "text-success" : undefined}
             />
 
             <DetailItem
@@ -232,7 +232,7 @@ export default function AppointmentSummaryCard({
           appointment.status === "Cancelled"
             ? "border-red-200 bg-red-50/70 text-red-800"
             : isPaid
-              ? "border-emerald-200 bg-emerald-50/70 text-[#0D6046]"
+              ? "border-emerald-200 bg-emerald-50/70 text-success"
               : "border-amber-200 bg-amber-50/70 text-amber-900"
         }`}
       >
@@ -276,23 +276,23 @@ function DetailItem({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.1em] text-[#71817E]">
-        <span aria-hidden="true" className="text-[#378A88]">
+      <dt className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+        <span aria-hidden="true" className="text-brand">
           {icon}
         </span>
         {label}
       </dt>
       <dd
-        className={`mt-0.5 break-words text-xs font-semibold leading-4 text-[#193F5B] ${
+        className={`mt-0.5 break-words text-xs font-semibold leading-4 text-ink ${
           mono ? "break-all font-mono tracking-tight" : ""
         } ${valueClassName}`}
       >
         {value}
       </dd>
       {hint && (
-        <dd className="mt-0.5 flex items-center gap-1 text-[10px] text-[#71817E]">
+        <dd className="mt-0.5 flex items-center gap-1 text-[10px] text-ink-muted">
           {hintIcon && (
-            <span aria-hidden="true" className="text-[#378A88]">
+            <span aria-hidden="true" className="text-brand">
               {hintIcon}
             </span>
           )}

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import { Inbox } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ export default function DashboardDataTable<T>({
       <div className="overflow-x-auto cs-scroll">
         <Table className="min-w-full">
           <TableHeader>
-            <TableRow className="border-b border-[#eaf1f1] hover:bg-transparent">
+            <TableRow className="border-b border-surface hover:bg-transparent">
               {columns.map((column) => (
                 <TableHead key={column.key} className={column.className}>
                   {column.header}
@@ -65,10 +65,10 @@ export default function DashboardDataTable<T>({
                   className="h-44 text-center"
                 >
                   <div className="flex flex-col items-center justify-center gap-3">
-                    <span className="flex size-12 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e]">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
                       <Inbox className="size-5" aria-hidden="true" />
                     </span>
-                    <p className="max-w-md text-[13px] leading-relaxed text-[#647c87]">
+                    <p className="max-w-md text-[13px] leading-relaxed text-ink-muted">
                       {emptyMessage}
                     </p>
                   </div>

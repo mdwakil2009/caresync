@@ -1,141 +1,299 @@
-
-"use client";
+﻿"use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
+  type ChangeEvent,
+  type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-
+import { usePathname } from "next/navigation";
 import {
-  Activity,
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+import {
+  AlertCircle,
   ArrowDown,
   ArrowUp,
-  Bot,
-  CalendarDays,
+  CalendarCheck,
   Check,
-  ChevronDown,
+  ChevronRight,
+  Clock3,
   Copy,
   HeartPulse,
-  MessageCircle,
-  Plus,
+  LoaderCircle,
+  RefreshCw,
+  RotateCcw,
   Sparkles,
   Stethoscope,
+  Wallet,
   X,
+  type LucideIcon,
 } from "lucide-react";
 
-type Message = {
-  role: "user" | "assistant";
-  content: string;
-};
+import {
+  requestAIChatReply,
+  type AIChatMessage,
+} from "@/lib/ai/chat-client";
+import { notify } from "@/lib/toast";
 
-type ChatApiResponse = {
-  success?: boolean;
-  reply?: string;
-  error?: string;
-};
+type ChatMessage = AIChatMessage & { id: string };
 
-const SUGGESTIONS = [
-  {
-    title: "Find a specialist",
-    description: "Find the right doctor for your needs",
-    icon: Stethoscope,
-    message: "How can I find the right specialist on CareSync?",
-  },
-  {
-    title: "Book an appointment",
-    description: "Learn how to book a consultation",
-    icon: CalendarDays,
-    message: "How can I book an appointment on CareSync?",
-  },
-  {
-    title: "Health guidance",
-    description: "Get general health information",
-    icon: HeartPulse,
-    message: "I need some general health guidance.",
-  },
-  {
-    title: "Ask anything",
-    description: "Ask a general question",
-    icon: Sparkles,
-    message: "Hello! What can you help me with?",
-  },
+type Topic = { label: string; prompt: string; icon: LucideIcon };
+
+const STORAGE_KEY = "caresync:global-chat:v1";
+const TEASER_KEY = "caresync:global-chat:teaser-dismissed";
+const MAX_MESSAGE_LENGTH = 2000;
+const MAX_STORED_MESSAGES = 60;
+const REPLY_TIMEOUT_MS = 45_000;
+const ROTATE_MS = 3500;
+
+const TOPICS: Topic[] = [
+  { label: "Booking", prompt: "How do I book an appointment?", icon: CalendarCheck },
+  { label: "Services", prompt: "What services does CareSync offer?", icon: Stethoscope },
+  { label: "Timing", prompt: "How can I check a doctor's available hours?", icon: Clock3 },
+  { label: "Fees", prompt: "How much is a consultation fee?", icon: Wallet },
 ];
 
+const ROTATING_QUESTIONS = [
+  "How do I book an appointment?",
+  "Which doctor should I see?",
+  "How much is a consultation fee?",
+  "When are doctors available?",
+  "Can I reschedule my appointment?",
+  "What services does CareSync offer?",
+  "How does CareSync work?",
+  "I have a health-related question.",
+];
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1";
+
+function createMessageId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function isStoredMessage(value: unknown): value is ChatMessage {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.id === "string" &&
+    (item.role === "user" || item.role === "assistant") &&
+    typeof item.content === "string" &&
+    item.content.trim().length > 0
+  );
+}
+
+function loadStoredMessages(): ChatMessage[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const parsed: unknown = JSON.parse(
+      window.sessionStorage.getItem(STORAGE_KEY) ?? "[]"
+    );
+    return Array.isArray(parsed)
+      ? parsed.filter(isStoredMessage).slice(-MAX_STORED_MESSAGES)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+// Only auto-focus with a mouse/trackpad, so phones don't pop the keyboard.
+function hasFinePointer(): boolean {
+  return window.matchMedia("(pointer: fine)").matches;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(
+      () => reject(new Error("The reply is taking too long. Please try again.")),
+      ms
+    );
+    promise.then(resolve, reject).finally(() => window.clearTimeout(timer));
+  });
+}
+
+/** Keeps the panel above the on-screen keyboard on small screens. */
+function useKeyboardOffset(active: boolean): CSSProperties | undefined {
+  const [style, setStyle] = useState<CSSProperties>();
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!active || !viewport) return;
+
+    const update = () => {
+      const hidden = window.innerHeight - viewport.height - viewport.offsetTop;
+      const keyboardOpen =
+        window.innerWidth < 640 && viewport.scale < 1.05 && hidden > 80;
+
+      setStyle(
+        keyboardOpen
+          ? { bottom: hidden + 8, height: viewport.height - 16 }
+          : undefined
+      );
+    };
+
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      setStyle(undefined);
+    };
+  }, [active]);
+
+  return style;
+}
+
 export default function Chatbot() {
+  const pathname = usePathname();
+  const hiddenOnPage =
+    pathname === "/ai-assistant" || pathname.startsWith("/ai-assistant/");
+
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(loadStoredMessages);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [hint, setHint] = useState("");
+  const [showTeaser, setShowTeaser] = useState(false);
+  const [showJump, setShowJump] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const busyRef = useRef(false); // blocks double submits before re-render
+  const wasOpenRef = useRef(false);
 
-  // Scroll to latest message
+  const keyboardStyle = useKeyboardOffset(isOpen && !hiddenOnPage);
+
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "end",
+    try {
+      if (messages.length === 0) {
+        window.sessionStorage.removeItem(STORAGE_KEY);
+      } else {
+        window.sessionStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(messages.slice(-MAX_STORED_MESSAGES))
+        );
+      }
+    } catch {
+      // Storage may be disabled; the in-memory chat still works.
+    }
+  }, [messages]);
+
+  // Show the rotating teaser a moment after the page loads.
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(TEASER_KEY)) return;
+    } catch {
+      // Ignore storage errors.
+    }
+    const timer = window.setTimeout(() => setShowTeaser(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const dismissTeaser = () => {
+    setShowTeaser(false);
+    try {
+      window.sessionStorage.setItem(TEASER_KEY, "1");
+    } catch {
+      // Ignore storage errors.
+    }
+  };
+
+  const scrollToLatest = useCallback((smooth: boolean) => {
+    const box = scrollRef.current;
+    if (!box) return;
+    box.scrollTo({ top: box.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+  }, []);
+
+  // Auto-scroll. A long reply is shown from its first line, not its last.
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (!isOpen || !box || messages.length === 0) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      const last = messages[messages.length - 1];
+      const bubbles = box.querySelectorAll<HTMLElement>("[data-message]");
+      const lastBubble = bubbles[bubbles.length - 1];
+
+      if (last.role === "assistant" && !isLoading && !error && lastBubble) {
+        box.scrollTo({ top: lastBubble.offsetTop - 12, behavior: "smooth" });
+      } else {
+        scrollToLatest(true);
+      }
     });
-  }, [messages, isLoading]);
 
-  // Focus input when opened
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen, messages, isLoading, error, scrollToLatest]);
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      // Return keyboard focus to the launcher after closing.
+      if (wasOpenRef.current) launcherRef.current?.focus({ preventScroll: true });
+      wasOpenRef.current = false;
+      return;
+    }
 
+    wasOpenRef.current = true;
     const timer = window.setTimeout(() => {
-      inputRef.current?.focus();
+      if (hasFinePointer()) inputRef.current?.focus({ preventScroll: true });
     }, 200);
 
-    return () => window.clearTimeout(timer);
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      // Escape also cancels Bangla/IME composition; don't close then.
+      if (event.key === "Escape" && !event.isComposing) setIsOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [isOpen]);
 
-  // Send message to Gemini API
-  const sendMessage = async (text: string) => {
-    const content = text.trim();
+  // Resize the composer to fit its text (also restores a draft on reopen).
+  const fitTextarea = useCallback(() => {
+    const element = inputRef.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${Math.min(element.scrollHeight, 96)}px`;
+  }, []);
 
-    if (!content || isLoading) return;
+  useEffect(fitTextarea, [input, isOpen, fitTextarea]);
 
-    const userMessage: Message = {
-      role: "user",
-      content,
-    };
-
-    const updatedMessages = [...messages, userMessage];
-
-    setMessages(updatedMessages);
-    setInput("");
+  const requestReply = useCallback(async (conversation: ChatMessage[]) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setError("");
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messages: updatedMessages,
-        }),
-      });
-
-      const data: ChatApiResponse = await response.json();
-
-      if (!response.ok || !data.success || !data.reply) {
-        throw new Error(
-          data.error || "Unable to get a response. Please try again."
-        );
+      const reply = await withTimeout(
+        requestAIChatReply(conversation),
+        REPLY_TIMEOUT_MS
+      );
+      if (!reply?.trim()) {
+        throw new Error("The assistant sent an empty reply. Please try again.");
       }
-
       setMessages((previous) => [
         ...previous,
-        {
-          role: "assistant",
-          content: data.reply!,
-        },
+        { id: createMessageId(), role: "assistant", content: reply },
       ]);
     } catch (err: unknown) {
       setError(
@@ -144,392 +302,564 @@ export default function Chatbot() {
           : "Something went wrong. Please try again."
       );
     } finally {
+      busyRef.current = false;
       setIsLoading(false);
     }
+  }, []);
+
+  /** Returns true when the message was accepted. */
+  const sendMessage = (rawText: string): boolean => {
+    const content = rawText.trim();
+
+    if (!content) {
+      setHint("Please type a message first.");
+      return false;
+    }
+    if (content.length > MAX_MESSAGE_LENGTH) {
+      setHint(`Please keep your message within ${MAX_MESSAGE_LENGTH} characters.`);
+      return false;
+    }
+    if (busyRef.current) {
+      setHint("Please wait for the current reply.");
+      return false;
+    }
+
+    const conversation: ChatMessage[] = [
+      ...messages,
+      { id: createMessageId(), role: "user", content },
+    ];
+
+    setMessages(conversation);
+    setHint("");
+    void requestReply(conversation);
+    return true;
   };
 
-  // Submit message
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    sendMessage(input);
+  const submitDraft = () => {
+    if (sendMessage(input)) setInput("");
+    inputRef.current?.focus({ preventScroll: true });
   };
 
-  // Enter to send, Shift + Enter for new line
-  const handleKeyDown = (
-    event: KeyboardEvent<HTMLTextAreaElement>
-  ) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendMessage(input);
+  // Quick questions never erase what the user is typing.
+  const askQuestion = (question: string) => {
+    if (sendMessage(question) && hasFinePointer()) {
+      inputRef.current?.focus({ preventScroll: true });
     }
   };
 
-  // Start a new conversation
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    submitDraft();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing &&
+      event.keyCode !== 229
+    ) {
+      event.preventDefault();
+      submitDraft();
+    }
+  };
+
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    setInput(event.target.value);
+    setHint("");
+  };
+
   const handleNewChat = () => {
     if (isLoading) return;
-
     setMessages([]);
     setInput("");
     setError("");
-    inputRef.current?.focus();
+    setHint("");
+    setShowJump(false);
+    setCopiedId(null);
+    inputRef.current?.focus({ preventScroll: true });
   };
 
-  // Copy assistant response
-  const handleCopy = async (content: string) => {
-    try {
-      await navigator.clipboard.writeText(content);
-    } catch {
-      setError("Unable to copy this response.");
+  const copyMessage = (message: ChatMessage) => {
+    navigator.clipboard.writeText(message.content).then(
+      () => {
+        setCopiedId(message.id);
+        window.setTimeout(() => {
+          setCopiedId((current) =>
+            current === message.id ? null : current
+          );
+        }, 1800);
+        notify.success("Reply copied.", {
+          id: "global-chat-copy",
+          duration: 2200,
+        });
+      },
+      () => notify.error("Could not copy the reply.", {
+        id: "global-chat-copy",
+      })
+    );
+  };
+
+  const regenerateLast = () => {
+    if (isLoading || busyRef.current) return;
+
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant") return;
+
+    const conversation = messages.slice(0, -1);
+    if (
+      conversation.length === 0 ||
+      conversation[conversation.length - 1].role !== "user"
+    ) {
+      return;
     }
-  };
 
-  // Retry last failed question
-  const handleRetry = () => {
-    const lastMessage = messages[messages.length - 1];
-
-    if (lastMessage?.role !== "user" || isLoading) return;
-
-    setMessages((previous) => previous.slice(0, -1));
     setError("");
-
-    void sendMessage(lastMessage.content);
+    setHint("");
+    setMessages(conversation);
+    void requestReply(conversation);
   };
+
+  const openChat = (question?: string) => {
+    setIsOpen(true);
+    dismissTeaser();
+    if (question) sendMessage(question);
+  };
+
+  const handleScroll = () => {
+    const box = scrollRef.current;
+    if (!box) return;
+    setShowJump(box.scrollHeight - box.scrollTop - box.clientHeight > 120);
+  };
+
+  if (hiddenOnPage) return null;
+
+  // A trailing user message means the reply failed or the page was reloaded.
+  const lastMessage = messages[messages.length - 1];
+  const unanswered = !isLoading && lastMessage?.role === "user";
+  const canSend = input.trim().length > 0 && !isLoading;
+  const nearLimit = input.length >= MAX_MESSAGE_LENGTH - 200;
 
   return (
-    <>
-      {/* Floating Launcher */}
-      {!isOpen && (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Open CareSync AI"
-          className="group fixed bottom-6 right-6 z-[100] flex items-center gap-3 rounded-full bg-[#193F5B] py-2.5 pl-4 pr-2.5 text-white shadow-[0_12px_40px_rgba(25,63,91,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#214e6c] hover:shadow-[0_16px_45px_rgba(25,63,91,0.4)]"
-        >
-          <span className="text-left">
-            <span className="block text-sm font-semibold">
-              Ask CareSync AI
-            </span>
-            <span className="mt-0.5 block text-[10px] text-white/70">
-              Your health companion
-            </span>
-          </span>
-
-          <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#193F5B]">
-            <MessageCircle size={21} />
-            <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
-          </span>
-        </button>
-      )}
-
-      {/* Chat Window */}
-      {isOpen && (
-        <section
-          aria-label="CareSync AI Chat"
-          className="fixed bottom-4 right-4 z-[100] flex h-[min(740px,calc(100dvh-32px))] w-[min(450px,calc(100vw-32px))] flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_25px_90px_rgba(15,35,55,0.22)] sm:bottom-6 sm:right-6"
-        >
-          {/* Header */}
-          <header className="relative shrink-0 overflow-hidden bg-[#193F5B] px-5 pb-5 pt-5 text-white">
-            <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full border border-white/10" />
-            <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-[#378A88]/20" />
-
-            <div className="relative flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
-                  <Activity size={25} />
-
-                  <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-[3px] border-[#193F5B] bg-emerald-400" />
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-[15px] font-semibold tracking-tight">
-                      CareSync AI
-                    </h2>
-
-                    <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9px] font-medium tracking-wide text-white/90">
-                      ASSISTANT
-                    </span>
-                  </div>
-
-                  <p className="mt-1 text-[11px] text-white/65">
-                    Here to help you feel informed.
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {!isOpen && (
+          <motion.div
+            key="launcher"
+            initial={{ opacity: 0, y: 12, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.14 } }}
+            transition={{ duration: 0.25, ease: EASE }}
+            className="fixed bottom-4 right-4 z-[100] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6"
+          >
+            <AnimatePresence>
+              {showTeaser && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  className="relative w-[232px] rounded-2xl rounded-br-md border border-line bg-white p-3 shadow-[0_12px_32px_-12px_rgba(25,63,91,0.28)]"
+                >
+                  <p className="flex items-center gap-1.5 pr-6 text-[10px] font-bold uppercase tracking-[0.12em] text-brand">
+                    <Sparkles size={12} /> Try asking
                   </p>
-                </div>
-              </div>
+                  <button
+                    type="button"
+                    onClick={dismissTeaser}
+                    aria-label="Dismiss suggestion"
+                    className={`absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full text-ink-muted hover:bg-surface ${FOCUS_RING}`}
+                  >
+                    <X size={14} />
+                  </button>
+                  <RotatingQuestion onSelect={openChat} />
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleNewChat}
-                  disabled={isLoading}
-                  title="New conversation"
-                  aria-label="New conversation"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-white/80 transition hover:bg-white/10 hover:text-white disabled:opacity-40"
-                >
-                  <Plus size={19} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  title="Minimize"
-                  aria-label="Minimize chat"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-white/80 transition hover:bg-white/10 hover:text-white"
-                >
-                  <ChevronDown size={21} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  title="Close"
-                  aria-label="Close chat"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-white/80 transition hover:bg-white/10 hover:text-white"
-                >
-                  <X size={19} />
-                </button>
-              </div>
-            </div>
-
-            <div className="relative mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.07] px-3 py-2.5">
-              <div className="flex items-center gap-2">
-                <Sparkles size={14} className="text-[#A8DCD5]" />
-                <span className="text-[11px] text-white/85">
-                  Bengali · English · Banglish
+            <button
+              ref={launcherRef}
+              type="button"
+              onClick={() => openChat()}
+              aria-label="Open CareSync AI chat"
+              aria-haspopup="dialog"
+              className={`group relative flex h-14 items-center gap-2.5 rounded-full bg-gradient-to-br from-ink to-brand px-1.5 text-white shadow-[0_14px_30px_-10px_rgba(25,63,91,0.55)] transition-transform hover:-translate-y-0.5 sm:pr-5 ${FOCUS_RING}`}
+            >
+              <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink">
+                <HeartPulse size={22} />
+                <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
+                  <span className="absolute h-full w-full rounded-full bg-brand-accent opacity-75 motion-safe:animate-ping" />
+                  <span className="relative h-3 w-3 rounded-full border-2 border-white bg-brand" />
                 </span>
-              </div>
-
-              <span className="text-[10px] text-white/50">
-                AI powered
               </span>
-            </div>
-          </header>
+              <span className="hidden text-[13px] font-semibold sm:block">
+                Ask CareSync AI
+              </span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          {/* Conversation */}
-          <main className="flex-1 overflow-y-auto bg-[#F7F9FB] px-4 py-5 sm:px-5">
-            {messages.length === 0 ? (
-              <div className="flex min-h-full flex-col">
-                {/* Welcome */}
-                <div className="mb-7 pt-3">
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E7F2F1] text-[#378A88]">
-                    <Sparkles size={24} />
-                  </div>
-
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#378A88]">
-                    YOUR AI HEALTH COMPANION
-                  </p>
-
-                  <h3 className="max-w-[300px] text-[27px] font-semibold leading-[1.25] tracking-tight text-[#193F5B]">
-                    How can I help you today?
-                  </h3>
-
-                  <p className="mt-3 max-w-[330px] text-[13px] leading-6 text-slate-500">
-                    Ask me about healthcare, finding specialists,
-                    booking appointments or anything you would like
-                    to understand.
-                  </p>
-                </div>
-
-                {/* Suggestions */}
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-slate-400">
-                      EXPLORE WHAT I CAN DO
-                    </p>
-
-                    <Sparkles size={14} className="text-[#378A88]" />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {SUGGESTIONS.map((item) => {
-                      const Icon = item.icon;
-
-                      return (
-                        <button
-                          key={item.title}
-                          type="button"
-                          onClick={() => sendMessage(item.message)}
-                          disabled={isLoading}
-                          className="group rounded-2xl border border-slate-200/80 bg-white p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#378A88]/50 hover:shadow-md disabled:opacity-50"
-                        >
-                          <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF3F3] text-[#378A88] transition group-hover:bg-[#378A88] group-hover:text-white">
-                            <Icon size={18} />
-                          </span>
-
-                          <span className="block text-[12px] font-semibold text-[#193F5B]">
-                            {item.title}
-                          </span>
-
-                          <span className="mt-1 block text-[10px] leading-[1.6] text-slate-400">
-                            {item.description}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="mt-auto pt-6">
-                  <p className="text-center text-[10px] leading-5 text-slate-400">
-                    Start a conversation by typing your question below.
-                  </p>
-                </div>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.section
+            key="window"
+            role="dialog"
+            aria-modal="false"
+            aria-label="CareSync AI chat"
+            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.95, transition: { duration: 0.16 } }}
+            transition={{ duration: 0.28, ease: EASE }}
+            style={keyboardStyle}
+            className="fixed bottom-2 left-2 right-2 z-[100] flex h-[min(560px,calc(100dvh-16px))] origin-bottom-right flex-col overflow-hidden rounded-[22px] border border-line bg-white text-ink shadow-[0_28px_70px_-20px_rgba(25,63,91,0.38)] sm:bottom-6 sm:left-auto sm:right-6 sm:h-[min(560px,calc(100dvh-48px))] sm:w-[360px]"
+          >
+            <header className="flex shrink-0 items-center gap-2.5 bg-gradient-to-br from-ink to-brand px-3.5 py-3 text-white">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+                <HeartPulse size={19} />
               </div>
-            ) : (
-              <div className="space-y-5">
-                <div className="pb-2 text-center">
-                  <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[10px] text-slate-400">
-                    Conversation
-                  </span>
-                </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate text-sm font-semibold leading-tight text-white">
+                  CareSync AI
+                </h2>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-teal-100">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-accent" />
+                  Health assistant
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={regenerateLast}
+                disabled={isLoading || lastMessage?.role !== "assistant"}
+                title="Regenerate last reply"
+                aria-label="Regenerate last reply"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-white/85 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <RefreshCw size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={handleNewChat}
+                disabled={isLoading || messages.length === 0}
+                title="New conversation"
+                aria-label="Start a new conversation"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-white/85 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <RotateCcw size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                title="Close chat"
+                aria-label="Close chat"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-white/85 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <X size={18} />
+              </button>
+            </header>
 
-                {messages.map((message, index) => (
-                  <div
-                    key={`${index}-${message.role}`}
-                    className={`group flex items-end gap-2.5 ${
-                      message.role === "user"
-                        ? "justify-end"
-                        : "justify-start"
+            <div className="flex shrink-0 items-center gap-2 border-b border-line bg-brand-soft px-3.5 [@media(max-height:480px)]:hidden">
+              <Sparkles size={13} className="shrink-0 text-brand" />
+              <div className="min-w-0 flex-1">
+                <RotatingQuestion onSelect={askQuestion} disabled={isLoading} compact />
+              </div>
+            </div>
+
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              <div
+                ref={scrollRef}
+                onScroll={handleScroll}
+                className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-surface"
+              >
+                {messages.length === 0 ? (
+                  <Welcome onSelect={askQuestion} />
+                ) : (
+                  <div role="log" aria-live="polite" className="flex flex-col gap-3 px-3.5 py-4">
+                    {messages.map((message) => (
+                      <MessageBubble
+                        key={message.id}
+                        message={message}
+                        copied={copiedId === message.id}
+                        onCopy={() => copyMessage(message)}
+                      />
+                    ))}
+
+                    {isLoading && <TypingIndicator />}
+
+                    {(unanswered || error) && !isLoading && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-xl border border-red-200 bg-white p-3 text-xs leading-5 text-red-700"
+                      >
+                        <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words">
+                            {error || "This message has not received a reply."}
+                          </p>
+                          {unanswered && (
+                            <button
+                              type="button"
+                              onClick={() => void requestReply(messages)}
+                              className={`mt-1 inline-flex items-center gap-1.5 rounded font-semibold underline underline-offset-2 ${FOCUS_RING}`}
+                            >
+                              <RefreshCw size={11} /> Try again
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {showJump && messages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => scrollToLatest(true)}
+                  aria-label="Scroll to latest message"
+                  className={`absolute bottom-2 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-white text-ink shadow-md ${FOCUS_RING}`}
+                >
+                  <ArrowDown size={15} />
+                </button>
+              )}
+            </div>
+
+            <footer className="shrink-0 border-t border-line bg-white px-3 pb-2 pt-2.5">
+              <form onSubmit={handleSubmit} noValidate>
+                <div
+                  className={`flex items-end gap-2 rounded-2xl border bg-surface py-1 pl-1.5 pr-1 transition focus-within:bg-white focus-within:ring-4 ${
+                    hint
+                      ? "border-amber-400 focus-within:ring-amber-100"
+                      : "border-line focus-within:border-brand focus-within:ring-brand/10"
+                  }`}
+                >
+                  <textarea
+                    ref={inputRef}
+                    value={input}
+                    onChange={handleChange}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Type your question..."
+                    aria-label="Message CareSync AI"
+                    aria-describedby="caresync-chat-hint"
+                    aria-invalid={Boolean(hint)}
+                    enterKeyHint="send"
+                    rows={1}
+                    maxLength={MAX_MESSAGE_LENGTH}
+                    // 16px on mobile stops iOS from zooming in on focus.
+                    className="min-h-[36px] min-w-0 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-base leading-5 text-ink outline-none placeholder:text-ink-muted focus:ring-0 sm:text-[13px]"
+                  />
+                  <button
+                    type="submit"
+                    aria-disabled={!canSend}
+                    aria-label="Send message"
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition active:scale-95 ${FOCUS_RING} ${
+                      canSend
+                        ? "bg-gradient-to-br from-ink to-brand shadow-md"
+                        : "bg-line"
                     }`}
                   >
-                    {message.role === "assistant" && (
-                      <div className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#193F5B] text-white shadow-sm">
-                        <Bot size={17} />
-                      </div>
+                    {isLoading ? (
+                      <LoaderCircle size={16} className="animate-spin" />
+                    ) : (
+                      <ArrowUp size={17} />
                     )}
+                  </button>
+                </div>
+              </form>
 
-                    <div
-                      className={`max-w-[84%] ${
-                        message.role === "user"
-                          ? "items-end"
-                          : "items-start"
-                      } flex flex-col`}
-                    >
-                      <div
-                        className={`whitespace-pre-wrap break-words rounded-[18px] px-4 py-3 text-[13px] leading-[1.8] ${
-                          message.role === "user"
-                            ? "rounded-br-md bg-[#193F5B] text-white shadow-sm"
-                            : "rounded-bl-md border border-slate-200/80 bg-white text-slate-700 shadow-sm"
-                        }`}
-                      >
-                        {message.content}
-                      </div>
-
-                      {message.role === "assistant" && (
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(message.content)}
-                          className="mt-1.5 flex items-center gap-1 rounded-md px-2 py-1 text-[10px] text-slate-400 opacity-100 transition hover:bg-slate-100 hover:text-[#193F5B] sm:opacity-0 sm:group-hover:opacity-100"
-                        >
-                          <Copy size={11} />
-                          Copy response
-                        </button>
-                      )}
-                    </div>
-
-                    {message.role === "user" && (
-                      <div className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#DCEBEA] text-[#193F5B]">
-                        <Activity size={16} />
-                      </div>
-                    )}
-                  </div>
-                ))}
-
-                {/* Typing Indicator */}
-                {isLoading && (
-                  <div className="flex items-end gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#193F5B] text-white">
-                      <Bot size={17} />
-                    </div>
-
-                    <div className="rounded-[18px] rounded-bl-md border border-slate-200 bg-white px-4 py-4 shadow-sm">
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#378A88]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#378A88] [animation-delay:150ms]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#378A88] [animation-delay:300ms]" />
-                        <span className="ml-1 text-[10px] text-slate-400">
-                          Thinking...
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+              <div className="flex justify-between gap-2 px-1 text-[11px] leading-4">
+                <p id="caresync-chat-hint" role="status" className="text-amber-700">
+                  {hint}
+                </p>
+                {nearLimit && (
+                  <span className="ml-auto text-ink-muted">
+                    {input.length}/{MAX_MESSAGE_LENGTH}
+                  </span>
                 )}
-
-                {/* Error */}
-                {error && (
-                  <div className="ml-10 rounded-xl border border-red-100 bg-red-50 p-3">
-                    <p className="text-xs leading-5 text-red-600">
-                      {error}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={handleRetry}
-                      disabled={isLoading}
-                      className="mt-2 text-xs font-semibold text-red-700 underline underline-offset-2"
-                    >
-                      Try again
-                    </button>
-                  </div>
-                )}
-
-                <div ref={scrollRef} />
-              </div>
-            )}
-          </main>
-
-          {/* Input */}
-          <footer className="shrink-0 border-t border-slate-200/80 bg-white px-4 pb-4 pt-3 sm:px-5">
-            {error && messages.length === 0 && (
-              <p className="mb-2 text-xs text-red-600">{error}</p>
-            )}
-
-            <form onSubmit={handleSubmit}>
-              <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFB] p-2 transition focus-within:border-[#378A88] focus-within:ring-4 focus-within:ring-[#378A88]/10">
-                <textarea
-                  ref={inputRef}
-                  value={input}
-                  onChange={(event) => setInput(event.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Message CareSync AI..."
-                  aria-label="Write your message"
-                  rows={1}
-                  maxLength={2000}
-                  disabled={isLoading}
-                  className="max-h-28 min-h-[42px] flex-1 resize-none bg-transparent px-2 py-3 text-[13px] leading-5 text-slate-700 outline-none placeholder:text-slate-400 disabled:opacity-50"
-                />
-
-                <button
-                  type="submit"
-                  disabled={!input.trim() || isLoading}
-                  aria-label="Send message"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#193F5B] text-white transition hover:bg-[#245574] disabled:cursor-not-allowed disabled:bg-slate-300"
-                >
-                  <ArrowUp size={19} />
-                </button>
-              </div>
-            </form>
-
-            <div className="mt-3 flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#378A88]" />
-                <span className="text-[10px] text-slate-400">
-                  CareSync AI Assistant
-                </span>
               </div>
 
-              <p className="text-[10px] text-slate-400">
-                AI can make mistakes
+              <p className="mt-1 text-center text-[10px] leading-4 text-ink-muted">
+                CareSync AI can make mistakes. It does not replace professional
+                medical advice.
               </p>
-            </div>
+            </footer>
+          </motion.section>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
+  );
+}
 
-            <p className="mt-2 text-center text-[9px] leading-4 text-slate-400">
-              For medical emergencies, contact emergency services.
-              This assistant does not replace a doctor.
-            </p>
-          </footer>
-        </section>
+/** One question at a time. Pauses on hover/focus and for reduced motion. */
+function RotatingQuestion({
+  onSelect,
+  disabled = false,
+  compact = false,
+}: {
+  onSelect: (question: string) => void;
+  disabled?: boolean;
+  compact?: boolean;
+}) {
+  const reduceMotion = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || reduceMotion) return;
+    const timer = window.setInterval(
+      () => setIndex((value) => (value + 1) % ROTATING_QUESTIONS.length),
+      ROTATE_MS
+    );
+    return () => window.clearInterval(timer);
+  }, [paused, reduceMotion]);
+
+  const question = ROTATING_QUESTIONS[index];
+
+  return (
+    <div
+      className={`flex items-center overflow-hidden ${compact ? "h-10" : "mt-1 h-11"}`}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.button
+          key={question}
+          type="button"
+          disabled={disabled}
+          onClick={() => onSelect(question)}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.22, ease: EASE }}
+          className="flex w-full items-center gap-1 rounded-md py-1 text-left text-[12.5px] font-medium leading-4 text-ink hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand disabled:opacity-50"
+        >
+          <span className="flex-1">{question}</span>
+          <ChevronRight size={14} className="shrink-0 text-brand" />
+        </motion.button>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Welcome({ onSelect }: { onSelect: (question: string) => void }) {
+  return (
+    <div className="my-auto px-4 py-4">
+      <h3 className="text-lg font-semibold tracking-tight text-ink">
+        Hello! Welcome to CareSync ðŸ‘‹
+      </h3>
+      <p className="mt-1.5 text-[13px] leading-5 text-ink-soft">
+        Ask about doctors, appointments or a health question. Pick a topic to
+        start.
+      </p>
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {TOPICS.map(({ label, prompt, icon: Icon }, index) => (
+          <motion.button
+            key={label}
+            type="button"
+            onClick={() => onSelect(prompt)}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08 + index * 0.06, duration: 0.25, ease: EASE }}
+            className={`group flex items-center gap-2.5 rounded-2xl border border-line bg-white p-2.5 text-left text-[13px] font-semibold text-ink transition-colors hover:border-brand ${FOCUS_RING}`}
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand group-hover:bg-ink group-hover:text-white">
+              <Icon size={16} />
+            </span>
+            {label}
+          </motion.button>
+        ))}
+      </div>
+
+      <p className="mt-4 text-center text-[11px] leading-4 text-ink-muted">
+        General health information only. Not a medical diagnosis.
+      </p>
+    </div>
+  );
+}
+
+function MessageBubble({
+  message,
+  copied,
+  onCopy,
+}: {
+  message: ChatMessage;
+  copied: boolean;
+  onCopy: () => void;
+}) {
+  const isUser = message.role === "user";
+
+  return (
+    <motion.div
+      data-message
+      initial={{ opacity: 0, y: 10, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.22, ease: EASE }}
+      className={`flex flex-col gap-1.5 ${isUser ? "items-end" : "items-start"}`}
+    >
+      <div className={`flex items-end gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
+        {!isUser && <Avatar />}
+        <div
+          className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-[1.6] [overflow-wrap:anywhere] ${
+            isUser
+              ? "rounded-br-md bg-gradient-to-br from-ink to-brand text-white"
+              : "rounded-bl-md border border-line bg-white text-ink-soft shadow-sm"
+          }`}
+        >
+          <span className="sr-only">{isUser ? "You: " : "CareSync AI: "}</span>
+          {message.content}
+        </div>
+      </div>
+
+      {!isUser && (
+        <button
+          type="button"
+          onClick={onCopy}
+          aria-label={copied ? "Reply copied" : "Copy reply"}
+          className={`ml-8 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand ${FOCUS_RING}`}
+        >
+          {copied ? (
+            <Check size={11} className="text-success" />
+          ) : (
+            <Copy size={11} />
+          )}
+          {copied ? "Copied" : "Copy"}
+        </button>
       )}
-    </>
+    </motion.div>
+  );
+}
+
+function Avatar() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand"
+    >
+      <HeartPulse size={13} />
+    </span>
+  );
+}
+
+function TypingIndicator() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex items-end gap-2"
+    >
+      <Avatar />
+      <div className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-line bg-white px-3.5 py-3">
+        <span className="sr-only">CareSync AI is typing</span>
+        {[0, 150, 300].map((delay) => (
+          <span
+            key={delay}
+            style={{ animationDelay: `${delay}ms` }}
+            className="h-1.5 w-1.5 rounded-full bg-brand motion-safe:animate-bounce"
+          />
+        ))}
+      </div>
+    </motion.div>
   );
 }

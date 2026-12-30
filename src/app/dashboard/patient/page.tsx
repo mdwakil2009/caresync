@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import {
   Activity,
   AlertCircle,
@@ -77,23 +77,23 @@ function AppointmentCard({
 
   return (
     <li>
-      <article className="group relative overflow-hidden rounded-2xl border border-[#e6efef] bg-gradient-to-br from-white to-[#f8fbfb] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] hover:shadow-[0_18px_36px_-24px_rgba(25,63,91,0.4)] sm:p-5">
+      <article className="group relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-white to-surface/30 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_18px_36px_-24px_rgba(25,63,91,0.4)] sm:p-5">
         <span
-          className="pointer-events-none absolute -top-10 -right-8 size-28 rounded-full bg-[#378a88]/8 blur-2xl transition-opacity duration-300 group-hover:bg-[#378a88]/14"
+          className="pointer-events-none absolute -top-10 -right-8 size-28 rounded-full bg-brand/8 blur-2xl transition-opacity duration-300 group-hover:bg-brand/14"
           aria-hidden="true"
         />
 
         <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3.5">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#eaf3f3] to-[#dceceb] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset transition-transform duration-300 group-hover:scale-105">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-soft to-line text-brand ring-1 ring-brand/10 ring-inset transition-transform duration-300 group-hover:scale-105">
               <Stethoscope className="size-5" />
             </span>
 
             <div className="min-w-0">
-              <h3 className="truncate text-[15px] font-semibold tracking-tight text-[#16303f]">
+              <h3 className="truncate text-[15px] font-semibold tracking-tight text-ink">
                 {appointment.doctorName}
               </h3>
-              <p className="mt-0.5 truncate text-xs text-[#6b838e]">
+              <p className="mt-0.5 truncate text-xs text-ink-muted">
                 {appointment.specialization}
               </p>
             </div>
@@ -104,19 +104,19 @@ function AppointmentCard({
           </DashboardStatusBadge>
         </div>
 
-        <div className="relative mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-[#eaf2f2] pt-3.5 text-xs font-medium text-[#4e6773]">
+        <div className="relative mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line/70 pt-3.5 text-xs font-medium text-ink-soft">
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="size-4 text-[#2c706e]" />
+            <CalendarDays className="size-4 text-brand" />
             {formatScheduleDate(appointment.scheduledAt)}
           </span>
 
           <span className="inline-flex items-center gap-1.5">
-            <Clock3 className="size-4 text-[#2c706e]" />
+            <Clock3 className="size-4 text-brand" />
             {formatScheduleTime(appointment.scheduledAt)}
           </span>
 
           <span className="inline-flex items-center gap-1.5">
-            <ModeIcon className="size-4 text-[#2c706e]" />
+            <ModeIcon className="size-4 text-brand" />
             {appointment.mode === "online" ? "Online" : "In-person"}
           </span>
         </div>
@@ -147,8 +147,8 @@ export default async function PatientDashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <DashboardWelcome role="patient" />
 
-        <div className="flex w-fit items-center gap-2.5 rounded-2xl border border-[#e2ecec] bg-white/90 px-3.5 py-2.5 text-xs font-medium text-[#4e6773] shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-[#eaf3f3] text-[#2c706e]">
+        <div className="flex w-fit items-center gap-2.5 rounded-2xl border border-line bg-white/90 px-3.5 py-2.5 text-xs font-medium text-ink-soft shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-brand-soft text-brand">
             <CalendarDays className="size-3.5" />
           </span>
           {today}
@@ -196,22 +196,22 @@ export default async function PatientDashboardPage() {
         <DashboardReveal delay={0.05}>
           <section
             aria-labelledby="patient-appointments-heading"
-            className="h-full rounded-2xl border border-[#e2ecec] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:p-6"
+            className="h-full rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3.5">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
                   <CalendarClock className="size-5" />
                 </span>
 
                 <div className="min-w-0">
                   <h2
                     id="patient-appointments-heading"
-                    className="truncate text-[15px] font-semibold tracking-tight text-[#16303f]"
+                    className="truncate text-[15px] font-semibold tracking-tight text-ink"
                   >
                     Upcoming Appointments
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#6b838e]">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     Your next scheduled consultations.
                   </p>
                 </div>
@@ -221,7 +221,7 @@ export default async function PatientDashboardPage() {
                 variant="ghost"
                 size="sm"
                 render={<Link href="/dashboard/patient/appointments" />}
-                className="shrink-0 rounded-xl px-3 text-[#2c706e] hover:bg-[#eaf3f3] hover:text-[#193f5b]"
+                className="shrink-0 rounded-xl px-3 text-brand hover:bg-brand-soft hover:text-ink"
               >
                 View all
                 <ArrowUpRight className="size-4" />
@@ -289,14 +289,14 @@ export default async function PatientDashboardPage() {
                 Your care, all in one place.
               </h2>
 
-              <p className="relative mt-2 max-w-xs text-[13px] leading-relaxed text-[#dcf0ee]/85">
+              <p className="relative mt-2 max-w-xs text-[13px] leading-relaxed text-teal-100/85">
                 Find specialists, manage consultations and keep track of your
                 healthcare journey.
               </p>
 
               <Button
                 render={<Link href="/doctors" />}
-                className="relative mt-5 h-10 rounded-xl bg-white px-4 text-xs font-semibold text-[#193f5b] shadow-[0_12px_24px_-14px_rgba(0,0,0,0.5)] hover:bg-[#eaf3f3] hover:text-[#193f5b]"
+                className="relative mt-5 h-10 rounded-xl bg-white px-4 text-xs font-semibold text-ink shadow-[0_12px_24px_-14px_rgba(0,0,0,0.5)] hover:bg-brand-soft hover:text-ink"
               >
                 Explore Specialists
                 <ArrowUpRight className="size-4" />
@@ -313,16 +313,16 @@ export default async function PatientDashboardPage() {
                 </span>
 
                 <span className="min-w-0">
-                  <span className="block text-[13.5px] font-semibold text-[#16303f]">
+                  <span className="block text-[13.5px] font-semibold text-ink">
                     My Appointments
                   </span>
-                  <span className="mt-0.5 block text-xs text-[#6b838e]">
+                  <span className="mt-0.5 block text-xs text-ink-muted">
                     Review your consultations.
                   </span>
                 </span>
               </span>
 
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f3f8f8] text-[#7b929d] transition-colors group-hover:bg-[#eaf3f3] group-hover:text-[#193f5b]">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-muted transition-colors group-hover:bg-brand-soft group-hover:text-ink">
                 <ArrowUpRight className="size-4" />
               </span>
             </Link>
@@ -337,16 +337,16 @@ export default async function PatientDashboardPage() {
                 </span>
 
                 <span className="min-w-0">
-                  <span className="block text-[13.5px] font-semibold text-[#16303f]">
+                  <span className="block text-[13.5px] font-semibold text-ink">
                     Payment History
                   </span>
-                  <span className="mt-0.5 block text-xs text-[#6b838e]">
+                  <span className="mt-0.5 block text-xs text-ink-muted">
                     Review your transactions.
                   </span>
                 </span>
               </span>
 
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f3f8f8] text-[#7b929d] transition-colors group-hover:bg-[#eaf3f3] group-hover:text-[#193f5b]">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-muted transition-colors group-hover:bg-brand-soft group-hover:text-ink">
                 <ArrowUpRight className="size-4" />
               </span>
             </Link>
@@ -359,7 +359,7 @@ export default async function PatientDashboardPage() {
         <DashboardReveal delay={0.1}>
           <section
             aria-labelledby="patient-activity-heading"
-            className="rounded-2xl border border-[#e2ecec] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:p-6"
+            className="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:p-6"
           >
             <div className="mb-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
@@ -370,11 +370,11 @@ export default async function PatientDashboardPage() {
                 <div>
                   <h2
                     id="patient-activity-heading"
-                    className="text-[15px] font-semibold tracking-tight text-[#16303f]"
+                    className="text-[15px] font-semibold tracking-tight text-ink"
                   >
                     Recent Activity
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#6b838e]">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     Your latest booking and payment updates.
                   </p>
                 </div>
@@ -382,7 +382,7 @@ export default async function PatientDashboardPage() {
             </div>
 
             {recentActivity.length > 0 ? (
-              <ul className="divide-y divide-[#eef4f4]">
+              <ul className="divide-y divide-line/70">
                 {recentActivity.map((item) => {
                   const Icon = item.icon;
 
@@ -391,22 +391,22 @@ export default async function PatientDashboardPage() {
                       key={item.id}
                       className="group flex items-start gap-3.5 py-3.5 first:pt-0 last:pb-0"
                     >
-                      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f3f8f8] text-[#4e6773] ring-1 ring-[#e6efef] ring-inset transition-colors group-hover:bg-[#eaf3f3] group-hover:text-[#2c706e]">
+                      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-ink-soft ring-1 ring-line ring-inset transition-colors group-hover:bg-brand-soft group-hover:text-brand">
                         <Icon className="size-4" />
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-semibold text-[#16303f]">
+                        <p className="text-[13px] font-semibold text-ink">
                           {item.title}
                         </p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#6b838e]">
+                        <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                           {item.description}
                         </p>
                       </div>
 
                       <time
                         dateTime={item.timestamp}
-                        className="shrink-0 pt-0.5 text-[11px] font-medium text-[#8aa0aa]"
+                        className="shrink-0 pt-0.5 text-[11px] font-medium text-ink-muted"
                       >
                         {formatPaidAt(item.timestamp)}
                       </time>

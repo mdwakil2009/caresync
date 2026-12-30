@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -236,15 +236,15 @@ export default async function PatientAppointmentsPage() {
           )}
 
           {/* Footer Note */}
-          <div className="flex items-start gap-3.5 rounded-2xl border border-[#cfe5e3] bg-gradient-to-r from-[#eef7f6] to-[#f8fbfb] p-4 sm:p-5">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#2c706e] shadow-sm ring-1 ring-[#2c706e]/10">
+          <div className="flex items-start gap-3.5 rounded-2xl border border-line bg-gradient-to-r from-brand-soft to-surface/30 p-4 sm:p-5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand shadow-sm ring-1 ring-brand/10">
               <Activity className="size-5" />
             </span>
             <div>
-              <h3 className="text-sm font-semibold text-[#193f5b]">
+              <h3 className="text-sm font-semibold text-ink">
                 Your health matters
               </h3>
-              <p className="mt-1 text-xs leading-5 text-[#527568]">
+              <p className="mt-1 text-xs leading-5 text-ink-soft">
                 Keep track of your appointments and complete pending payments
                 to confirm your consultations.
               </p>
@@ -273,9 +273,9 @@ function SummaryStat({
 }) {
   const styles = {
     slate: {
-      icon: "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10",
-      accent: "from-[#193f5b] to-[#378a88]",
-      glow: "bg-[#378a88]/10",
+      icon: "bg-brand-soft text-brand ring-brand/10",
+      accent: "from-ink to-brand",
+      glow: "bg-brand/10",
     },
     green: {
       icon: "bg-emerald-50 text-emerald-700 ring-emerald-600/10",
@@ -295,7 +295,7 @@ function SummaryStat({
   }[tone];
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-[#e2ecec] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]">
+    <div className="group relative overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]">
       <div
         className={`pointer-events-none absolute -top-12 -right-10 size-32 rounded-full opacity-70 blur-2xl ${styles.glow}`}
         aria-hidden="true"
@@ -303,11 +303,11 @@ function SummaryStat({
 
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          <dt className="text-[12.5px] font-medium text-[#5c7482]">{label}</dt>
-          <dd className="mt-3 text-[1.75rem] leading-none font-bold tracking-tight text-[#16303f] tabular-nums">
+          <dt className="text-[12.5px] font-medium text-ink-soft">{label}</dt>
+          <dd className="mt-3 text-[1.75rem] leading-none font-bold tracking-tight text-ink tabular-nums">
             {value.toString().padStart(2, "0")}
           </dd>
-          <p className="mt-2 text-xs text-[#6b838e]">{description}</p>
+          <p className="mt-2 text-xs text-ink-muted">{description}</p>
         </div>
 
         <span
@@ -348,8 +348,8 @@ function SectionHeading({
         <span
           className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset ${
             tone === "green"
-              ? "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10"
-              : "bg-[#f1f6f6] text-[#5c7482] ring-[#5c7482]/10"
+              ? "bg-brand-soft text-brand ring-brand/10"
+              : "bg-surface text-ink-soft ring-ink-soft/10"
           }`}
         >
           <Icon className="size-5" />
@@ -358,11 +358,11 @@ function SectionHeading({
         <div>
           <h2
             id={headingId}
-            className="text-[16px] font-semibold tracking-tight text-[#16303f] sm:text-[17px]"
+            className="text-[16px] font-semibold tracking-tight text-ink sm:text-[17px]"
           >
             {title}
           </h2>
-          <p className="mt-0.5 text-xs text-[#6b838e]">{description}</p>
+          <p className="mt-0.5 text-xs text-ink-muted">{description}</p>
         </div>
       </div>
 
@@ -411,7 +411,7 @@ function AppointmentListItem({
     appointment.paymentStatus === "Paid" ? "success" : "warning";
 
   const accentBar = isPaid
-    ? "from-emerald-500 via-[#2c706e] to-[#378a88]"
+    ? "from-emerald-500 via-brand to-brand"
     : isPending
       ? "from-amber-400 to-amber-200"
       : isCancelled
@@ -419,17 +419,17 @@ function AppointmentListItem({
         : "from-slate-300 to-slate-200";
 
   const doctorTile = isPaid
-    ? "from-[#eaf3f3] to-[#d9ebea] text-[#2c706e] ring-[#2c706e]/10"
+    ? "from-brand-soft to-line text-brand ring-brand/10"
     : isPending
       ? "from-amber-50 to-amber-100/60 text-amber-700 ring-amber-600/10"
       : isCancelled
         ? "from-red-50 to-rose-50 text-red-600 ring-red-600/10"
-        : "from-[#f1f6f6] to-[#e8efef] text-[#5c7482] ring-[#5c7482]/10";
+        : "from-surface to-line text-ink-soft ring-ink-soft/10";
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-2xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)] ${
-        muted ? "bg-[#fbfdfd]" : ""
+      className={`group relative overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)] ${
+        muted ? "bg-surface/60" : ""
       }`}
     >
       {/* Top Accent */}
@@ -449,17 +449,17 @@ function AppointmentListItem({
             </div>
 
             <div className="min-w-0">
-              <h3 className="truncate text-[15px] font-semibold tracking-tight text-[#16303f] sm:text-base">
+              <h3 className="truncate text-[15px] font-semibold tracking-tight text-ink sm:text-base">
                 {doctorName}
               </h3>
 
-              <p className="mt-1 truncate text-xs text-[#6b838e]">
+              <p className="mt-1 truncate text-xs text-ink-muted">
                 {[doctor?.specialization, doctor?.degree]
                   .filter(Boolean)
                   .join(" · ") || "Medical Consultation"}
               </p>
 
-              <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#2c706e]">
+              <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-brand">
                 <CheckCircle2 className="size-3.5" />
                 CareSync Appointment
               </span>
@@ -487,7 +487,7 @@ function AppointmentListItem({
         </div>
 
         {/* Appointment Details */}
-        <div className="grid grid-cols-2 gap-4 rounded-2xl border border-[#eaf2f2] bg-[#f7fbfb] p-4 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 rounded-2xl border border-line/70 bg-surface/50 p-4 sm:gap-5 lg:grid-cols-4">
           <DetailItem
             icon={CalendarDays}
             label="Appointment Date"
@@ -518,12 +518,12 @@ function AppointmentListItem({
         </div>
 
         {/* Booking Reference and Payment Information */}
-        <div className="flex flex-col gap-3 border-t border-[#eef4f4] pt-4">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#6b838e]">
+        <div className="flex flex-col gap-3 border-t border-line/70 pt-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-muted">
             <span className="inline-flex items-center gap-1.5">
-              <ReceiptText className="size-3.5 text-[#8aa0aa]" />
+              <ReceiptText className="size-3.5 text-ink-muted" />
               Reference:
-              <span className="font-mono font-semibold text-[#2b4453]">
+              <span className="font-mono font-semibold text-ink-soft">
                 {bookingReference}
               </span>
             </span>
@@ -531,7 +531,7 @@ function AppointmentListItem({
             {appointment.patientName && (
               <span>
                 Patient:
-                <span className="ml-1 font-semibold text-[#2b4453]">
+                <span className="ml-1 font-semibold text-ink-soft">
                   {appointment.patientName}
                 </span>
               </span>
@@ -540,16 +540,16 @@ function AppointmentListItem({
             {isPaid && paidAt && (
               <span>
                 Paid on{" "}
-                <span className="font-medium text-[#2b4453]">{paidAt}</span>
+                <span className="font-medium text-ink-soft">{paidAt}</span>
               </span>
             )}
           </div>
 
           {isPaid && appointment.transactionId && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#6b838e]">
-              <CreditCard className="size-3.5 shrink-0 text-[#8aa0aa]" />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              <CreditCard className="size-3.5 shrink-0 text-ink-muted" />
               Transaction ID:
-              <span className="font-mono font-semibold break-all text-[#2b4453]">
+              <span className="font-mono font-semibold break-all text-ink-soft">
                 {appointment.transactionId}
               </span>
             </div>
@@ -568,9 +568,9 @@ function AppointmentListItem({
           )}
 
           {isCancelled && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#e2ecec] bg-[#f6f9f9] p-3.5">
-              <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#6b838e]" />
-              <p className="text-xs leading-5 text-[#526b77]">
+            <div className="flex items-start gap-2.5 rounded-xl border border-line bg-surface/60 p-3.5">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-ink-muted" />
+              <p className="text-xs leading-5 text-ink-soft">
                 This appointment was cancelled and is not confirmed. No verified
                 payment is recorded for it.
               </p>
@@ -579,8 +579,8 @@ function AppointmentListItem({
         </div>
 
         {/* Actions */}
-        <div className="flex flex-col-reverse gap-3 border-t border-[#eef4f4] pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8aa0aa]">
+        <div className="flex flex-col-reverse gap-3 border-t border-line/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
             <ShieldCheck className="size-3.5" />
             Booking reference: {bookingReference}
           </span>
@@ -644,12 +644,12 @@ function DetailItem({
 }) {
   return (
     <div className="min-w-0">
-      <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#7b929d] uppercase">
-        <Icon className="size-3.5 shrink-0 text-[#2c706e]" />
+      <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-ink-muted uppercase">
+        <Icon className="size-3.5 shrink-0 text-brand" />
         <span className="truncate">{label}</span>
       </div>
 
-      <p className="mt-2 text-[13px] leading-5 font-semibold break-words text-[#16303f]">
+      <p className="mt-2 text-[13px] leading-5 font-semibold break-words text-ink">
         {value}
       </p>
     </div>

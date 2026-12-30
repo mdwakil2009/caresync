@@ -1,12 +1,12 @@
-import { Skeleton } from "@/components/ui/skeleton";
+﻿import { Skeleton } from "@/components/ui/skeleton";
 
 /** Shell-level skeleton shown while the dashboard route streams in. */
 export function DashboardShellSkeleton() {
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-[#f4f7f8]">
+    <div className="flex h-dvh w-full overflow-hidden bg-surface">
       {/* Sidebar */}
-      <div className="hidden h-full w-[264px] shrink-0 flex-col border-r border-[#e6eeee] bg-white lg:flex">
-        <div className="flex h-[68px] items-center gap-2.5 border-b border-[#eef4f4] px-4">
+      <div className="hidden h-full w-[264px] shrink-0 flex-col border-r border-line bg-white lg:flex">
+        <div className="flex h-[68px] items-center gap-2.5 border-b border-line/70 px-4">
           <Skeleton className="size-10 rounded-2xl" />
           <div className="space-y-2">
             <Skeleton className="h-3.5 w-24" />
@@ -24,7 +24,7 @@ export function DashboardShellSkeleton() {
           ))}
         </div>
 
-        <div className="space-y-1.5 border-t border-[#eef4f4] px-3 py-3">
+        <div className="space-y-1.5 border-t border-line/70 px-3 py-3">
           <Skeleton className="h-10 rounded-xl" />
           <Skeleton className="h-10 rounded-xl" />
         </div>
@@ -32,7 +32,7 @@ export function DashboardShellSkeleton() {
 
       {/* Header + content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-[68px] shrink-0 items-center gap-3 border-b border-[#e6eeee] bg-white px-3 sm:px-5">
+        <div className="flex h-[68px] shrink-0 items-center gap-3 border-b border-line bg-white px-3 sm:px-5">
           <Skeleton className="size-10 rounded-xl lg:hidden" />
           <Skeleton className="hidden size-10 rounded-xl lg:block" />
           <Skeleton className="hidden h-7 w-px sm:block" />

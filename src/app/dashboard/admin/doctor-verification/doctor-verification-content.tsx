@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -111,7 +111,7 @@ const formatCurrency = (amount?: number) => {
     return "Not listed";
   }
 
-  return `৳${amount.toLocaleString("en-BD")}`;
+  return `à§³${amount.toLocaleString("en-BD")}`;
 };
 
 const getInitials = (name?: string | null) =>
@@ -310,7 +310,7 @@ export default function DoctorVerificationContent() {
       {/* Header */}
       <div className="cs-hero-mesh relative overflow-hidden rounded-3xl p-5 text-white shadow-[0_18px_44px_-24px_rgba(25,63,91,0.6)] sm:p-8">
         <div
-          className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-[#8CC4C2]/25 blur-3xl"
+          className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-brand-accent/25 blur-3xl"
           aria-hidden="true"
         />
 
@@ -368,7 +368,7 @@ export default function DoctorVerificationContent() {
 
         <div className="relative w-full md:max-w-xs">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#8AA0AA]"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-muted"
             aria-hidden="true"
           />
           <Input
@@ -475,13 +475,13 @@ export default function DoctorVerificationContent() {
                       <TableCell className="px-5 py-4">
                         <DoctorIdentity doctor={doctor} />
                       </TableCell>
-                      <TableCell className="px-5 text-[#5C7482]">
+                      <TableCell className="px-5 text-ink-soft">
                         {doctor.specialization || "Not provided"}
                       </TableCell>
-                      <TableCell className="px-5 font-mono text-xs text-[#5C7482]">
+                      <TableCell className="px-5 font-mono text-xs text-ink-soft">
                         {doctor.bmdcNumber || "Not provided"}
                       </TableCell>
-                      <TableCell className="px-5 text-xs text-[#6B838E] tabular-nums">
+                      <TableCell className="px-5 text-xs text-ink-muted tabular-nums">
                         {formatDate(doctor.createdAt)}
                       </TableCell>
                       <TableCell className="px-5">
@@ -497,14 +497,14 @@ export default function DoctorVerificationContent() {
             </div>
 
             {/* Mobile list */}
-            <ul className="divide-y divide-[#EEF4F4] md:hidden">
+            <ul className="divide-y divide-line/70 md:hidden">
               {visibleDoctors.map((doctor) => (
                 <li
                   key={doctor.id}
-                  className="space-y-3 p-4 transition-colors hover:bg-[#F7FBFB]"
+                  className="space-y-3 p-4 transition-colors hover:bg-surface/50"
                 >
                   <DoctorIdentity doctor={doctor} />
-                  <p className="text-xs text-[#6B838E]">
+                  <p className="text-xs text-ink-muted">
                     {doctor.specialization || "Not provided"} · BMDC{" "}
                     {doctor.bmdcNumber || "N/A"} ·{" "}
                     {formatDate(doctor.createdAt)}
@@ -528,7 +528,7 @@ export default function DoctorVerificationContent() {
         }}
       >
         <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-          <DialogHeader className="border-b border-[#EEF4F4] px-5 py-4 pr-12 text-left sm:px-6">
+          <DialogHeader className="border-b border-line/70 px-5 py-4 pr-12 text-left sm:px-6">
             <DialogTitle>
               Doctor Application Details
             </DialogTitle>
@@ -553,17 +553,17 @@ export default function DoctorVerificationContent() {
           ) : (
             <>
               <div className="min-h-0 space-y-6 overflow-y-auto cs-scroll p-5 sm:p-6">
-                <div className="flex flex-col gap-4 rounded-2xl border border-[#2C706E]/15 bg-gradient-to-br from-[#EAF3F3] to-[#F7FBFB] p-4 sm:flex-row sm:items-center">
-                  <Avatar className="size-16 border-2 border-white shadow-sm ring-1 ring-[#2C706E]/15">
-                    <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-lg font-semibold text-white">
+                <div className="flex flex-col gap-4 rounded-2xl border border-brand/15 bg-gradient-to-br from-brand-soft to-surface/50 p-4 sm:flex-row sm:items-center">
+                  <Avatar className="size-16 border-2 border-white shadow-sm ring-1 ring-brand/15">
+                    <AvatarFallback className="bg-gradient-to-br from-ink to-brand text-lg font-semibold text-white">
                       {getInitials(selectedDoctor.user?.name)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg font-semibold tracking-tight text-[#16303F]">
+                    <h3 className="text-lg font-semibold tracking-tight text-ink">
                       {selectedDoctor.user?.name || "Unknown doctor"}
                     </h3>
-                    <p className="break-all text-sm text-[#5C7482]">
+                    <p className="break-all text-sm text-ink-soft">
                       {selectedDoctor.user?.email || "No email available"}
                     </p>
                   </div>
@@ -571,7 +571,7 @@ export default function DoctorVerificationContent() {
                 </div>
 
                 <section>
-                  <h3 className="mb-3 text-[13px] font-semibold text-[#16303F]">
+                  <h3 className="mb-3 text-[13px] font-semibold text-ink">
                     Professional Information
                   </h3>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -587,17 +587,17 @@ export default function DoctorVerificationContent() {
                 </section>
 
                 <section>
-                  <h3 className="mb-2 text-[13px] font-semibold text-[#16303F]">
+                  <h3 className="mb-2 text-[13px] font-semibold text-ink">
                     Professional Bio
                   </h3>
-                  <p className="whitespace-pre-line rounded-xl border border-[#EEF4F4] bg-[#F6FAFA] p-4 text-sm leading-relaxed text-[#5C7482]">
+                  <p className="whitespace-pre-line rounded-xl border border-line/70 bg-surface/60 p-4 text-sm leading-relaxed text-ink-soft">
                     {selectedDoctor.bio || "No biography provided."}
                   </p>
                 </section>
               </div>
 
               {selectedDoctor.status === "pending" && (
-                <div className="flex flex-col-reverse gap-3 border-t border-[#EEF4F4] bg-[#F8FBFB] px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+                <div className="flex flex-col-reverse gap-3 border-t border-line/70 bg-surface/30 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
                   <Button
                     variant="destructive"
                     onClick={() => openConfirmation(selectedDoctor, "reject")}
@@ -650,7 +650,7 @@ export default function DoctorVerificationContent() {
             <AlertDialogDescription className="text-center">
               Are you sure you want to {isApprove ? "approve" : "reject"} the
               application of{" "}
-              <span className="font-semibold text-[#16303F]">
+              <span className="font-semibold text-ink">
                 {confirmation?.doctor.user?.name || "this doctor"}
               </span>
               ?
@@ -658,9 +658,9 @@ export default function DoctorVerificationContent() {
           </AlertDialogHeader>
 
           {confirmation?.doctor.bmdcNumber && (
-            <p className="rounded-xl border border-[#E2ECEC] bg-[#F6FAFA] p-3 text-center text-sm text-[#5C7482]">
+            <p className="rounded-xl border border-line bg-surface/60 p-3 text-center text-sm text-ink-soft">
               BMDC Number:{" "}
-              <span className="font-mono font-semibold text-[#16303F]">
+              <span className="font-mono font-semibold text-ink">
                 {confirmation.doctor.bmdcNumber}
               </span>
             </p>
@@ -713,15 +713,15 @@ function DoctorIdentity({
   return (
     <div className="flex min-w-0 items-center gap-3">
       <Avatar className="size-10 shrink-0 shadow-sm">
-        <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-xs font-semibold text-white">
+        <AvatarFallback className="bg-gradient-to-br from-ink to-brand text-xs font-semibold text-white">
           {getInitials(doctor.user?.name)}
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-semibold text-[#16303F]">
+        <p className="truncate text-[13px] font-semibold text-ink">
           {doctor.user?.name || "Unknown doctor"}
         </p>
-        <p className="truncate text-xs text-[#6B838E]">
+        <p className="truncate text-xs text-ink-muted">
           {doctor.user?.email || "No email available"}
         </p>
       </div>
@@ -739,13 +739,13 @@ function DetailItem({
   value?: string | number | null;
 }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-[#EEF4F4] bg-white p-3 transition-colors hover:border-[#2C706E]/25 hover:bg-[#F7FBFB]">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10 ring-inset">
+    <div className="flex gap-3 rounded-xl border border-line/70 bg-white p-3 transition-colors hover:border-brand/25 hover:bg-surface/50">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
         <Icon className="size-4" />
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-[#6B838E]">{label}</p>
-        <p className="mt-1 break-words text-sm font-medium text-[#16303F]">
+        <p className="text-xs text-ink-muted">{label}</p>
+        <p className="mt-1 break-words text-sm font-medium text-ink">
           {value || "Not provided"}
         </p>
       </div>

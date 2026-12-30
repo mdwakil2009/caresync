@@ -1,4 +1,4 @@
-import { cn } from "cn";
+﻿import { cn } from "cn";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
@@ -19,7 +19,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b [&_tr]:border-[#eaf1f1]", className)}
+      className={cn("[&_tr]:border-b [&_tr]:border-surface", className)}
       {...props}
     />
   );
@@ -40,7 +40,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t border-[#eaf1f1] bg-[#f8fbfb] font-medium [&>tr]:last:border-b-0",
+        "border-t border-surface bg-surface/30 font-medium [&>tr]:last:border-b-0",
         className
       )}
       {...props}
@@ -53,7 +53,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-[#eef4f4] transition-colors hover:bg-[#f7fbfb] data-[state=selected]:bg-[#eaf3f3]",
+        "border-b border-line/70 transition-colors hover:bg-surface/50 data-[state=selected]:bg-brand-soft",
         className
       )}
       {...props}
@@ -66,7 +66,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 whitespace-nowrap bg-[#f6fafa] px-4 text-left align-middle text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase first:pl-5 last:pr-5",
+        "h-11 whitespace-nowrap bg-surface/60 px-4 text-left align-middle text-[11px] font-semibold tracking-[0.07em] text-ink-muted uppercase first:pl-5 last:pr-5",
         className
       )}
       {...props}
@@ -79,7 +79,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-4 py-3.5 align-middle text-[13px] text-[#2b4453] first:pl-5 last:pr-5",
+        "px-4 py-3.5 align-middle text-[13px] text-ink-soft first:pl-5 last:pr-5",
         className
       )}
       {...props}

@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -160,7 +160,11 @@ export default function UsersContent() {
   }, [search, role, status]);
 
   useEffect(() => {
-    void loadUsers();
+    const timer = window.setTimeout(() => {
+      void loadUsers();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadUsers, reloadKey]);
 
   const refreshUsers = () => setReloadKey((previous) => previous + 1);
@@ -216,28 +220,28 @@ export default function UsersContent() {
 
   const statCards = [
     {
-      label: "Total users",
+      label: "Users shown",
       value: summary.total,
       icon: Users,
-      color: "bg-[#EAF3F3] text-[#2C706E] ring-[#2C706E]/10",
-      bar: "from-[#193F5B] to-[#378A88]",
+      color: "bg-brand-soft text-brand ring-brand/10",
+      bar: "from-ink to-brand",
     },
     {
-      label: "Patients",
+      label: "Patients shown",
       value: summary.patients,
       icon: UserRound,
       color: "bg-sky-50 text-sky-700 ring-sky-600/10",
       bar: "from-sky-600 to-sky-400",
     },
     {
-      label: "Operators",
+      label: "Operators shown",
       value: summary.operators,
       icon: BadgeCheck,
       color: "bg-violet-50 text-violet-700 ring-violet-600/10",
       bar: "from-violet-600 to-violet-400",
     },
     {
-      label: "Suspended",
+      label: "Suspended shown",
       value: summary.suspended,
       icon: ShieldX,
       color: "bg-rose-50 text-rose-700 ring-rose-600/10",
@@ -275,16 +279,16 @@ export default function UsersContent() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.04 }}
-              className="relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#E2ECEC] bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-colors hover:border-[#B9D8D6] sm:p-5"
+              className="relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-colors hover:border-line sm:p-5"
             >
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#5C7482] sm:text-[12.5px]">
+                <p className="text-xs font-medium text-ink-soft sm:text-[12.5px]">
                   {item.label}
                 </p>
                 {loading ? (
                   <Skeleton className="mt-2 h-7 w-12" />
                 ) : (
-                  <p className="mt-2 text-[1.5rem] leading-none font-bold tracking-tight text-[#16303F] tabular-nums sm:text-[1.75rem]">
+                  <p className="mt-2 text-[1.5rem] leading-none font-bold tracking-tight text-ink tabular-nums sm:text-[1.75rem]">
                     {item.value}
                   </p>
                 )}
@@ -317,11 +321,11 @@ export default function UsersContent() {
             </Badge>
           }
         >
-          <div className="space-y-3 border-b border-[#EEF4F4] px-4 py-4 sm:px-5">
+          <div className="space-y-3 border-b border-line/70 px-4 py-4 sm:px-5">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_155px_155px]">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#8AA0AA]"
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-muted"
                   aria-hidden="true"
                 />
                 <Input
@@ -398,7 +402,7 @@ export default function UsersContent() {
                     setRole("");
                     setStatus("");
                   }}
-                  className="text-xs font-semibold text-[#2C706E] transition-colors hover:text-[#193F5B]"
+                  className="text-xs font-semibold text-brand transition-colors hover:text-ink"
                 >
                   Clear all
                 </button>
@@ -424,8 +428,8 @@ export default function UsersContent() {
             {/* Desktop Table */}
             <div className="hidden overflow-x-auto cs-scroll md:block">
               <table className="w-full min-w-[680px] text-left">
-                <thead className="border-y border-[#EAF1F1] bg-[#F6FAFA]">
-                  <tr className="text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap text-[#647C87] uppercase">
+                <thead className="border-y border-surface bg-surface/60">
+                  <tr className="text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap text-ink-muted uppercase">
                     <th className="px-4 py-3.5 pl-5">User</th>
                     <th className="px-4 py-3.5">Role</th>
                     <th className="px-4 py-3.5">Status</th>
@@ -434,7 +438,7 @@ export default function UsersContent() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#EEF4F4]">
+                <tbody className="divide-y divide-line/70">
                   {loading ? (
                     Array.from({ length: 5 }).map((_, index) => (
                       <tr key={index}>
@@ -449,13 +453,13 @@ export default function UsersContent() {
                     <tr>
                       <td colSpan={5} className="px-4 py-12 text-center">
                         <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
-                          <span className="flex size-12 items-center justify-center rounded-2xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10 ring-inset">
+                          <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
                             <Users className="size-5" aria-hidden="true" />
                           </span>
-                          <p className="text-[13px] font-semibold text-[#16303F]">
+                          <p className="text-[13px] font-semibold text-ink">
                             No users found
                           </p>
-                          <p className="text-xs leading-relaxed text-[#6B838E]">
+                          <p className="text-xs leading-relaxed text-ink-muted">
                             Try another search or filter.
                           </p>
                         </div>
@@ -463,7 +467,7 @@ export default function UsersContent() {
                     </tr>
                   ) : (
                     users.map((user) => (
-                      <tr key={user.id} className="transition-colors hover:bg-[#F7FBFB]">
+                      <tr key={user.id} className="transition-colors hover:bg-surface/50">
                         <td className="px-4 py-3.5 pl-5">
                           <UserIdentity user={user} />
                         </td>
@@ -473,7 +477,7 @@ export default function UsersContent() {
                         <td className="px-4 py-3.5">
                           <AccountBadge status={user.status} />
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-[#6B838E] tabular-nums">
+                        <td className="px-4 py-3.5 text-xs text-ink-muted tabular-nums">
                           {formatDate(user.createdAt)}
                         </td>
                         <td className="px-4 py-3.5 pr-5 text-right">
@@ -500,7 +504,7 @@ export default function UsersContent() {
                 Array.from({ length: 4 }).map((_, index) => (
                   <div
                     key={index}
-                    className="space-y-2 rounded-2xl border border-[#EEF4F4] bg-white p-3.5"
+                    className="space-y-2 rounded-2xl border border-line/70 bg-white p-3.5"
                   >
                     <Skeleton className="h-10 w-full rounded-xl" />
                     <Skeleton className="h-4 w-2/3" />
@@ -517,7 +521,7 @@ export default function UsersContent() {
                 users.map((user) => (
                   <div
                     key={user.id}
-                    className="rounded-2xl border border-[#E2ECEC] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,48,63,0.03)]"
+                    className="rounded-2xl border border-line bg-white p-3.5 shadow-[0_1px_2px_rgba(22,48,63,0.03)]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <UserIdentity user={user} />
@@ -537,7 +541,7 @@ export default function UsersContent() {
                       <AccountBadge status={user.status} />
                     </div>
 
-                    <p className="mt-2.5 flex items-center gap-1.5 text-xs text-[#6B838E] tabular-nums">
+                    <p className="mt-2.5 flex items-center gap-1.5 text-xs text-ink-muted tabular-nums">
                       <CalendarDays className="size-3.5" />
                       Joined {formatDate(user.createdAt)}
                     </p>
@@ -560,7 +564,7 @@ export default function UsersContent() {
           <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto cs-scroll p-0 sm:max-w-lg">
             {selectedUser && (
               <>
-                <div className="border-b border-[#EEF4F4] bg-gradient-to-br from-[#F6FAFA] to-[#EAF3F3] p-5 sm:p-6">
+                <div className="border-b border-line/70 bg-gradient-to-br from-surface/60 to-brand-soft p-5 sm:p-6">
                   <DialogHeader className="pr-10">
                     <DialogTitle className="text-base font-bold">
                       User details
@@ -571,21 +575,21 @@ export default function UsersContent() {
                   </DialogHeader>
 
                   <div className="mt-4 flex items-center gap-3.5">
-                    <Avatar className="size-12 border-2 border-white shadow-sm ring-1 ring-[#2C706E]/10">
+                    <Avatar className="size-12 border-2 border-white shadow-sm ring-1 ring-brand/10">
                       <AvatarImage
                         src={selectedUser.image || undefined}
                         alt={selectedUser.name}
                       />
-                      <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-sm font-bold text-white">
+                      <AvatarFallback className="bg-gradient-to-br from-ink to-brand text-sm font-bold text-white">
                         {getInitials(selectedUser.name)}
                       </AvatarFallback>
                     </Avatar>
 
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold text-[#16303F]">
+                      <h3 className="truncate text-sm font-bold text-ink">
                         {selectedUser.name}
                       </h3>
-                      <p className="mt-0.5 break-all text-xs text-[#5C7482]">
+                      <p className="mt-0.5 break-all text-xs text-ink-soft">
                         {selectedUser.email}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -598,7 +602,7 @@ export default function UsersContent() {
 
                 <div className="space-y-4 p-5 sm:p-6">
                   <div>
-                    <h4 className="mb-2 text-[13px] font-semibold text-[#16303F]">
+                    <h4 className="mb-2 text-[13px] font-semibold text-ink">
                       Account information
                     </h4>
 
@@ -637,8 +641,8 @@ export default function UsersContent() {
                     </div>
                   )}
 
-                  <div className="border-t border-[#EEF4F4] pt-4">
-                    <h4 className="mb-3 text-[13px] font-semibold text-[#16303F]">
+                  <div className="border-t border-line/70 pt-4">
+                    <h4 className="mb-3 text-[13px] font-semibold text-ink">
                       Account management
                     </h4>
 
@@ -649,7 +653,7 @@ export default function UsersContent() {
                     ) : (
                       <div className="space-y-3.5">
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-semibold text-[#193F5B]">
+                          <label className="mb-1.5 block text-[13px] font-semibold text-ink">
                             Change role
                           </label>
 
@@ -675,7 +679,7 @@ export default function UsersContent() {
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-semibold text-[#193F5B]">
+                          <label className="mb-1.5 block text-[13px] font-semibold text-ink">
                             Account access
                           </label>
 
@@ -801,16 +805,16 @@ function UserIdentity({ user }: { user: AdminManagedUser }) {
     <div className="flex min-w-0 items-center gap-3">
       <Avatar className="size-10 shrink-0 shadow-sm">
         <AvatarImage src={user.image || undefined} alt={user.name} />
-        <AvatarFallback className="bg-gradient-to-br from-[#193F5B] to-[#2C706E] text-xs font-semibold text-white">
+        <AvatarFallback className="bg-gradient-to-br from-ink to-brand text-xs font-semibold text-white">
           {getInitials(user.name)}
         </AvatarFallback>
       </Avatar>
 
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-semibold text-[#16303F]">
+        <p className="truncate text-[13px] font-semibold text-ink">
           {user.name}
         </p>
-        <p className="mt-0.5 max-w-52 truncate text-xs text-[#6B838E]">
+        <p className="mt-0.5 max-w-52 truncate text-xs text-ink-muted">
           {user.email}
         </p>
       </div>
@@ -850,14 +854,14 @@ function DetailItem({
   value: string;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[#EEF4F4] bg-[#F7FBFB] p-3">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10 ring-inset">
+    <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-line/70 bg-surface/50 p-3">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
         <Icon className="size-4" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-[11px] font-medium text-[#6B838E]">{label}</p>
-        <p className="mt-0.5 break-all text-xs font-semibold text-[#16303F]">
+        <p className="text-[11px] font-medium text-ink-muted">{label}</p>
+        <p className="mt-0.5 break-all text-xs font-semibold text-ink">
           {value}
         </p>
       </div>

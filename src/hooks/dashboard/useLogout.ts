@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { notify } from "@/lib/toast";
 import { signOut } from "@/lib/auth-client";
 
 /** Central logout flow for the dashboard (button, dropdown, sheet). */
@@ -22,14 +22,14 @@ export function useLogout() {
         throw new Error(error.message || "Logout failed.");
       }
 
-      toast.success("Logged out successfully.");
+      notify.success("Logged out successfully.");
       router.replace("/login");
       router.refresh();
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Logout failed. Please try again.";
 
-      toast.error(message);
+      notify.error(message);
     } finally {
       setIsLoggingOut(false);
     }

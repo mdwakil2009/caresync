@@ -3,6 +3,7 @@
 
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 
 import type {
   AppointmentActionResult,
@@ -60,6 +61,7 @@ export async function getDoctors(filters: DoctorFilters = {}) {
       limit: data.limit || 9,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Doctors Error:", error);
 
     return {
@@ -105,6 +107,7 @@ export async function getOwnDoctorSlots() {
       count: data.count || 0,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Own Doctor Slots Error:", error);
 
     return {
@@ -155,6 +158,7 @@ export async function createDoctorSlot(input: {
       slot: data.slot,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Create Doctor Slot Error:", error);
 
     return {
@@ -208,6 +212,7 @@ export async function updateDoctorSlot(
       message: data.message || "Slot updated successfully.",
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Update Doctor Slot Error:", error);
 
     return {
@@ -250,6 +255,7 @@ export async function deleteDoctorSlot(slotId: string) {
       message: data.message || "Slot deleted successfully.",
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Delete Doctor Slot Error:", error);
 
     return {
@@ -284,6 +290,7 @@ export async function getDoctorById(doctorId: string) {
       doctor: data.doctor,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Doctor Details Error:", error);
 
     return {
@@ -319,6 +326,7 @@ export async function getDoctorAvailableSlots(doctorId: string) {
       slots: data.slots || [],
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Doctor Available Slots Error:", error);
 
     return {
@@ -372,6 +380,7 @@ export async function createPatientAppointment(
       appointment: data.data,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Create Patient Appointment Error:", error);
 
     return {
@@ -403,6 +412,7 @@ export async function getSlotById(slotId: string) {
       slot: data.slot,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Slot Details Error:", error);
 
     return {
@@ -448,6 +458,7 @@ export async function createStripeCheckout(appointmentId: string) {
       checkoutUrl: data.checkoutUrl,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Create Stripe Checkout Error:", error);
 
     return {
@@ -618,6 +629,7 @@ export async function createAppointmentCheckout(
         "We couldn't start secure payment. Please try again.",
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Create Appointment Checkout Error:", error);
 
     if (appointmentId) {
@@ -723,6 +735,7 @@ export async function getCheckoutAppointment(
         "We couldn't find a booking linked to this payment reference.",
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Checkout Appointment Error:", error);
 
     return {
@@ -809,6 +822,7 @@ export async function cancelPatientAppointment(
       doctor: data?.doctor ?? data?.appointment?.doctor ?? null,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Cancel Patient Appointment Error:", error);
 
     return {
@@ -862,6 +876,7 @@ export async function getMyAppointments(): Promise<{
         data?.message || "We couldn't load your appointments right now.",
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get My Appointments Error:", error);
 
     return {
@@ -935,6 +950,7 @@ export async function getMyPaymentHistory(): Promise<{
       message: data?.message || "We couldn't load your payment history.",
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get My Payment History Error:", error);
 
     return {
@@ -978,6 +994,7 @@ export async function getMyPatients() {
       count: data.data?.length || 0,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get My Patients Error:", error);
 
     return {
@@ -991,6 +1008,57 @@ export async function getMyPatients() {
     };
   }
 }
+// Operator: mark a confirmed appointment as completed
+export async function markAppointmentCompleted(appointmentId: string) {
+  try {
+    const tokenData = await auth.api.getToken({
+      headers: await headers(),
+    });
+
+    if (!tokenData?.token) {
+      return {
+        success: false,
+        message: "Authentication token not found. Please login again.",
+      };
+    }
+
+    const response = await fetch(
+      `${BASE_URL}/api/appointments/${encodeURIComponent(appointmentId)}/complete`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${tokenData.token}`,
+        },
+        cache: "no-store",
+      },
+    );
+
+    const data = await readJsonSafely<{ success?: boolean; message?: string }>(
+      response,
+    );
+
+    if (!response.ok || !data?.success) {
+      return {
+        success: false,
+        message: data?.message || "Failed to complete appointment.",
+      };
+    }
+
+    return {
+      success: true,
+      message: data.message || "Appointment marked as completed.",
+    };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Mark Appointment Completed Error:", error);
+
+    return {
+      success: false,
+      message: "Failed to complete appointment. Please try again.",
+    };
+  }
+}
+
 // Get logged-in doctor's earnings and analytics
 export async function getOperatorAnalytics() {
   try {
@@ -1018,6 +1086,7 @@ export async function getOperatorAnalytics() {
       message?: string;
       data?: {
         totalAppointments: number;
+        completedAppointments?: number;
         totalRevenue: number;
         monthlyAppointments: {
           year: number;
@@ -1035,17 +1104,20 @@ export async function getOperatorAnalytics() {
       success: true,
       analytics: data.data || {
         totalAppointments: 0,
+        completedAppointments: 0,
         totalRevenue: 0,
         monthlyAppointments: [],
       },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Operator Analytics Error:", error);
 
     return {
       success: false,
       analytics: {
         totalAppointments: 0,
+        completedAppointments: 0,
         totalRevenue: 0,
         monthlyAppointments: [],
       },

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -97,20 +97,20 @@ const SLOT_STATE_META: Record<
   available: {
     label: "Available",
     icon: CircleCheck,
-    dot: "bg-[#5B45D6]",
-    card: "border-[#1F1A3D]/12 bg-white text-[#1F1A3D] hover:border-[#5B45D6] hover:bg-[#F4F2FF]",
+    dot: "bg-brand-dark",
+    card: "border-ink/12 bg-white text-ink hover:border-brand-dark hover:bg-surface dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800",
   },
   booked: {
     label: "Booked",
     icon: CircleSlash,
     dot: "bg-red-500",
-    card: "cursor-not-allowed border-red-200 bg-red-50/60 text-slate-500",
+    card: "cursor-not-allowed border-red-200 bg-red-50/60 text-slate-500 dark:border-red-900 dark:bg-red-950/30 dark:text-slate-400",
   },
   unavailable: {
     label: "Unavailable",
     icon: Ban,
     dot: "bg-slate-400",
-    card: "cursor-not-allowed border-dashed border-slate-300 bg-slate-100/70 text-slate-500",
+    card: "cursor-not-allowed border-dashed border-slate-300 bg-slate-100/70 text-slate-500 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400",
   },
 };
 
@@ -162,20 +162,20 @@ function validateBookingFields(values: {
 }
 
 const inputClassName = (invalid: boolean) =>
-  `w-full rounded-xl border bg-white px-3 py-2 text-base text-[#1F1A3D] transition placeholder:text-[#9491A8] focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 sm:text-sm ${
+  `w-full rounded-xl border bg-white px-3 py-2 text-base text-ink dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-800 transition placeholder:text-ink-muted/70 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 sm:text-sm ${
     invalid
       ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-      : "border-[#1F1A3D]/15 focus:border-[#5B45D6] focus:ring-[#5B45D6]/15"
+      : "border-ink/15 focus:border-brand-dark focus:ring-brand-dark/15"
   }`;
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B45D6] focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2";
 
-const labelClassName = "block text-xs font-bold text-[#1F1A3D]";
+const labelClassName = "block text-xs font-bold text-ink dark:text-slate-100";
 
-const primaryButton = `inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#FF7A59] px-4 py-2 text-sm font-bold text-[#1F1A3D] transition hover:bg-[#FF8F73] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 ${focusRing}`;
+const primaryButton = `inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-dark px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 ${focusRing}`;
 
-const backButton = `inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-[#1F1A3D]/15 px-4 text-sm font-bold hover:border-[#5B45D6] disabled:opacity-50 ${focusRing}`;
+const backButton = `inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-ink/15 px-4 text-sm font-bold hover:border-brand-dark dark:border-slate-600 disabled:opacity-50 ${focusRing}`;
 
 export default function DoctorBookingPanel({
   doctor,
@@ -221,6 +221,20 @@ export default function DoctorBookingPanel({
 
     return () => window.clearInterval(timer);
   }, []);
+
+  // Coming back from Stripe with the Back button can restore this page from
+  // cache with the pay button still locked, so unlock it.
+  useEffect(() => {
+    const unlock = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      submittingRef.current = false;
+      setSubmitting(false);
+      router.refresh();
+    };
+
+    window.addEventListener("pageshow", unlock);
+    return () => window.removeEventListener("pageshow", unlock);
+  }, [router]);
 
   const slotEntries = useMemo<SlotEntry[]>(
     () =>
@@ -357,6 +371,12 @@ export default function DoctorBookingPanel({
     event.preventDefault();
 
     if (submittingRef.current) return;
+
+    // Pressing Enter in a field must not skip the review step and start payment.
+    if (shownStep !== 3) {
+      if (shownStep === 2) continueFromDetails();
+      return;
+    }
 
     setSubmitAttempted(true);
     setError(null);
@@ -506,47 +526,30 @@ export default function DoctorBookingPanel({
       ref={sectionRef}
       tabIndex={-1}
       aria-labelledby="booking-heading"
-      className="grid scroll-mt-24 overflow-hidden rounded-[1.75rem] border border-[#1F1A3D]/10 bg-white text-[#1F1A3D] shadow-[0_30px_70px_-50px_rgba(31,26,61,0.7)] focus:outline-none md:grid-cols-[240px_minmax(0,1fr)]"
+      className="scroll-mt-24 overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white text-ink shadow-2xl shadow-teal-900/10 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
     >
-      {/* Side rail: progress and what has been chosen so far */}
-      <div className="bg-[#1F1A3D] p-4 text-white md:p-6">
-        <h2 id="booking-heading" className="text-base font-extrabold tracking-tight md:text-lg">
+      <div className="border-b border-slate-100 p-4 sm:p-6 dark:border-slate-800">
+        <h2 id="booking-heading" className="text-lg font-extrabold tracking-tight">
           Book an appointment
         </h2>
 
-        <ol aria-label="Booking progress" className="mt-3 grid grid-cols-3 gap-2 md:mt-6 md:block">
+        <ol aria-label="Booking progress" className="mt-4 grid grid-cols-3 gap-2">
           {rail.map((item, index) => {
             const done = shownStep > index + 1;
             const current = shownStep === index + 1;
 
             return (
-              <li
-                key={item.label}
-                aria-current={current ? "step" : undefined}
-                className="relative flex min-w-0 flex-col items-center gap-1.5 text-center md:flex-row md:items-start md:gap-3 md:pb-7 md:text-left md:last:pb-0"
-              >
-                {index < rail.length - 1 && (
-                  <span aria-hidden="true" className={`absolute top-8 bottom-0 left-4 hidden w-px md:block ${done ? "bg-[#FF7A59]" : "bg-white/20"}`} />
-                )}
-                <span
-                  className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
-                    current
-                      ? "bg-[#FF7A59] text-[#1F1A3D] ring-4 ring-[#FF7A59]/25"
-                      : done
-                        ? "bg-white text-[#1F1A3D]"
-                        : "border border-white/30 text-white/70"
-                  }`}
-                >
-                  {done ? <Check size={15} aria-hidden="true" /> : index + 1}
+              <li key={item.label} aria-current={current ? "step" : undefined} className="min-w-0">
+                <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <span className={`block h-full rounded-full bg-teal-600 transition-all duration-500 ${done || current ? "w-full" : "w-0"}`} />
                 </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold">
-                    {item.label}
-                    {done && <span className="sr-only"> completed</span>}
-                  </span>
-                  <span className="hidden text-[11px] break-words text-white/60 md:block">
-                    {item.value}
-                  </span>
+                <span className="mt-2 flex items-center gap-1.5 text-xs font-bold">
+                  {done ? <Check size={13} aria-hidden="true" className="text-teal-600" /> : <span>{index + 1}.</span>}
+                  {item.label}
+                  {done && <span className="sr-only"> completed</span>}
+                </span>
+                <span className="hidden truncate text-[11px] text-ink-soft dark:text-slate-400 sm:block dark:text-slate-400">
+                  {item.value}
                 </span>
               </li>
             );
@@ -556,7 +559,7 @@ export default function DoctorBookingPanel({
 
       <form onSubmit={handleSubmit} noValidate className="min-w-0 p-4 sm:p-6">
         {error && (
-          <div role="alert" className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 font-medium text-red-700">
+          <div role="alert" className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
             <AlertCircle size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
             <span>{error}</span>
           </div>
@@ -565,21 +568,21 @@ export default function DoctorBookingPanel({
         {/* STEP 1: date swiper and times */}
         <div hidden={shownStep !== 1}>
           {slotsFailed ? (
-            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center">
+            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center dark:border-red-900 dark:bg-red-950/40">
               <h3 className="text-sm font-bold">Unable to load appointment slots</h3>
-              <p className="mt-1 text-xs text-[#6B6880]">
+              <p className="mt-1 text-xs text-ink-soft dark:text-slate-400">
                 We couldn&apos;t fetch this doctor&apos;s availability. Please try again.
               </p>
-              <button type="button" onClick={refreshSlots} disabled={isRefreshing} className={`${backButton} mt-3 bg-white`}>
+              <button type="button" onClick={refreshSlots} disabled={isRefreshing} className={`${backButton} mt-3 bg-white dark:bg-slate-900`}>
                 <RefreshCw size={14} aria-hidden="true" className={isRefreshing ? "animate-spin" : undefined} />
                 {isRefreshing ? "Reloading…" : "Try Again"}
               </button>
             </div>
           ) : !activeDay ? (
-            <div className="rounded-2xl border border-dashed border-[#5B45D6]/40 px-4 py-8 text-center">
-              <CalendarDays size={24} aria-hidden="true" className="mx-auto text-[#5B45D6]" />
+            <div className="rounded-2xl border border-dashed border-brand-dark/40 px-4 py-8 text-center">
+              <CalendarDays size={24} aria-hidden="true" className="mx-auto text-brand-dark" />
               <h3 className="mt-2 text-sm font-bold">No appointment slots yet</h3>
-              <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[#6B6880]">
+              <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-ink-soft dark:text-slate-400">
                 This doctor hasn&apos;t published any consultation slots. Please check
                 back soon or explore other specialists.
               </p>
@@ -606,7 +609,7 @@ export default function DoctorBookingPanel({
                   aria-label="Previous date"
                   disabled={dayIndex <= 0}
                   onClick={() => setPickedDate(slotDays[dayIndex - 1].date)}
-                  className={`hidden size-9 shrink-0 items-center justify-center rounded-full border border-[#1F1A3D]/15 hover:border-[#5B45D6] disabled:opacity-30 sm:flex ${focusRing}`}
+                  className={`hidden size-9 shrink-0 items-center justify-center rounded-full border border-ink/15 hover:border-brand-dark disabled:opacity-30 sm:flex ${focusRing}`}
                 >
                   <ChevronLeft size={16} aria-hidden="true" />
                 </button>
@@ -631,16 +634,16 @@ export default function DoctorBookingPanel({
                         onClick={() => setPickedDate(day.date)}
                         className={`flex shrink-0 snap-start items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 text-left transition ${focusRing} ${
                           active
-                            ? "border-[#1F1A3D] bg-[#1F1A3D] text-white"
-                            : "border-[#1F1A3D]/12 hover:border-[#5B45D6]"
+                            ? "border-ink bg-ink text-white dark:border-teal-700 dark:bg-teal-800"
+                            : "border-ink/12 hover:border-brand-dark dark:border-slate-700"
                         }`}
                       >
                         <span
                           className={`flex size-10 items-center justify-center rounded-full text-base font-extrabold ${
                             active
-                              ? "bg-[#FF7A59] text-[#1F1A3D]"
+                              ? "bg-white text-ink"
                               : open
-                                ? "bg-[#EDEAFF] text-[#5B45D6]"
+                                ? "bg-brand-soft text-brand-dark"
                                 : "bg-slate-100 text-slate-500"
                           }`}
                         >
@@ -651,7 +654,7 @@ export default function DoctorBookingPanel({
                             {formatSlotDate(day.date, { weekday: "short" })},{" "}
                             {formatSlotDate(day.date, { month: "short" })}
                           </span>
-                          <span className={`block text-[10px] font-semibold ${active ? "text-white/70" : "text-[#6B6880]"}`}>
+                          <span className={`block text-[10px] font-semibold ${active ? "text-white/70" : "text-ink-soft dark:text-slate-400"}`}>
                             {open ? `${day.availableCount} open` : "Full"}
                           </span>
                         </span>
@@ -665,7 +668,7 @@ export default function DoctorBookingPanel({
                   aria-label="Next date"
                   disabled={dayIndex >= slotDays.length - 1}
                   onClick={() => setPickedDate(slotDays[dayIndex + 1].date)}
-                  className={`hidden size-9 shrink-0 items-center justify-center rounded-full border border-[#1F1A3D]/15 hover:border-[#5B45D6] disabled:opacity-30 sm:flex ${focusRing}`}
+                  className={`hidden size-9 shrink-0 items-center justify-center rounded-full border border-ink/15 hover:border-brand-dark disabled:opacity-30 sm:flex ${focusRing}`}
                 >
                   <ChevronRight size={16} aria-hidden="true" />
                 </button>
@@ -673,10 +676,10 @@ export default function DoctorBookingPanel({
 
               {/* Message about the chosen day */}
               <div role="status" className="flex items-start gap-2">
-                <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1F1A3D] text-white">
+                <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-white">
                   <MessageCircle size={15} />
                 </span>
-                <div className="rounded-2xl rounded-tl-sm border border-[#FF7A59]/30 bg-[#FFF1EC] px-3 py-2 text-xs leading-5">
+                <div className="rounded-2xl rounded-tl-sm border border-teal-200 bg-teal-50 dark:border-teal-900 dark:bg-teal-950/40 px-3 py-2 text-xs leading-5">
                   {firstOpenTime ? (
                     <>
                       <strong>{shortDate(activeDay.date)}</strong> has{" "}
@@ -691,7 +694,7 @@ export default function DoctorBookingPanel({
                         <button
                           type="button"
                           onClick={() => setPickedDate(nextOpenDay.date)}
-                          className={`ml-1 rounded font-bold text-[#5B45D6] underline ${focusRing}`}
+                          className={`ml-1 rounded font-bold text-brand-dark underline ${focusRing}`}
                         >
                           See {shortDate(nextOpenDay.date)}
                         </button>
@@ -701,7 +704,7 @@ export default function DoctorBookingPanel({
                 </div>
               </div>
 
-              <div role="group" aria-label="Appointment times" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              <div role="group" aria-label="Appointment times" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {activeDay.entries.map((entry) => (
                   <SlotOption
                     key={entry.slot._id}
@@ -713,7 +716,7 @@ export default function DoctorBookingPanel({
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#6B6880]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-ink-soft dark:text-slate-400">
                 <ul className="flex flex-wrap gap-x-3">
                   {(["available", "booked", "unavailable"] as const).map((state) => (
                     <li key={state} className="inline-flex items-center gap-1">
@@ -726,7 +729,7 @@ export default function DoctorBookingPanel({
                   type="button"
                   onClick={refreshSlots}
                   disabled={isRefreshing || submitting}
-                  className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2 font-bold text-[#5B45D6] disabled:opacity-60 ${focusRing}`}
+                  className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2 font-bold text-brand-dark disabled:opacity-60 ${focusRing}`}
                 >
                   <RefreshCw size={12} aria-hidden="true" className={isRefreshing ? "animate-spin" : undefined} />
                   {isRefreshing ? "Refreshing…" : "Refresh"}
@@ -751,23 +754,23 @@ export default function DoctorBookingPanel({
         {/* STEP 2: patient details */}
         <div hidden={shownStep !== 2} className="space-y-3">
           {!viewer.isAuthenticated ? (
-            <div className="rounded-2xl bg-[#F4F2FF] p-4">
+            <div className="rounded-2xl bg-surface p-4 dark:bg-slate-800/60">
               <h3 className="text-sm font-bold">Sign in to book</h3>
-              <p className="mt-1 text-xs leading-5 text-[#6B6880]">
+              <p className="mt-1 text-xs leading-5 text-ink-soft dark:text-slate-400">
                 You can browse available slots without an account. Sign in with a
                 patient account to enter your details and continue to secure payment.
               </p>
-              <Link href="/login" className={`mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#5B45D6] px-4 text-xs font-bold text-white ${focusRing}`}>
+              <Link href="/login" className={`mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-dark px-4 text-xs font-bold text-white ${focusRing}`}>
                 <LogIn size={14} aria-hidden="true" />
                 Sign In
               </Link>
             </div>
           ) : !viewer.isPatient ? (
-            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
               <ShieldAlert size={18} aria-hidden="true" className="shrink-0 text-amber-700" />
               <div>
                 <h3 className="text-sm font-bold">Only patient accounts can book appointments</h3>
-                <p className="mt-1 text-xs leading-5 text-amber-800">
+                <p className="mt-1 text-xs leading-5 text-amber-800 dark:text-amber-200">
                   You&apos;re signed in with a staff account. Switch to a patient
                   account to reserve and pay for a consultation.
                 </p>
@@ -781,7 +784,7 @@ export default function DoctorBookingPanel({
                     Patient Name <span aria-hidden="true" className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <UserRound size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#6B6880]" />
+                    <UserRound size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft dark:text-slate-400" />
                     <input
                       id={FIELD_IDS.patientName}
                       name="patientName"
@@ -809,7 +812,7 @@ export default function DoctorBookingPanel({
                     Patient Phone Number <span aria-hidden="true" className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Phone size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#6B6880]" />
+                    <Phone size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft dark:text-slate-400" />
                     <input
                       id={FIELD_IDS.phone}
                       name="phone"
@@ -839,10 +842,10 @@ export default function DoctorBookingPanel({
                     Primary Symptoms / Reason for Visit{" "}
                     <span aria-hidden="true" className="text-red-500">*</span>
                   </label>
-                  <span className="text-[11px] tabular-nums text-[#6B6880]">{symptoms.length}/2000</span>
+                  <span className="text-[11px] tabular-nums text-ink-soft dark:text-slate-400">{symptoms.length}/2000</span>
                 </div>
                 <div className="relative">
-                  <FileText size={16} aria-hidden="true" className="pointer-events-none absolute top-3 left-3 text-[#6B6880]" />
+                  <FileText size={16} aria-hidden="true" className="pointer-events-none absolute top-3 left-3 text-ink-soft dark:text-slate-400" />
                   <textarea
                     id={FIELD_IDS.description}
                     name="description"
@@ -868,9 +871,9 @@ export default function DoctorBookingPanel({
                 <div className="mb-1 flex items-center justify-between gap-2">
                   <label htmlFor={FIELD_IDS.medicalHistory} className={labelClassName}>
                     Relevant Medical History{" "}
-                    <span className="font-medium text-[#6B6880]">(optional)</span>
+                    <span className="font-medium text-ink-soft dark:text-slate-400">(optional)</span>
                   </label>
-                  <span className="text-[11px] tabular-nums text-[#6B6880]">{medicalHistory.length}/1000</span>
+                  <span className="text-[11px] tabular-nums text-ink-soft dark:text-slate-400">{medicalHistory.length}/1000</span>
                 </div>
                 <textarea
                   id={FIELD_IDS.medicalHistory}
@@ -907,7 +910,7 @@ export default function DoctorBookingPanel({
 
         {/* STEP 3: review and pay */}
         <div hidden={shownStep !== 3} className="space-y-3">
-          <div className="rounded-2xl bg-[#F4F2FF] p-4">
+          <div className="rounded-2xl bg-surface p-4 dark:bg-slate-800/60">
             <dl className="space-y-1.5 text-xs">
               <SummaryRow label="Doctor" value={doctorName} />
               <SummaryRow label="Date" value={selectedSlot ? formatAppointmentDate(selectedSlot.date) : "Select a slot"} />
@@ -916,7 +919,7 @@ export default function DoctorBookingPanel({
               <SummaryRow label="Consultation fee" value={selectedSlot ? formatCurrency(selectedSlot.fee) : "—"} />
               {canEnterDetails && <SummaryRow label="Patient" value={patientName.trim() || "—"} />}
             </dl>
-            <p className="mt-3 flex items-baseline justify-between border-t border-dashed border-[#1F1A3D]/20 pt-3">
+            <p className="mt-3 flex items-baseline justify-between border-t border-dashed border-ink/20 pt-3">
               <span className="text-sm font-bold">Total payable</span>
               <span className="text-2xl font-extrabold tabular-nums">
                 {selectedSlot ? formatCurrency(selectedSlot.fee) : "—"}
@@ -956,8 +959,8 @@ export default function DoctorBookingPanel({
             )}
           </div>
 
-          <p className="flex items-start gap-2 text-[11px] leading-5 text-[#6B6880]">
-            <ShieldCheck size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-[#5B45D6]" />
+          <p className="flex items-start gap-2 text-[11px] leading-5 text-ink-soft dark:text-slate-400">
+            <ShieldCheck size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-brand-dark" />
             You&apos;ll pay on Stripe&apos;s secure checkout. CareSync never stores your
             card details, and your appointment is confirmed only after your payment
             is verified.
@@ -970,7 +973,7 @@ export default function DoctorBookingPanel({
 
 function Notice({ children, live = false }: { children: ReactNode; live?: boolean }) {
   return (
-    <div role="status" aria-live={live ? "polite" : undefined} className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+    <div role="status" aria-live={live ? "polite" : undefined} className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:text-amber-200">
       <AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
       <span>{children}</span>
     </div>
@@ -989,7 +992,7 @@ function FieldError({ id, message }: { id: string; message: string }) {
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <dt className="shrink-0 text-[#6B6880]">{label}</dt>
+      <dt className="shrink-0 text-ink-soft dark:text-slate-400">{label}</dt>
       <dd className="min-w-0 text-right font-bold break-words">{value}</dd>
     </div>
   );
@@ -1030,14 +1033,14 @@ function SlotOption({
       onClick={() => onSelect(slot._id)}
       className={`min-w-0 rounded-xl border px-2.5 py-2 text-left transition ${focusRing} ${
         isSelected
-          ? "border-[#1F1A3D] bg-[#1F1A3D] text-white"
+          ? "border-ink bg-ink text-white dark:border-teal-700 dark:bg-teal-800"
           : meta.card
       }`}
     >
       <span className="flex items-center justify-between gap-1">
         <span className="text-sm font-extrabold tabular-nums">{startLabel}</span>
         {isSelected ? (
-          <CheckCircle2 size={14} aria-hidden="true" className="text-[#FF9C82]" />
+          <CheckCircle2 size={14} aria-hidden="true" className="text-teal-300" />
         ) : (
           <StateIcon size={13} aria-hidden="true" className="opacity-60" />
         )}
@@ -1056,5 +1059,43 @@ function SlotOption({
       </span>
       {!isAvailable && <span className="block text-[10px] font-bold">{meta.label}</span>}
     </button>
+  );
+}
+
+export function MobileBookingBar({
+  feeLabel,
+  nextSlotLabel,
+}: {
+  feeLabel: string;
+  nextSlotLabel: string;
+}) {
+  const [bookingInView, setBookingInView] = useState(false);
+
+  // Step aside while the booking panel is on screen so it never covers it.
+  useEffect(() => {
+    const target = document.getElementById("booking");
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setBookingInView(entry.isIntersecting),
+      { rootMargin: "0px 0px -35% 0px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
+  if (bookingInView) return null;
+
+  return (
+    <div className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl bg-ink p-2 pl-4 text-white shadow-2xl ring-1 ring-white/10 lg:hidden">
+      <div className="min-w-0">
+        <p className="text-base font-extrabold">{feeLabel}</p>
+        <p className="truncate text-[11px] text-white/70">Next: {nextSlotLabel}</p>
+      </div>
+      <a href="#booking" className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-teal-300 px-5 text-sm font-bold text-ink ${focusRing}`}>
+        <CalendarDays className="size-4" aria-hidden="true" />
+        Book Now
+      </a>
+    </div>
   );
 }

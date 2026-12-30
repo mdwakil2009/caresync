@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
@@ -112,10 +112,10 @@ function Person({
         {getInitials(name)}
       </span>
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-semibold text-[#16303F]">
+        <p className="truncate text-[13px] font-semibold text-ink">
           {name || "Not available"}
         </p>
-        <p className="max-w-44 truncate text-xs text-[#8AA0AA]">{detail}</p>
+        <p className="max-w-44 truncate text-xs text-ink-muted">{detail}</p>
       </div>
     </div>
   );
@@ -166,10 +166,10 @@ function StatCard({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`h-full w-full cursor-pointer rounded-2xl border bg-white p-4 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#16303F]/5 focus-visible:ring-2 focus-visible:ring-[#2C706E] focus-visible:outline-none ${
+      className={`h-full w-full cursor-pointer rounded-2xl border bg-white p-4 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-ink/5 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
         active
-          ? "border-[#2C706E] ring-4 ring-[#2C706E]/10"
-          : "border-[#E2ECEC]"
+          ? "border-brand ring-4 ring-brand/10"
+          : "border-line"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
@@ -181,13 +181,13 @@ function StatCard({
         {loading ? (
           <Skeleton className="h-7 w-10 rounded-lg" />
         ) : (
-          <span className="text-2xl font-bold text-[#16303F] tabular-nums">
+          <span className="text-2xl font-bold text-ink tabular-nums">
             {value}
           </span>
         )}
       </div>
-      <p className="mt-3 text-xs font-medium text-[#6B838E]">{label}</p>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#EEF4F4]">
+      <p className="mt-3 text-xs font-medium text-ink-muted">{label}</p>
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-line/70">
         <motion.div
           className={`h-full rounded-full ${bar}`}
           initial={{ width: 0 }}
@@ -209,16 +209,16 @@ function DetailItem({
   value: string;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[#EEF4F4] bg-[#F6FAFA] p-3">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#2C706E] ring-1 ring-[#2C706E]/10">
+    <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-line/70 bg-surface/60 p-3">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand ring-1 ring-brand/10">
         <Icon className="size-4" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8AA0AA]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
           {label}
         </p>
-        <p className="mt-0.5 break-all text-[13px] font-semibold text-[#16303F]">
+        <p className="mt-0.5 break-all text-[13px] font-semibold text-ink">
           {value || "Not available"}
         </p>
       </div>
@@ -272,7 +272,11 @@ export default function AdminAppointmentsPage() {
   }, []);
 
   useEffect(() => {
-    void loadAppointments();
+    const timer = window.setTimeout(() => {
+      void loadAppointments();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadAppointments, reloadKey]);
 
   const refreshAppointments = () => {
@@ -331,10 +335,10 @@ export default function AdminAppointmentsPage() {
     {
       label: "Total appointments",
       filter: "",
-      bar: "bg-[#2C706E]",
+      bar: "bg-brand",
       value: summary.total,
       icon: CalendarDays,
-      color: "bg-[#EAF3F3] text-[#2C706E] ring-[#2C706E]/10",
+      color: "bg-brand-soft text-brand ring-brand/10",
     },
     {
       label: "Pending",
@@ -377,7 +381,7 @@ export default function AdminAppointmentsPage() {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#16303F] via-[#193F5B] to-[#2C706E] p-5 text-white shadow-xl shadow-[#16303F]/15 sm:p-6"
+          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-ink to-brand p-5 text-white shadow-xl shadow-ink/15 sm:p-6"
         >
           <motion.div
             aria-hidden
@@ -389,7 +393,7 @@ export default function AdminAppointmentsPage() {
 
           <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-[10px] font-semibold tracking-[0.18em] text-[#B9D8D6] uppercase">
+              <p className="text-[10px] font-semibold tracking-[0.18em] text-line uppercase">
                 Platform administration
               </p>
               <h1 className="mt-1.5 text-2xl font-bold tracking-tight">
@@ -466,13 +470,13 @@ export default function AdminAppointmentsPage() {
 
         {/* Appointment Directory */}
         <section className="cs-card overflow-hidden rounded-2xl">
-          <div className="space-y-4 border-b border-[#EEF4F4] px-4 py-5 sm:px-6">
+          <div className="space-y-4 border-b border-line/70 px-4 py-5 sm:px-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-[15px] font-semibold tracking-tight text-[#16303F]">
+                <h2 className="text-[15px] font-semibold tracking-tight text-ink">
                   Appointment directory
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B838E]">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Review patient bookings, doctors and appointment schedules.
                 </p>
               </div>
@@ -486,13 +490,13 @@ export default function AdminAppointmentsPage() {
 
             {/* Search */}
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#8AA0AA]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-muted" />
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search patient, doctor or booking ID..."
                 aria-label="Search appointments"
-                className="h-10 rounded-xl border-[#E2ECEC] bg-[#F6FAFA] pl-10 text-sm focus-visible:border-[#2C706E] focus-visible:ring-[#2C706E]/15"
+                className="h-10 rounded-xl border-line bg-surface/60 pl-10 text-sm focus-visible:border-brand focus-visible:ring-brand/15"
               />
             </div>
 
@@ -506,7 +510,7 @@ export default function AdminAppointmentsPage() {
                       type="button"
                       onClick={() => setQuery("")}
                       aria-label="Clear search"
-                      className="ml-0.5 rounded-full p-0.5 text-[#6B838E] transition-colors hover:bg-white hover:text-[#193F5B]"
+                      className="ml-0.5 rounded-full p-0.5 text-ink-muted transition-colors hover:bg-white hover:text-ink"
                     >
                       <X className="size-3" />
                     </button>
@@ -520,7 +524,7 @@ export default function AdminAppointmentsPage() {
                       type="button"
                       onClick={() => setStatus("")}
                       aria-label="Clear status filter"
-                      className="ml-0.5 rounded-full p-0.5 text-[#6B838E] transition-colors hover:bg-white hover:text-[#193F5B]"
+                      className="ml-0.5 rounded-full p-0.5 text-ink-muted transition-colors hover:bg-white hover:text-ink"
                     >
                       <X className="size-3" />
                     </button>
@@ -530,7 +534,7 @@ export default function AdminAppointmentsPage() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs font-semibold text-[#2C706E] transition hover:text-[#193F5B]"
+                  className="text-xs font-semibold text-brand transition hover:text-ink"
                 >
                   Clear all
                 </button>
@@ -542,8 +546,8 @@ export default function AdminAppointmentsPage() {
             {/* Desktop Table */}
             <div className="cs-scroll hidden overflow-x-auto md:block">
               <table className="w-full min-w-[900px] border-collapse text-left">
-                <thead className="border-b border-[#EAF1F1] bg-[#F6FAFA]">
-                  <tr className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#647C87]">
+                <thead className="border-b border-surface bg-surface/60">
+                  <tr className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted">
                     <th className="px-4 py-3.5">Booking reference</th>
                     <th className="px-4 py-3.5">Patient</th>
                     <th className="px-4 py-3.5">Doctor</th>
@@ -554,7 +558,7 @@ export default function AdminAppointmentsPage() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#EEF4F4]">
+                <tbody className="divide-y divide-line/70">
                   {loading ? (
                     Array.from({ length: 5 }).map((_, index) => (
                       <tr key={index}>
@@ -568,17 +572,17 @@ export default function AdminAppointmentsPage() {
                   ) : !error && filteredAppointments.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-14 text-center">
-                        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10">
+                        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10">
                           <CalendarDays className="size-5" />
                         </span>
 
-                        <p className="mt-3 text-sm font-semibold text-[#16303F]">
+                        <p className="mt-3 text-sm font-semibold text-ink">
                           {appointments.length === 0
                             ? "No appointments yet"
                             : "No appointments found"}
                         </p>
 
-                        <p className="mt-1 text-xs text-[#6B838E]">
+                        <p className="mt-1 text-xs text-ink-muted">
                           {appointments.length === 0
                             ? "Platform bookings will appear here."
                             : "Try another search or change your filter."}
@@ -591,11 +595,11 @@ export default function AdminAppointmentsPage() {
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         key={appointment._id}
-                        className="group transition-colors hover:bg-[#F7FBFB]"
+                        className="group transition-colors hover:bg-surface/50"
                       >
                         {/* Booking */}
                         <td className="px-4 py-3">
-                          <p className="font-mono text-xs font-bold text-[#193F5B]">
+                          <p className="font-mono text-xs font-bold text-ink">
                             {appointment.bookingReference || "Not available"}
                           </p>
                         </td>
@@ -605,7 +609,7 @@ export default function AdminAppointmentsPage() {
                           <Person
                             name={appointment.patientName}
                             detail={appointment.patientEmail || "Email unavailable"}
-                            color="bg-[#EAF3F3] text-[#2C706E]"
+                            color="bg-brand-soft text-brand"
                           />
                         </td>
 
@@ -621,17 +625,17 @@ export default function AdminAppointmentsPage() {
                         {/* Date and time */}
                         <td className="px-4 py-3">
                           <div className="flex items-start gap-2">
-                            <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-[#2C706E]" />
+                            <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-brand" />
 
                             <div>
-                              <p className="text-[13px] font-medium text-[#16303F]">
+                              <p className="text-[13px] font-medium text-ink">
                                 {appointment.startTime
                                   ? formatDay(appointment.scheduledAt)
                                   : formatDate(appointment.scheduledAt)}
                               </p>
 
                               {appointment.startTime && (
-                                <p className="mt-1.5 flex items-center gap-1 text-xs text-[#6B838E]">
+                                <p className="mt-1.5 flex items-center gap-1 text-xs text-ink-muted">
                                   <Clock3 className="size-3" />
                                   {appointment.startTime}
                                   {appointment.endTime
@@ -665,7 +669,7 @@ export default function AdminAppointmentsPage() {
                             onClick={() =>
                               setSelectedAppointment(appointment)
                             }
-                            className="h-8 gap-1.5 rounded-lg border-[#E2ECEC] px-2.5 text-xs text-[#2C706E] hover:bg-[#2C706E] hover:text-white"
+                            className="h-8 gap-1.5 rounded-lg border-line px-2.5 text-xs text-brand hover:bg-brand hover:text-white"
                           >
                             <Eye className="size-3.5" />
                             View details
@@ -684,7 +688,7 @@ export default function AdminAppointmentsPage() {
                 Array.from({ length: 4 }).map((_, index) => (
                   <div
                     key={index}
-                    className="rounded-2xl border border-[#E2ECEC] bg-white p-4"
+                    className="rounded-2xl border border-line bg-white p-4"
                   >
                     <div className="space-y-3">
                       <Skeleton className="h-5 w-2/3 rounded-lg" />
@@ -695,10 +699,10 @@ export default function AdminAppointmentsPage() {
                 ))
               ) : !error && filteredAppointments.length === 0 ? (
                 <div className="py-10 text-center">
-                  <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10">
+                  <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10">
                     <CalendarDays className="size-5" />
                   </span>
-                  <p className="mt-3 text-sm font-semibold text-[#16303F]">
+                  <p className="mt-3 text-sm font-semibold text-ink">
                     No appointments found
                   </p>
                 </div>
@@ -706,15 +710,15 @@ export default function AdminAppointmentsPage() {
                 filteredAppointments.map((appointment) => (
                   <div
                     key={appointment._id}
-                    className="rounded-2xl border border-[#E2ECEC] bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_10px_24px_-20px_rgba(25,63,91,0.35)]"
+                    className="rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_10px_24px_-20px_rgba(25,63,91,0.35)]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8AA0AA]">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
                           Booking reference
                         </p>
 
-                        <p className="mt-1 break-all font-mono text-[13px] font-bold text-[#193F5B]">
+                        <p className="mt-1 break-all font-mono text-[13px] font-bold text-ink">
                           {appointment.bookingReference || "Not available"}
                         </p>
                       </div>
@@ -724,25 +728,25 @@ export default function AdminAppointmentsPage() {
                       />
                     </div>
 
-                    <div className="my-3 border-t border-[#EEF4F4]" />
+                    <div className="my-3 border-t border-line/70" />
 
                     <div className="space-y-3">
                       {/* Patient */}
                       <div className="flex items-center gap-2.5">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F3] text-[#2C706E] ring-1 ring-[#2C706E]/10">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/10">
                           <UserRound className="size-4" />
                         </div>
 
                         <div className="min-w-0">
-                          <p className="text-xs text-[#8AA0AA]">
+                          <p className="text-xs text-ink-muted">
                             Patient
                           </p>
 
-                          <p className="truncate text-[13px] font-semibold text-[#16303F]">
+                          <p className="truncate text-[13px] font-semibold text-ink">
                             {appointment.patientName || "Not available"}
                           </p>
 
-                          <p className="truncate text-xs text-[#8AA0AA]">
+                          <p className="truncate text-xs text-ink-muted">
                             {appointment.patientEmail || "Email unavailable"}
                           </p>
                         </div>
@@ -755,15 +759,15 @@ export default function AdminAppointmentsPage() {
                         </div>
 
                         <div className="min-w-0">
-                          <p className="text-xs text-[#8AA0AA]">
+                          <p className="text-xs text-ink-muted">
                             Doctor
                           </p>
 
-                          <p className="truncate text-[13px] font-semibold text-[#16303F]">
+                          <p className="truncate text-[13px] font-semibold text-ink">
                             {appointment.doctorName || "Not available"}
                           </p>
 
-                          <p className="truncate text-xs text-[#8AA0AA]">
+                          <p className="truncate text-xs text-ink-muted">
                             {appointment.department || "Department unavailable"}
                           </p>
                         </div>
@@ -771,15 +775,15 @@ export default function AdminAppointmentsPage() {
                     </div>
 
                     {/* Schedule */}
-                    <div className="mt-3 rounded-xl border border-[#EEF4F4] bg-[#F6FAFA] p-3">
-                      <div className="flex items-center gap-2 text-xs text-[#16303F]">
-                        <CalendarDays className="size-3.5 shrink-0 text-[#2C706E]" />
+                    <div className="mt-3 rounded-xl border border-line/70 bg-surface/60 p-3">
+                      <div className="flex items-center gap-2 text-xs text-ink">
+                        <CalendarDays className="size-3.5 shrink-0 text-brand" />
                         {formatDate(appointment.scheduledAt)}
                       </div>
 
                       {appointment.startTime && (
-                        <div className="mt-2 flex items-center gap-2 text-xs text-[#5C7482]">
-                          <Clock3 className="size-3.5 shrink-0 text-[#2C706E]" />
+                        <div className="mt-2 flex items-center gap-2 text-xs text-ink-soft">
+                          <Clock3 className="size-3.5 shrink-0 text-brand" />
                           {appointment.startTime}
                           {appointment.endTime
                             ? ` - ${appointment.endTime}`
@@ -822,23 +826,23 @@ export default function AdminAppointmentsPage() {
           <DialogContent className="cs-scroll max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto rounded-2xl bg-white p-0 sm:max-w-2xl">
             {selectedAppointment && (
               <>
-                <div className="border-b border-[#EEF4F4] bg-gradient-to-br from-[#F6FAFA] to-[#EAF3F3] p-5 sm:p-6">
+                <div className="border-b border-line/70 bg-gradient-to-br from-surface/60 to-brand-soft p-5 sm:p-6">
                   <DialogHeader>
-                    <DialogTitle className="text-base font-bold tracking-tight text-[#16303F]">
+                    <DialogTitle className="text-base font-bold tracking-tight text-ink">
                       Appointment details
                     </DialogTitle>
 
-                    <DialogDescription className="text-xs text-[#6B838E]">
+                    <DialogDescription className="text-xs text-ink-muted">
                       Review patient, specialist and appointment information.
                     </DialogDescription>
                   </DialogHeader>
 
                   <div className="mt-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8AA0AA]">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
                       Booking reference
                     </p>
 
-                    <p className="mt-1 break-all text-sm font-bold text-[#16303F]">
+                    <p className="mt-1 break-all text-sm font-bold text-ink">
                       {selectedAppointment.bookingReference || "Not available"}
                     </p>
                   </div>
@@ -853,8 +857,8 @@ export default function AdminAppointmentsPage() {
                 <div className="space-y-5 p-5 sm:p-6">
                   {/* Patient */}
                   <section>
-                    <h4 className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold text-[#16303F]">
-                      <UserRound className="size-4 text-[#2C706E]" />
+                    <h4 className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold text-ink">
+                      <UserRound className="size-4 text-brand" />
                       Patient information
                     </h4>
 
@@ -880,9 +884,9 @@ export default function AdminAppointmentsPage() {
                   </section>
 
                   {/* Doctor */}
-                  <section className="border-t border-[#EEF4F4] pt-4">
-                    <h4 className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold text-[#16303F]">
-                      <Stethoscope className="size-4 text-[#2C706E]" />
+                  <section className="border-t border-line/70 pt-4">
+                    <h4 className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold text-ink">
+                      <Stethoscope className="size-4 text-brand" />
                       Doctor information
                     </h4>
 
@@ -908,9 +912,9 @@ export default function AdminAppointmentsPage() {
                   </section>
 
                   {/* Appointment */}
-                  <section className="border-t border-[#EEF4F4] pt-4">
-                    <h4 className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold text-[#16303F]">
-                      <CalendarDays className="size-4 text-[#2C706E]" />
+                  <section className="border-t border-line/70 pt-4">
+                    <h4 className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold text-ink">
+                      <CalendarDays className="size-4 text-brand" />
                       Appointment information
                     </h4>
 

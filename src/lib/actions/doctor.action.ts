@@ -1,7 +1,10 @@
 
 "use server";
 
-const BASE_URL =process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+import { unstable_rethrow } from "next/navigation";
+
+const BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export type DoctorFilters = {
   search?: string;
@@ -49,6 +52,7 @@ export async function getDoctors(filters: DoctorFilters = {}) {
       limit: data.limit || 9,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get Doctors Error:", error);
 
     return {

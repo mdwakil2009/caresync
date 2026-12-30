@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -37,12 +37,12 @@ export default function DashboardHeader({
   const pageTitle = getPageTitle(pathname, role);
 
   return (
-    <header className="sticky top-0 z-40 flex h-[68px] w-full shrink-0 items-center gap-2.5 border-b border-[#e6eeee] bg-white/85 px-3 backdrop-blur-xl sm:gap-3 sm:px-5 lg:px-6">
+    <header className="sticky top-0 z-40 flex h-[68px] w-full shrink-0 items-center gap-2.5 border-b border-line bg-white/85 px-3 backdrop-blur-xl sm:gap-3 sm:px-5 lg:px-6">
       {/* Mobile navigation */}
       <Button
         variant="ghost"
         size="icon"
-        className="size-10 shrink-0 rounded-xl border border-[#e2ecec] bg-white text-[#4e6773] shadow-[0_1px_2px_rgba(22,48,63,0.04)] hover:border-[#b9d8d6] hover:bg-[#eaf3f3] hover:text-[#193f5b] lg:hidden"
+        className="size-10 shrink-0 rounded-xl border border-line bg-white text-ink-soft shadow-[0_1px_2px_rgba(22,48,63,0.04)] hover:border-line hover:bg-brand-soft hover:text-ink lg:hidden"
         onClick={() => setMobileNavOpen(true)}
         aria-label="Open navigation menu"
       >
@@ -58,7 +58,7 @@ export default function DashboardHeader({
               size="icon"
               onClick={onToggleCollapse}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="hidden size-10 shrink-0 rounded-xl border border-[#e2ecec] bg-white text-[#4e6773] shadow-[0_1px_2px_rgba(22,48,63,0.04)] hover:border-[#b9d8d6] hover:bg-[#eaf3f3] hover:text-[#193f5b] lg:inline-flex"
+              className="hidden size-10 shrink-0 rounded-xl border border-line bg-white text-ink-soft shadow-[0_1px_2px_rgba(22,48,63,0.04)] hover:border-line hover:bg-brand-soft hover:text-ink lg:inline-flex"
             />
           }
         >
@@ -75,13 +75,13 @@ export default function DashboardHeader({
       </Tooltip>
 
       {/* Vertical divider */}
-      <div className="hidden h-7 w-px shrink-0 bg-[#e6eeee] sm:block" aria-hidden="true" />
+      <div className="hidden h-7 w-px shrink-0 bg-line sm:block" aria-hidden="true" />
 
       {/* Breadcrumb + page title */}
       <div className="min-w-0 flex-1">
         <DashboardBreadcrumb role={role} />
 
-        <h1 className="mt-0.5 truncate text-[14px] leading-tight font-semibold tracking-tight text-[#16303f] sm:text-[15px]">
+        <h1 className="mt-0.5 truncate text-[14px] leading-tight font-semibold tracking-tight text-ink sm:text-[15px]">
           {pageTitle}
         </h1>
       </div>

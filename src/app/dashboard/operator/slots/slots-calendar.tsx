@@ -18,7 +18,7 @@ import {
   Loader2,
 } from "lucide-react";
 
-import { toast } from "sonner";
+import { notify } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -236,7 +236,7 @@ export function SlotsCalendar({
     const slotId = slotToDelete._id || slotToDelete.id;
 
     if (!slotId) {
-      toast.error("Slot ID not found.");
+      notify.error("Slot ID not found.");
       return;
     }
 
@@ -246,18 +246,18 @@ export function SlotsCalendar({
       const result = await deleteDoctorSlot(slotId);
 
       if (!result.success) {
-        toast.error(result.message || "Failed to delete slot.");
+        notify.error(result.message || "Failed to delete slot.");
         return;
       }
 
-      toast.success("Slot deleted successfully!", {
+      notify.success("Slot deleted successfully!", {
         description: "Your consultation slot has been removed.",
       });
 
       setSlotToDelete(null);
       router.refresh();
     } catch (error) {
-      toast.error(
+      notify.error(
         error instanceof Error
           ? error.message
           : "Something went wrong.",
@@ -268,20 +268,20 @@ export function SlotsCalendar({
   };
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+    <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
       {/* Header */}
-      <div className="border-b border-[#eef4f4] bg-gradient-to-r from-[#f6fafa] via-white to-[#eaf3f3]/60 px-4 py-5 sm:px-6">
+      <div className="border-b border-line/70 bg-gradient-to-r from-surface/60 via-white to-brand-soft/60 px-4 py-5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
               <CalendarRange size={20} />
             </div>
 
             <div className="min-w-0">
-              <h2 className="text-base font-semibold tracking-tight text-[#16303f] sm:text-[17px]">
+              <h2 className="text-base font-semibold tracking-tight text-ink sm:text-[17px]">
                 {title}
               </h2>
-              <p className="mt-0.5 text-xs text-[#6b838e]">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 {description}
               </p>
             </div>
@@ -293,13 +293,13 @@ export function SlotsCalendar({
               type="button"
               onClick={() => handleMonthChange(-1)}
               aria-label="Previous month"
-              className="flex size-9 items-center justify-center rounded-xl border border-[#e2ecec] bg-white text-[#5c7482] shadow-[0_1px_2px_rgba(22,48,63,0.04)] transition hover:border-[#378a88]/45 hover:bg-[#eaf3f3] hover:text-[#193f5b]"
+              className="flex size-9 items-center justify-center rounded-xl border border-line bg-white text-ink-soft shadow-[0_1px_2px_rgba(22,48,63,0.04)] transition hover:border-brand/45 hover:bg-brand-soft hover:text-ink"
             >
               <ChevronLeft size={17} />
             </button>
 
             <div className="min-w-[112px] text-center sm:min-w-[125px]">
-              <h3 className="text-sm font-bold text-[#16303f]">
+              <h3 className="text-sm font-bold text-ink">
                 {getMonthLabel(monthOffset)}
               </h3>
             </div>
@@ -308,7 +308,7 @@ export function SlotsCalendar({
               type="button"
               onClick={() => handleMonthChange(1)}
               aria-label="Next month"
-              className="flex size-9 items-center justify-center rounded-xl border border-[#e2ecec] bg-white text-[#5c7482] shadow-[0_1px_2px_rgba(22,48,63,0.04)] transition hover:border-[#378a88]/45 hover:bg-[#eaf3f3] hover:text-[#193f5b]"
+              className="flex size-9 items-center justify-center rounded-xl border border-line bg-white text-ink-soft shadow-[0_1px_2px_rgba(22,48,63,0.04)] transition hover:border-brand/45 hover:bg-brand-soft hover:text-ink"
             >
               <ChevronRight size={17} />
             </button>
@@ -316,7 +316,7 @@ export function SlotsCalendar({
             <button
               type="button"
               onClick={handleToday}
-              className="ml-1 rounded-xl bg-[#193f5b] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_10px_20px_-12px_rgba(25,63,91,0.6)] transition hover:bg-[#234f6f]"
+              className="ml-1 rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-white shadow-[0_10px_20px_-12px_rgba(25,63,91,0.6)] transition hover:bg-brand"
             >
               Today
             </button>
@@ -326,16 +326,16 @@ export function SlotsCalendar({
         {/* Monthly Summary */}
         {showMonthlySummary && (
           <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-            <div className="flex flex-col gap-2 rounded-2xl border border-[#e2ecec] bg-white px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+            <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-medium text-[#6b838e] sm:text-xs">
+                <p className="truncate text-[11px] font-medium text-ink-muted sm:text-xs">
                   Total Slots
                 </p>
-                <p className="mt-1 text-lg leading-none font-bold text-[#16303f] tabular-nums sm:text-xl">
+                <p className="mt-1 text-lg leading-none font-bold text-ink tabular-nums sm:text-xl">
                   {totalSlots}
                 </p>
               </div>
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset sm:size-9">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset sm:size-9">
                 <CalendarDays size={17} />
               </div>
             </div>
@@ -376,24 +376,24 @@ export function SlotsCalendar({
         {/* Legend */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold tracking-tight text-[#16303f]">
+            <h3 className="text-sm font-semibold tracking-tight text-ink">
               Monthly Schedule
             </h3>
-            <p className="mt-0.5 text-xs text-[#6b838e]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Select a date to view its consultation slots
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#6b838e]">
+            <span className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
               <span className="size-2 rounded-full bg-emerald-500" />
               Available
             </span>
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#6b838e]">
+            <span className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
               <span className="size-2 rounded-full bg-amber-500" />
               Booked
             </span>
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#6b838e]">
+            <span className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
               <span className="size-2 rounded-full bg-red-500" />
               Cancelled
             </span>
@@ -401,13 +401,13 @@ export function SlotsCalendar({
         </div>
 
         {/* Calendar Grid */}
-        <div className="overflow-hidden rounded-2xl border border-[#e2ecec] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-line bg-white">
           {/* Weekdays */}
-          <div className="grid grid-cols-7 border-b border-[#eef4f4] bg-[#f6fafa]">
+          <div className="grid grid-cols-7 border-b border-line/70 bg-surface/60">
             {WEEK_DAYS.map((day) => (
               <div
                 key={day}
-                className="py-2.5 text-center text-[10px] font-bold tracking-wider text-[#647c87] uppercase sm:py-3 sm:text-[11px]"
+                className="py-2.5 text-center text-[10px] font-bold tracking-wider text-ink-muted uppercase sm:py-3 sm:text-[11px]"
               >
                 {day}
               </div>
@@ -448,20 +448,20 @@ export function SlotsCalendar({
                   className={`group flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border p-1 transition sm:min-h-[94px] sm:gap-2 sm:rounded-2xl sm:p-2 ${
                     !day.isCurrentMonth
                       ? "cursor-default border-transparent bg-transparent opacity-25"
-                      : "cursor-pointer border-[#eef4f4] bg-[#fbfdfd] hover:border-[#b9d8d6] hover:bg-white"
+                      : "cursor-pointer border-line/70 bg-surface/60 hover:border-line hover:bg-white"
                   } ${
                     isSelected && day.isCurrentMonth
-                      ? "border-[#378a88] bg-gradient-to-b from-white to-[#eaf3f3] shadow-[0_0_0_1px_#378a88,0_10px_20px_-16px_rgba(25,63,91,0.45)] hover:border-[#378a88] hover:from-white hover:to-[#eaf3f3]"
+                      ? "border-brand bg-gradient-to-b from-white to-brand-soft shadow-[0_0_0_1px_#378a88,0_10px_20px_-16px_rgba(25,63,91,0.45)] hover:border-brand hover:from-white hover:to-brand-soft"
                       : ""
                   }`}
                 >
                   <span
                     className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition sm:size-7 sm:text-xs ${
                       isToday
-                        ? "bg-[#193f5b] text-white shadow-sm"
+                        ? "bg-ink text-white shadow-sm"
                         : isSelected
-                          ? "bg-[#eaf3f3] text-[#193f5b]"
-                          : "text-[#16303f] group-hover:bg-[#eaf3f3]"
+                          ? "bg-brand-soft text-ink"
+                          : "text-ink group-hover:bg-brand-soft"
                     }`}
                   >
                     {day.day}
@@ -470,12 +470,12 @@ export function SlotsCalendar({
                   {day.isCurrentMonth && (
                     <>
                       {hasSlots ? (
-                        <span className="max-w-full truncate rounded-md border border-[#2c706e]/15 bg-[#eaf3f3] px-1 py-0.5 text-[9px] leading-tight font-bold text-[#193f5b] sm:px-1.5 sm:py-1 sm:text-[10px]">
+                        <span className="max-w-full truncate rounded-md border border-brand/15 bg-brand-soft px-1 py-0.5 text-[9px] leading-tight font-bold text-ink sm:px-1.5 sm:py-1 sm:text-[10px]">
                           {daySlots.length} Slot
                           {daySlots.length > 1 ? "s" : ""}
                         </span>
                       ) : (
-                        <span className="max-w-full truncate rounded-md border border-dashed border-[#d5e3e3] bg-white px-0.5 py-0.5 text-[8px] leading-tight font-medium text-[#8aa0aa] sm:px-1.5 sm:py-1 sm:text-[9px]">
+                        <span className="max-w-full truncate rounded-md border border-dashed border-line bg-white px-0.5 py-0.5 text-[8px] leading-tight font-medium text-ink-muted sm:px-1.5 sm:py-1 sm:text-[9px]">
                           No Slots
                         </span>
                       )}
@@ -500,24 +500,24 @@ export function SlotsCalendar({
         </div>
 
         {/* Selected Date Details */}
-        <div className="mt-5 overflow-hidden rounded-2xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef4f4] bg-gradient-to-r from-[#f6fafa] to-white px-4 py-4 sm:px-5">
+        <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 bg-gradient-to-r from-surface/60 to-white px-4 py-4 sm:px-5">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
                 <CalendarCheck size={19} />
               </div>
 
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold tracking-tight text-[#16303f]">
+                <h3 className="text-sm font-semibold tracking-tight text-ink">
                   {formatFullDate(selectedDate)}
                 </h3>
-                <p className="mt-0.5 text-xs text-[#6b838e]">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Daily consultation schedule
                 </p>
               </div>
             </div>
 
-            <span className="rounded-full border border-[#2c706e]/15 bg-[#eaf3f3] px-3 py-1.5 text-[11px] leading-none font-bold text-[#193f5b]">
+            <span className="rounded-full border border-brand/15 bg-brand-soft px-3 py-1.5 text-[11px] leading-none font-bold text-ink">
               {selectedSlots.length}{" "}
               {selectedSlots.length === 1 ? "Slot" : "Slots"}
             </span>
@@ -532,7 +532,7 @@ export function SlotsCalendar({
                     slot.id ||
                     `${slot.date}-${slot.startTime}-${index}`
                   }
-                  className="group rounded-2xl border border-[#e6efef] bg-gradient-to-br from-white to-[#f8fbfb] p-4 transition duration-300 hover:border-[#b9d8d6] hover:shadow-[0_18px_36px_-24px_rgba(25,63,91,0.4)]"
+                  className="group rounded-2xl border border-line bg-gradient-to-br from-white to-surface/30 p-4 transition duration-300 hover:border-line hover:shadow-[0_18px_36px_-24px_rgba(25,63,91,0.4)]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -550,7 +550,7 @@ export function SlotsCalendar({
                         )}
                       </div>
 
-                      <span className="text-xs font-semibold text-[#16303f]">
+                      <span className="text-xs font-semibold text-ink">
                         {slot.mode === "online" ? "Online" : "In-Person"}
                       </span>
                     </div>
@@ -565,25 +565,25 @@ export function SlotsCalendar({
                   </div>
 
                   <div className="mt-4 flex items-center gap-2">
-                    <Clock3 size={15} className="text-[#378a88]" />
-                    <p className="text-[13px] font-semibold text-[#16303f] tabular-nums">
+                    <Clock3 size={15} className="text-brand" />
+                    <p className="text-[13px] font-semibold text-ink tabular-nums">
                       {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
                     </p>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between border-t border-[#eef4f4] pt-3">
-                    <span className="text-[11px] text-[#6b838e]">
+                  <div className="mt-3 flex items-center justify-between border-t border-line/70 pt-3">
+                    <span className="text-[11px] text-ink-muted">
                       Consultation Fee
                     </span>
-                    <span className="text-sm font-bold text-[#193f5b] tabular-nums">
-                      ৳{slot.fee}
+                    <span className="text-sm font-bold text-ink tabular-nums">
+                      à§³{slot.fee}
                     </span>
                   </div>
 
                   {/* Edit & Delete Actions */}
                   {slot.status === "available" && (
-                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-[#e2ecec] pt-3">
-                      <span className="text-[11px] font-medium text-[#6b838e]">
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-line pt-3">
+                      <span className="text-[11px] font-medium text-ink-muted">
                         Manage Slot
                       </span>
 
@@ -621,15 +621,15 @@ export function SlotsCalendar({
             </div>
           ) : (
             <div className="flex flex-col items-center px-4 py-10 text-center sm:py-12">
-              <div className="flex size-14 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
                 <CircleDashed size={25} />
               </div>
 
-              <h4 className="mt-4 text-sm font-semibold text-[#16303f]">
+              <h4 className="mt-4 text-sm font-semibold text-ink">
                 No Slots Available
               </h4>
 
-              <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#647c87]">
+              <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink-muted">
                 There are no consultation slots scheduled for this date.
                 Choose another date or create a new slot to make your
                 availability visible.
@@ -662,9 +662,9 @@ export function SlotsCalendar({
               Are you sure you want to delete this consultation slot?
 
               {slotToDelete && (
-                <span className="mt-2 block rounded-xl border border-[#e2ecec] bg-[#f6fafa] p-3 text-xs font-medium text-[#16303f]">
+                <span className="mt-2 block rounded-xl border border-line bg-surface/60 p-3 text-xs font-medium text-ink">
                   {formatFullDate(slotToDelete.date)}
-                  <span className="mt-1 block text-[#6b838e]">
+                  <span className="mt-1 block text-ink-muted">
                     {formatTime(slotToDelete.startTime)} -{" "}
                     {formatTime(slotToDelete.endTime)}
                   </span>

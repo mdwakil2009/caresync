@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+﻿import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -46,15 +46,15 @@ const TONES: Record<DashboardStatusTone, { badge: string; dot: string }> = {
     dot: "bg-sky-500",
   },
   neutral: {
-    badge: "border-[#e2ecec] bg-[#f3f8f8] text-[#526b77]",
+    badge: "border-line bg-surface text-ink-soft",
     dot: "bg-slate-400",
   },
   brand: {
-    badge: "border-[#2c706e]/15 bg-[#eaf3f3] text-[#193f5b]",
-    dot: "bg-[#2c706e]",
+    badge: "border-brand/15 bg-brand-soft text-ink",
+    dot: "bg-brand",
   },
   navy: {
-    badge: "border-transparent bg-[#193f5b] text-white",
+    badge: "border-transparent bg-ink text-white",
     dot: "bg-emerald-300",
   },
   violet: {

@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+﻿import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type {
@@ -11,9 +11,9 @@ const TONES: Record<
   { tile: string; glow: string; bar: string }
 > = {
   brand: {
-    tile: "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10",
-    glow: "bg-[#378a88]/12",
-    bar: "from-[#193f5b] to-[#378a88]",
+    tile: "bg-brand-soft text-brand ring-brand/10",
+    glow: "bg-brand/12",
+    bar: "from-ink to-brand",
   },
   blue: {
     tile: "bg-sky-50 text-sky-700 ring-sky-600/10",
@@ -52,7 +52,7 @@ export default function DashboardStatCard({
   const palette = TONES[tone];
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-[#e2ecec] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]">
+    <div className="group relative overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]">
       <div
         className={cn(
           "pointer-events-none absolute -top-12 -right-10 size-32 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100",
@@ -63,7 +63,7 @@ export default function DashboardStatCard({
       />
 
       <div className="relative flex items-start justify-between gap-3">
-        <p className="text-[12.5px] font-medium text-[#5c7482]">{title}</p>
+        <p className="text-[12.5px] font-medium text-ink-soft">{title}</p>
         <span
           className={cn(
             "flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset transition-transform duration-300 group-hover:scale-105",
@@ -74,11 +74,11 @@ export default function DashboardStatCard({
         </span>
       </div>
 
-      <p className="relative mt-3 text-[1.75rem] leading-none font-bold tracking-tight text-[#16303f] tabular-nums">
+      <p className="relative mt-3 text-[1.75rem] leading-none font-bold tracking-tight text-ink tabular-nums">
         {value}
       </p>
 
-      <p className="relative mt-2 text-xs leading-relaxed text-[#6b838e]">
+      <p className="relative mt-2 text-xs leading-relaxed text-ink-muted">
         {description}
       </p>
 

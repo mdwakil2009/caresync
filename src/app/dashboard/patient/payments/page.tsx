@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import {
   CalendarDays,
   CheckCircle2,
@@ -69,17 +69,17 @@ function OverviewItem({
   icon: typeof Wallet;
 }) {
   return (
-    <div className="cs-card group flex items-center gap-3.5 p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#16303f]/5">
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 transition-transform duration-300 ring-inset group-hover:scale-110 group-hover:-rotate-6">
+    <div className="cs-card group flex items-center gap-3.5 p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-ink/5">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 transition-transform duration-300 ring-inset group-hover:scale-110 group-hover:-rotate-6">
         <Icon className="size-5" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs font-medium text-[#6b838e]">{label}</p>
-        <p className="mt-1 text-xl leading-none font-bold text-[#16303f] tabular-nums">
+        <p className="text-xs font-medium text-ink-muted">{label}</p>
+        <p className="mt-1 text-xl leading-none font-bold text-ink tabular-nums">
           {value}
         </p>
-        <p className="mt-1.5 text-[11px] text-[#8aa0aa]">{description}</p>
+        <p className="mt-1.5 text-[11px] text-ink-muted">{description}</p>
       </div>
     </div>
   );
@@ -87,33 +87,33 @@ function OverviewItem({
 
 function PaymentTableRow({ payment }: { payment: PatientPayment }) {
   return (
-    <tr className="group border-b border-[#eef4f4] transition-colors last:border-0 hover:bg-[#f7fbfb]">
+    <tr className="group border-b border-line/70 transition-colors last:border-0 hover:bg-surface/50">
       <td className="px-5 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3.5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#e2ecec] bg-white text-[#5c7482] shadow-[0_4px_10px_-8px_rgba(25,63,91,0.4)] transition-colors group-hover:border-[#b9d8d6] group-hover:bg-[#eaf3f3] group-hover:text-[#2c706e]">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-ink-soft shadow-[0_4px_10px_-8px_rgba(25,63,91,0.4)] transition-colors group-hover:border-line group-hover:bg-brand-soft group-hover:text-brand">
             <ReceiptText className="size-[18px]" />
           </div>
 
           <div className="min-w-0">
-            <p className="max-w-[240px] truncate text-sm font-semibold text-[#16303f]">
+            <p className="max-w-[240px] truncate text-sm font-semibold text-ink">
               {payment.description}
             </p>
-            <p className="mt-1 max-w-[240px] truncate font-mono text-[11px] text-[#8aa0aa]">
+            <p className="mt-1 max-w-[240px] truncate font-mono text-[11px] text-ink-muted">
               Ref: {payment.reference}
             </p>
           </div>
         </div>
       </td>
 
-      <td className="px-5 py-4 text-[13px] whitespace-nowrap text-[#4e6773] sm:px-6">
+      <td className="px-5 py-4 text-[13px] whitespace-nowrap text-ink-soft sm:px-6">
         <div className="flex items-center gap-2">
-          <CalendarDays className="size-3.5 text-[#8aa0aa]" />
+          <CalendarDays className="size-3.5 text-ink-muted" />
           {formatDate(payment.createdAt)}
         </div>
       </td>
 
       <td className="px-5 py-4 text-right whitespace-nowrap sm:px-6">
-        <span className="text-sm font-bold text-[#16303f] tabular-nums">
+        <span className="text-sm font-bold text-ink tabular-nums">
           {formatAmount(payment.amount, payment.currency)}
         </span>
       </td>
@@ -159,11 +159,11 @@ export default async function PatientPaymentsPage() {
         title="Payment History"
         description="View and manage your consultation payment records."
         actions={
-          <div className="flex w-fit items-center gap-2 rounded-full border border-[#e2ecec] bg-white px-3.5 py-2 shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
+          <div className="flex w-fit items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
             <span className="flex size-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
               <ShieldCheck className="size-3.5" />
             </span>
-            <span className="text-xs font-semibold text-[#4e6773]">
+            <span className="text-xs font-semibold text-ink-soft">
               Secure payments
             </span>
           </div>
@@ -177,7 +177,7 @@ export default async function PatientPaymentsPage() {
           className="grid gap-4 duration-700 animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none lg:grid-cols-5"
         >
           {/* Total paid card */}
-          <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#16303f] via-[#1d4a55] to-[#2c706e] p-6 text-white shadow-xl shadow-[#16303f]/15 lg:col-span-3">
+          <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-brand to-brand p-6 text-white shadow-xl shadow-ink/15 lg:col-span-3">
             <div className="absolute -top-20 -right-12 -z-10 size-56 animate-pulse rounded-full bg-white/10 blur-2xl motion-reduce:animate-none" />
             <div className="absolute -right-10 -bottom-24 -z-10 size-52 rounded-full border-[28px] border-white/5" />
 
@@ -202,7 +202,7 @@ export default async function PatientPaymentsPage() {
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
                 <div
-                  className="h-full rounded-full bg-[#b9d8d6]"
+                  className="h-full rounded-full bg-line"
                   style={{ width: `${paidRate}%` }}
                 />
               </div>
@@ -243,12 +243,12 @@ export default async function PatientPaymentsPage() {
 
       {/* Payment Table */}
       <section className="cs-card overflow-hidden delay-150 duration-700 fill-mode-both animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#eef4f4] px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+        <div className="flex flex-col justify-between gap-3 border-b border-line/70 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
           <div>
-            <h2 className="text-[15px] font-semibold tracking-tight text-[#16303f]">
+            <h2 className="text-[15px] font-semibold tracking-tight text-ink">
               Transaction records
             </h2>
-            <p className="mt-0.5 text-xs text-[#6b838e]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               A complete overview of your payment activity.
             </p>
           </div>
@@ -276,25 +276,25 @@ export default async function PatientPaymentsPage() {
           </div>
         ) : (
           <>
-          <ul className="divide-y divide-[#eef4f4] md:hidden">
+          <ul className="divide-y divide-line/70 md:hidden">
             {payments.map((payment) => (
               <li key={payment.id} className="flex items-start gap-3 p-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3f3] text-[#2c706e]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
                   <ReceiptText className="size-[18px]" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[#16303f]">
+                  <p className="text-sm font-semibold text-ink">
                     {payment.description}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] break-all text-[#8aa0aa]">
+                  <p className="mt-1 font-mono text-[11px] break-all text-ink-muted">
                     Ref: {payment.reference}
                   </p>
-                  <p className="mt-1 text-xs text-[#4e6773]">
+                  <p className="mt-1 text-xs text-ink-soft">
                     {formatDate(payment.createdAt)}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <PaymentStatus status={payment.status} />
-                    <span className="text-sm font-bold text-[#16303f] tabular-nums">
+                    <span className="text-sm font-bold text-ink tabular-nums">
                       {formatAmount(payment.amount, payment.currency)}
                     </span>
                   </div>
@@ -306,17 +306,17 @@ export default async function PatientPaymentsPage() {
           <div className="cs-scroll hidden overflow-x-auto md:block">
             <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#eaf1f1] bg-[#f6fafa]">
-                  <th className="px-5 py-3.5 text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase sm:px-6">
+                <tr className="border-b border-surface bg-surface/60">
+                  <th className="px-5 py-3.5 text-[11px] font-semibold tracking-[0.07em] text-ink-muted uppercase sm:px-6">
                     Transaction
                   </th>
-                  <th className="px-5 py-3.5 text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase sm:px-6">
+                  <th className="px-5 py-3.5 text-[11px] font-semibold tracking-[0.07em] text-ink-muted uppercase sm:px-6">
                     Date
                   </th>
-                  <th className="px-5 py-3.5 text-right text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase sm:px-6">
+                  <th className="px-5 py-3.5 text-right text-[11px] font-semibold tracking-[0.07em] text-ink-muted uppercase sm:px-6">
                     Amount
                   </th>
-                  <th className="px-5 py-3.5 text-right text-[11px] font-semibold tracking-[0.07em] text-[#647c87] uppercase sm:px-6 sm:text-left">
+                  <th className="px-5 py-3.5 text-right text-[11px] font-semibold tracking-[0.07em] text-ink-muted uppercase sm:px-6 sm:text-left">
                     Status
                   </th>
                 </tr>
@@ -334,11 +334,11 @@ export default async function PatientPaymentsPage() {
       </section>
 
       {/* Security Information */}
-      <div className="flex items-start gap-3.5 rounded-2xl border border-[#d6e8e6] bg-gradient-to-r from-[#eef7f6] to-[#f8fbfb] px-4 py-4 sm:px-5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2c706e] shadow-sm ring-1 ring-[#2c706e]/10">
+      <div className="flex items-start gap-3.5 rounded-2xl border border-line bg-gradient-to-r from-brand-soft to-surface/30 px-4 py-4 sm:px-5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand shadow-sm ring-1 ring-brand/10">
           <ShieldCheck className="size-4" />
         </span>
-        <p className="pt-1 text-xs leading-5 text-[#527568]">
+        <p className="pt-1 text-xs leading-5 text-ink-soft">
           Your payment records are securely associated with your CareSync
           account. Keep your transaction reference for future support.
         </p>

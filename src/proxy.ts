@@ -5,17 +5,6 @@ import {
   normalizeSessionRole,
 } from "@/config/dashboard";
 import { auth } from "@/lib/auth";
-
-/**
- * Dashboard route protection (layer 1 of 3).
- *
- * 1. Proxy (this file) — validates the better-auth session and the role
- *    *before* anything renders, so a mismatched dashboard never flashes on
- *    screen. Anonymous visitors and stale tokens go straight to `/login`.
- * 2. `requireDashboardRole()` in each role layout — authoritative server
- *    check on every render (defense in depth).
- * 3. `DashboardShell` — client-side re-check after hydration.
- */
 const SESSION_COOKIE = "better-auth.session_token";
 
 const DASHBOARD_ROLES = ["patient", "operator", "admin"] as const;
@@ -46,6 +35,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
+  // The AI Assistant only requires a valid session, not a dashboard role.
+  if (pathname === "/ai-assistant" || pathname.startsWith("/ai-assistant/")) {
+    return NextResponse.next();
+  }
+
   const activeRole = normalizeSessionRole(session.user.role);
 
   // `/dashboard` resolves to the visitor's own dashboard immediately.
@@ -66,5 +60,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/ai-assistant/:path*"],
 };

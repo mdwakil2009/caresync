@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import {
   CalendarCheck,
   CalendarClock,
@@ -106,16 +106,16 @@ export default async function OperatorSchedulePage() {
         description="Plan your consultation hours, review booked visits, and keep your daily availability up to date."
         actions={
           <>
-            <div className="flex items-center gap-2.5 rounded-2xl border border-[#e2ecec] bg-white px-3.5 py-2.5 shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-line bg-white px-3.5 py-2.5 shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
                 <CalendarDays size={15} />
               </span>
 
               <div className="leading-tight">
-                <p className="text-[10px] font-bold tracking-[0.12em] text-[#7c939e] uppercase">
+                <p className="text-[10px] font-bold tracking-[0.12em] text-ink-muted uppercase">
                   Today
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-[#193f5b]">
+                <p className="mt-0.5 text-xs font-semibold text-ink">
                   {formatTodayLabel()}
                 </p>
               </div>

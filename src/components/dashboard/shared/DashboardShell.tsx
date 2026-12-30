@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
@@ -92,7 +92,7 @@ export default function DashboardShell({
   return (
     <MotionConfig reducedMotion="user">
       <DashboardUserProvider user={user}>
-        <div className="flex h-dvh w-full overflow-hidden bg-[#f4f7f8] text-[#16303f]">
+        <div className="flex h-dvh w-full overflow-hidden bg-surface text-ink">
           <DashboardSidebar role={role} collapsed={isCollapsed} />
 
           <div className="flex min-w-0 flex-1 flex-col">
@@ -104,7 +104,7 @@ export default function DashboardShell({
 
             <main
               id="dashboard-scroll"
-              className="cs-scroll relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#f4f7f8] bg-[radial-gradient(1100px_460px_at_100%_-12%,rgba(55,138,136,0.11),transparent_60%),radial-gradient(820px_380px_at_-8%_0%,rgba(25,63,91,0.06),transparent_55%)]"
+              className="cs-scroll relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-surface bg-[radial-gradient(1100px_460px_at_100%_-12%,rgba(55,138,136,0.11),transparent_60%),radial-gradient(820px_380px_at_-8%_0%,rgba(25,63,91,0.06),transparent_55%)]"
             >
               <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
                 {children}

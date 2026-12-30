@@ -12,7 +12,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/toast";
 
 import {
   Select,
@@ -50,7 +50,7 @@ const sortOptions = [
 ];
 
 const fieldClass =
-  "h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#12343B] outline-none transition placeholder:text-slate-400 hover:border-teal-300 focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white";
+  "h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-ink outline-none transition placeholder:text-slate-400 hover:border-teal-300 focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white";
 
 export function Reveal({
   children,
@@ -107,9 +107,9 @@ export function ShareButton({ id, name }: { id: string; name: string }) {
       await navigator.clipboard.writeText(
         `${window.location.origin}/doctors/${id}`,
       );
-      toast.success("Profile link copied", { description: name });
+      notify.success("Profile link copied", { description: name });
     } catch {
-      toast.error("Could not copy the link.");
+      notify.error("Could not copy the link.");
     }
   };
 
@@ -128,7 +128,7 @@ export function ShareButton({ id, name }: { id: string; name: string }) {
 
 export function ErrorToast({ message }: { message: string }) {
   useEffect(() => {
-    toast.error(message, { id: "doctors-error" });
+    notify.error(message, { id: "doctors-error" });
   }, [message]);
 
   return null;
@@ -151,26 +151,29 @@ export function DoctorFilters({
   const [showMore, setShowMore] = useState(
     Boolean(values.minFee || values.maxFee),
   );
-  const notify = useRef(false);
+  const shouldNotifyRef = useRef(false);
   const valuesKey = JSON.stringify(values);
+  const [syncedValuesKey, setSyncedValuesKey] = useState(valuesKey);
 
-  // Keep the fields in step with the URL (back button, links)
-  useEffect(() => {
+  // Keep the fields in step with the URL (back button, links) without an
+  // extra effect render pass.
+  if (syncedValuesKey !== valuesKey) {
+    setSyncedValuesKey(valuesKey);
     setDraft(JSON.parse(valuesKey) as FilterValues);
-  }, [valuesKey]);
+  }
 
   // Tell the visitor when the new results have arrived
   useEffect(() => {
-    if (isPending || !notify.current) return;
-    notify.current = false;
+    if (isPending || !shouldNotifyRef.current) return;
+    shouldNotifyRef.current = false;
     if (!success) return;
 
     if (total === 0) {
-      toast.info("No doctors matched. Try changing a filter.", {
+      notify.info("No doctors matched. Try changing a filter.", {
         id: "doctor-search",
       });
     } else {
-      toast.success(`${total} doctor${total === 1 ? "" : "s"} found`, {
+      notify.success(`${total} doctor${total === 1 ? "" : "s"} found`, {
         id: "doctor-search",
       });
     }
@@ -182,7 +185,7 @@ export function DoctorFilters({
       next.maxFee &&
       Number(next.minFee) > Number(next.maxFee)
     ) {
-      toast.error("Minimum fee cannot be higher than maximum fee.");
+      notify.error("Minimum fee cannot be higher than maximum fee.");
       return;
     }
 
@@ -202,7 +205,7 @@ export function DoctorFilters({
     });
 
     setDraft(next);
-    notify.current = true;
+    shouldNotifyRef.current = true;
     startTransition(() => {
       router.push(`/doctors?${query.toString()}`, { scroll: false });
     });
@@ -215,8 +218,8 @@ export function DoctorFilters({
     { key: "search" as const, label: values.search },
     { key: "specialization" as const, label: values.specialization },
     { key: "location" as const, label: values.location },
-    { key: "minFee" as const, label: values.minFee && `Min ৳${values.minFee}` },
-    { key: "maxFee" as const, label: values.maxFee && `Max ৳${values.maxFee}` },
+    { key: "minFee" as const, label: values.minFee && `Min à§³${values.minFee}` },
+    { key: "maxFee" as const, label: values.maxFee && `Max à§³${values.maxFee}` },
   ].filter((entry) => entry.label);
 
   return (
@@ -256,7 +259,7 @@ export function DoctorFilters({
           <button
             type="submit"
             disabled={isPending}
-            className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0F5C5A] px-7 text-sm font-semibold text-white shadow-lg shadow-teal-900/20 transition hover:bg-[#0B4644] focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] disabled:opacity-70"
+            className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-dark px-7 text-sm font-semibold text-white shadow-lg shadow-teal-900/20 transition hover:bg-brand-dark focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] disabled:opacity-70"
           >
             {isPending ? (
               <LoaderCircle className="size-4 animate-spin" />
@@ -291,7 +294,7 @@ export function DoctorFilters({
                 {selected && (
                   <motion.span
                     layoutId="specialty-chip"
-                    className="absolute inset-0 rounded-full bg-[#12343B] dark:bg-teal-700"
+                    className="absolute inset-0 rounded-full bg-ink dark:bg-teal-700"
                   />
                 )}
                 <span className="relative">{specialty || "All"}</span>
@@ -353,7 +356,7 @@ export function DoctorFilters({
                     type="number"
                     min="0"
                     aria-label={key === "minFee" ? "Minimum fee" : "Maximum fee"}
-                    placeholder={key === "minFee" ? "Min fee ৳" : "Max fee ৳"}
+                    placeholder={key === "minFee" ? "Min fee à§³" : "Max fee à§³"}
                     value={draft[key]}
                     onChange={(event) => update(key, event.target.value)}
                     className={fieldClass}

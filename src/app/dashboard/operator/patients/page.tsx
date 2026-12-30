@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import {
   CalendarDays,
@@ -12,6 +12,7 @@ import {
 import DashboardDataTable, {
   type DashboardColumn,
 } from "@/components/dashboard/shared/DashboardDataTable";
+import CompleteAppointmentButton from "@/components/dashboard/operator/CompleteAppointmentButton";
 import DashboardPageHeader from "@/components/dashboard/shared/DashboardPageHeader";
 import type { OperatorPatient } from "@/types/dashboard/operator.types";
 import { getMyPatients } from "@/lib/actions/dashboard/operator.action";
@@ -25,6 +26,8 @@ type AppointmentPatient = {
   _id: string;
   date: string;
   startTime: string;
+  endTime?: string;
+  status?: string;
   patient: {
     _id: string;
     name: string;
@@ -111,6 +114,10 @@ export default async function OperatorPatientsPage() {
   });
 
   const patients = Array.from(patientMap.values());
+  const confirmedAppointments = appointments.filter(
+    (appointment) =>
+      appointment.status === "Confirmed" && appointment.patient !== null,
+  );
 
   const upcomingCount = patients.filter(
     (patient) => patient.nextAppointmentAt !== null,
@@ -127,15 +134,15 @@ export default async function OperatorPatientsPage() {
       className: "min-w-[230px]",
       cell: (row) => (
         <div className="flex items-center gap-3 py-0.5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#eaf3f3] to-[#dceceb] text-[13px] font-bold text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-soft to-line text-[13px] font-bold text-brand ring-1 ring-brand/10 ring-inset">
             {getInitials(row.name)}
           </div>
 
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#16303f]">
+            <p className="truncate text-sm font-semibold text-ink">
               {row.name}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#8aa0aa]">
+            <p className="mt-0.5 text-[11px] text-ink-muted">
               Patient ID: {row.id.slice(-8)}
             </p>
           </div>
@@ -147,8 +154,8 @@ export default async function OperatorPatientsPage() {
       header: "CONTACT",
       className: "min-w-[220px]",
       cell: (row) => (
-        <div className="flex items-center gap-2 text-[13px] text-[#4e6773]">
-          <Mail size={15} className="shrink-0 text-[#378a88]" />
+        <div className="flex items-center gap-2 text-[13px] text-ink-soft">
+          <Mail size={15} className="shrink-0 text-brand" />
           <span className="truncate">{row.email || "No email available"}</span>
         </div>
       ),
@@ -158,8 +165,8 @@ export default async function OperatorPatientsPage() {
       header: "LAST VISIT",
       className: "min-w-[145px]",
       cell: (row) => (
-        <div className="flex items-center gap-2 text-[13px] text-[#4e6773] tabular-nums">
-          <CalendarDays size={15} className="text-[#378a88]" />
+        <div className="flex items-center gap-2 text-[13px] text-ink-soft tabular-nums">
+          <CalendarDays size={15} className="text-brand" />
           {formatDate(row.lastVisitAt)}
         </div>
       ),
@@ -175,7 +182,7 @@ export default async function OperatorPatientsPage() {
             {formatDate(row.nextAppointmentAt)}
           </div>
         ) : (
-          <span className="text-xs text-[#8aa0aa]">
+          <span className="text-xs text-ink-muted">
             Not scheduled
           </span>
         ),
@@ -188,7 +195,7 @@ export default async function OperatorPatientsPage() {
       value: patients.length,
       description: "Unique confirmed patients",
       icon: Users,
-      iconClass: "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10",
+      iconClass: "bg-brand-soft text-brand ring-brand/10",
     },
     {
       label: "Upcoming Patients",
@@ -214,9 +221,9 @@ export default async function OperatorPatientsPage() {
         title="My Patients"
         description="View and manage your confirmed patient records."
         actions={
-          <div className="flex w-fit items-center gap-2 rounded-full border border-[#e2ecec] bg-white px-3.5 py-2 shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
-            <Users size={15} className="text-[#2c706e]" />
-            <span className="text-xs font-semibold text-[#4e6773]">
+          <div className="flex w-fit items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
+            <Users size={15} className="text-brand" />
+            <span className="text-xs font-semibold text-ink-soft">
               {patients.length} Patients
             </span>
           </div>
@@ -238,7 +245,7 @@ export default async function OperatorPatientsPage() {
           return (
             <div
               key={stat.label}
-              className="group flex items-center gap-3.5 rounded-2xl border border-[#e2ecec] bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] sm:p-5"
+              className="group flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-line sm:p-5"
             >
               <div
                 className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset transition-transform duration-300 group-hover:scale-105 ${stat.iconClass}`}
@@ -247,13 +254,13 @@ export default async function OperatorPatientsPage() {
               </div>
 
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#5c7482]">
+                <p className="text-xs font-medium text-ink-soft">
                   {stat.label}
                 </p>
-                <p className="mt-1 text-2xl leading-none font-bold tracking-tight text-[#16303f] tabular-nums">
+                <p className="mt-1 text-2xl leading-none font-bold tracking-tight text-ink tabular-nums">
                   {stat.value}
                 </p>
-                <p className="mt-1.5 text-[11px] text-[#8aa0aa]">
+                <p className="mt-1.5 text-[11px] text-ink-muted">
                   {stat.description}
                 </p>
               </div>
@@ -263,25 +270,25 @@ export default async function OperatorPatientsPage() {
       </div>
 
       {/* Patient Directory */}
-      <div className="overflow-hidden rounded-2xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#eef4f4] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+        <div className="flex flex-col justify-between gap-3 border-b border-line/70 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
           <div className="flex min-w-0 items-center gap-3.5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
               <Users size={20} />
             </span>
 
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#16303f]">
+              <h2 className="text-[15px] font-semibold tracking-tight text-ink">
                 Patient Directory
               </h2>
-              <p className="mt-0.5 text-xs text-[#6b838e]">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Patient details and appointment history.
               </p>
             </div>
           </div>
 
-          <div className="flex w-fit items-center gap-1.5 rounded-full border border-[#e2ecec] bg-[#f6fafa] px-3 py-1.5 text-[11px] leading-none font-semibold text-[#4e6773]">
-            <UserRound size={13} className="text-[#2c706e]" />
+          <div className="flex w-fit items-center gap-1.5 rounded-full border border-line bg-surface/60 px-3 py-1.5 text-[11px] leading-none font-semibold text-ink-soft">
+            <UserRound size={13} className="text-brand" />
             {patients.length} Records
           </div>
         </div>
@@ -293,6 +300,57 @@ export default async function OperatorPatientsPage() {
           emptyMessage="No confirmed patients found yet."
           className="rounded-none border-0 shadow-none"
         />
+      </div>
+
+      {/* Confirmed appointments */}
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+        <div className="flex flex-col justify-between gap-3 border-b border-line/70 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
+              <CalendarCheck size={20} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold tracking-tight text-ink">
+                Confirmed Appointments
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Mark a consultation as completed after it takes place.
+              </p>
+            </div>
+          </div>
+          <span className="w-fit rounded-full border border-line bg-surface/60 px-3 py-1.5 text-[11px] leading-none font-semibold text-ink-soft">
+            {confirmedAppointments.length} Confirmed
+          </span>
+        </div>
+
+        {confirmedAppointments.length === 0 ? (
+          <p className="px-5 py-8 text-center text-sm text-ink-muted">
+            No confirmed appointments to complete right now.
+          </p>
+        ) : (
+          <ul className="divide-y divide-line/70">
+            {confirmedAppointments.map((appointment) => (
+              <li
+                key={appointment._id}
+                className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-ink">
+                    {appointment.patient?.name || "Unknown patient"}
+                  </p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {formatDate(appointment.date)} · {appointment.startTime}
+                    {appointment.endTime ? `–${appointment.endTime}` : ""}
+                  </p>
+                </div>
+                <CompleteAppointmentButton
+                  appointmentId={appointment._id}
+                  patientName={appointment.patient?.name || "patient"}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

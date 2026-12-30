@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -68,13 +68,13 @@ type CancelOutcome =
 type HeroTone = "success" | "rose" | "amber" | "slate";
 
 const primaryButton =
-  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#0D6046] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#094D38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto";
+  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-success px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto";
 
 const secondaryButton =
-  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#193F5B]/15 bg-white px-4 py-2.5 text-xs font-bold text-[#193F5B] transition-colors hover:border-[#378A88]/50 hover:bg-[#F4F8F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2 sm:w-auto";
+  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-ink/15 bg-white px-4 py-2.5 text-xs font-bold text-ink transition-colors hover:border-brand/50 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto";
 
 const textLink =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold text-[#378A88] transition-colors hover:text-[#0D6046] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A88] focus-visible:ring-offset-2";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold text-brand transition-colors hover:text-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
 
 export default function CancelPaymentView({
   appointmentId,
@@ -171,24 +171,24 @@ export default function CancelPaymentView({
           <PaymentBrandBar label="Secure payment verification" />
 
           <div className="px-5 py-8 text-center sm:px-7 sm:py-10">
-            <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-[#EAF4F2] text-[#378A88]">
+            <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-surface text-brand">
               <Loader2 size={26} className="animate-spin" />
             </span>
 
-            <span className="mt-3 inline-flex items-center rounded-full bg-[#EAF4F2] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#378A88]">
+            <span className="mt-3 inline-flex items-center rounded-full bg-surface px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-brand">
               Secure Payment Verification
             </span>
 
-            <h1 className="mt-2.5 text-lg font-bold tracking-tight text-[#193F5B] sm:text-xl">
+            <h1 className="mt-2.5 text-lg font-bold tracking-tight text-ink sm:text-xl">
               Checking your payment
             </h1>
 
-            <p className="mx-auto mt-1.5 max-w-sm text-xs leading-5 text-[#526476]">
+            <p className="mx-auto mt-1.5 max-w-sm text-xs leading-5 text-ink-soft">
               Please wait while we verify your payment and update your
               appointment securely.
             </p>
 
-            <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#378A88]">
+            <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-brand">
               <ShieldCheck size={13} aria-hidden="true" />
               Secure verification with CareSync
             </div>
@@ -252,7 +252,7 @@ export default function CancelPaymentView({
               <MessageBox>{outcome.message}</MessageBox>
             )}
 
-            <p className="text-[10px] leading-4 text-[#71817E]">
+            <p className="text-[10px] leading-4 text-ink-muted">
               If you notice a charge on your statement, please contact CareSync
               support with your booking reference.
             </p>
@@ -327,13 +327,13 @@ export default function CancelPaymentView({
                       {isPaid ? "Amount Paid" : "Payment Status"}
                     </p>
 
-                    <p className="mt-0.5 text-xl font-extrabold tabular-nums text-[#193F5B]">
+                    <p className="mt-0.5 text-xl font-extrabold tabular-nums text-ink">
                       {isPaid
                         ? formatCurrency(paidAmount)
                         : appointment.paymentStatus || "Unpaid"}
                     </p>
 
-                    <p className="mt-0.5 text-[11px] text-[#71817E]">
+                    <p className="mt-0.5 text-[11px] text-ink-muted">
                       {isPaid
                         ? `Paid via Stripe${paidAt ? ` · ${paidAt}` : ""}`
                         : "No verified payment is recorded"}
@@ -352,21 +352,21 @@ export default function CancelPaymentView({
                   </span>
                 </div>
 
-                <dl className="grid gap-3 rounded-xl border border-[#193F5B]/10 bg-white p-3.5 sm:grid-cols-2">
+                <dl className="grid gap-3 rounded-xl border border-ink/10 bg-white p-3.5 sm:grid-cols-2">
                   <div className="min-w-0">
-                    <dt className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#71817E]">
+                    <dt className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-muted">
                       Transaction ID
                     </dt>
-                    <dd className="mt-0.5 break-all font-mono text-xs font-semibold text-[#193F5B]">
+                    <dd className="mt-0.5 break-all font-mono text-xs font-semibold text-ink">
                       {appointment.transactionId || "Not provided by Stripe"}
                     </dd>
                   </div>
 
                   <div className="min-w-0">
-                    <dt className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#71817E]">
+                    <dt className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-muted">
                       Booking Reference
                     </dt>
-                    <dd className="mt-0.5 break-all font-mono text-xs font-semibold text-[#193F5B]">
+                    <dd className="mt-0.5 break-all font-mono text-xs font-semibold text-ink">
                       {getBookingReference(appointment)}
                     </dd>
                   </div>
@@ -608,7 +608,7 @@ export default function CancelPaymentView({
 
 function ResultCard({ children }: { children: ReactNode }) {
   return (
-    <article className="flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-[#193F5B]/10 bg-white shadow-[0_20px_50px_-32px_rgba(16,42,67,0.4)] sm:max-h-[calc(100dvh-3rem)]">
+    <article className="flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_20px_50px_-32px_rgba(16,42,67,0.4)] sm:max-h-[calc(100dvh-3rem)]">
       {children}
     </article>
   );
@@ -624,7 +624,7 @@ function CardBody({ children }: { children: ReactNode }) {
 
 function CardActions({ children }: { children: ReactNode }) {
   return (
-    <div className="flex shrink-0 flex-col gap-2 border-t border-[#193F5B]/10 bg-[#FAFCFC] px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
+    <div className="flex shrink-0 flex-col gap-2 border-t border-ink/10 bg-white px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
       {children}
     </div>
   );
@@ -641,7 +641,7 @@ function StatusNotice({ children }: { children: ReactNode }) {
 
 function MessageBox({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-[#193F5B]/10 bg-[#F7F9FA] px-3 py-2.5 text-[11px] leading-5 text-[#526476]">
+    <div className="rounded-lg border border-ink/10 bg-surface/60 px-3 py-2.5 text-[11px] leading-5 text-ink-soft">
       {children}
     </div>
   );
@@ -662,9 +662,9 @@ function CancelHero({
 }) {
   const styles = {
     success: {
-      wrap: "border-[#CFE5DC] bg-[#EFF5F2]",
-      icon: "bg-[#DCEFE7] text-[#0D6046]",
-      eyebrow: "text-[#0D6046]",
+      wrap: "border-line bg-surface",
+      icon: "bg-line text-success",
+      eyebrow: "text-success",
     },
     rose: {
       wrap: "border-rose-200/80 bg-rose-50/80",
@@ -677,9 +677,9 @@ function CancelHero({
       eyebrow: "text-amber-700",
     },
     slate: {
-      wrap: "border-[#193F5B]/10 bg-[#F4F7F8]",
-      icon: "bg-white text-[#378A88]",
-      eyebrow: "text-[#52706D]",
+      wrap: "border-ink/10 bg-surface",
+      icon: "bg-white text-brand",
+      eyebrow: "text-ink-soft",
     },
   };
 
@@ -701,10 +701,10 @@ function CancelHero({
         >
           {eyebrow}
         </p>
-        <h1 className="mt-0.5 text-lg font-bold leading-snug tracking-tight text-[#193F5B] sm:text-xl">
+        <h1 className="mt-0.5 text-lg font-bold leading-snug tracking-tight text-ink sm:text-xl">
           {title}
         </h1>
-        <p className="mt-0.5 text-[11px] leading-5 text-[#526476] sm:text-xs">
+        <p className="mt-0.5 text-[11px] leading-5 text-ink-soft sm:text-xs">
           {description}
         </p>
       </div>

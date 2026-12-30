@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { HeartPulse, House, LogOut } from "lucide-react";
@@ -36,18 +36,18 @@ export default function DashboardMobileNav({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="left"
-        className="w-[300px] max-w-[86vw] gap-0 border-r border-[#e6eeee] bg-white p-0"
+        className="w-[300px] max-w-[86vw] gap-0 border-r border-line bg-white p-0"
       >
-        <SheetHeader className="border-b border-[#eef4f4] px-4 pt-5 pb-4">
-          <SheetTitle className="flex items-center gap-2.5 text-[#16303f]">
-            <span className="relative flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#193F5B] via-[#2C706E] to-[#378A88] text-white shadow-[0_12px_24px_-12px_rgba(25,63,91,0.7)]">
+        <SheetHeader className="border-b border-line/70 px-4 pt-5 pb-4">
+          <SheetTitle className="flex items-center gap-2.5 text-ink">
+            <span className="relative flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ink via-brand to-brand text-white shadow-[0_12px_24px_-12px_rgba(25,63,91,0.7)]">
               <HeartPulse className="size-5" strokeWidth={2.2} aria-hidden="true" />
             </span>
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold tracking-[-0.03em]">
-                Care<span className="text-[#2c706e]">Sync</span>
+                Care<span className="text-brand">Sync</span>
               </span>
-              <span className="mt-0.5 block truncate text-[10px] font-bold tracking-[0.13em] text-[#8aa0aa] uppercase">
+              <span className="mt-0.5 block truncate text-[10px] font-bold tracking-[0.13em] text-ink-muted uppercase">
                 {config.portalLabel}
               </span>
             </span>
@@ -76,15 +76,15 @@ export default function DashboardMobileNav({
           <SidebarNav role={role} onNavigate={() => onOpenChange(false)} />
         </nav>
 
-        <div className="space-y-2 border-t border-[#eef4f4] bg-[#f8fbfb] p-3">
-          <div className="flex items-center justify-between rounded-xl border border-[#e2ecec] bg-white px-2 py-1.5">
+        <div className="space-y-2 border-t border-line/70 bg-surface/30 p-3">
+          <div className="flex items-center justify-between rounded-xl border border-line bg-white px-2 py-1.5">
             <DashboardUserMenu role={role} align="start" showName={false} />
             <Button
               variant="ghost"
               size="sm"
               render={<Link href="/" />}
               onClick={() => onOpenChange(false)}
-              className="h-9 rounded-xl px-3 text-[12.5px] font-medium text-[#4e6773] hover:bg-[#eaf3f3] hover:text-[#193f5b]"
+              className="h-9 rounded-xl px-3 text-[12.5px] font-medium text-ink-soft hover:bg-brand-soft hover:text-ink"
             >
               <House className="size-4" />
               Home

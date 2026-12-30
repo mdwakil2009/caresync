@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import {
@@ -46,15 +46,15 @@ export default function DashboardUserMenu({
     <DropdownMenu>
       {/* User Trigger */}
       <DropdownMenuTrigger
-        className="group flex items-center gap-2.5 rounded-2xl border border-transparent p-1 pr-1 outline-none transition-all duration-200 hover:border-[#e2ecec] hover:bg-[#f6fafa] focus-visible:ring-2 focus-visible:ring-[#378a88]/35 data-popup-open:border-[#e2ecec] data-popup-open:bg-[#f6fafa] sm:pr-2.5"
+        className="group flex items-center gap-2.5 rounded-2xl border border-transparent p-1 pr-1 outline-none transition-all duration-200 hover:border-line hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-brand/35 data-popup-open:border-line data-popup-open:bg-surface/60 sm:pr-2.5"
         aria-label="Open account menu"
       >
         <span className="relative">
-          <Avatar className="size-9 border-2 border-white shadow-[0_8px_18px_-10px_rgba(25,63,91,0.5)] ring-1 ring-[#dce9e9]">
+          <Avatar className="size-9 border-2 border-white shadow-[0_8px_18px_-10px_rgba(25,63,91,0.5)] ring-1 ring-line">
             {user.image ? (
               <AvatarImage src={user.image} alt={user.name} />
             ) : null}
-            <AvatarFallback className="bg-[#eaf3f3] text-[11px] font-bold text-[#193f5b]">
+            <AvatarFallback className="bg-brand-soft text-[11px] font-bold text-ink">
               {getInitials(user.name)}
             </AvatarFallback>
           </Avatar>
@@ -66,16 +66,16 @@ export default function DashboardUserMenu({
 
         {showName && (
           <span className="hidden min-w-0 text-left xl:block">
-            <span className="block truncate text-[12.5px] leading-tight font-semibold text-[#16303f]">
+            <span className="block truncate text-[12.5px] leading-tight font-semibold text-ink">
               {getFirstName(user.name)}
             </span>
-            <span className="mt-0.5 block truncate text-[10.5px] font-medium text-[#6b838e]">
+            <span className="mt-0.5 block truncate text-[10.5px] font-medium text-ink-muted">
               {config.label}
             </span>
           </span>
         )}
 
-        <span className="hidden size-6 items-center justify-center rounded-lg bg-[#f3f8f8] text-[#7b929d] transition-colors group-hover:bg-white sm:flex">
+        <span className="hidden size-6 items-center justify-center rounded-lg bg-surface text-ink-muted transition-colors group-hover:bg-white sm:flex">
           <ChevronDown
             className="size-3.5 shrink-0 transition-transform duration-200 group-data-popup-open:rotate-180"
             aria-hidden="true"
@@ -87,25 +87,25 @@ export default function DashboardUserMenu({
       <DropdownMenuContent
         align={align}
         sideOffset={10}
-        className="w-[276px] rounded-2xl border-[#e2ecec] p-2"
+        className="w-[276px] rounded-2xl border-line p-2"
       >
         {/* Profile Information */}
-        <DropdownMenuLabel className="rounded-xl border border-[#e2ecec] bg-gradient-to-br from-[#f6fafa] to-[#eaf3f3] p-3 font-normal">
+        <DropdownMenuLabel className="rounded-xl border border-line bg-gradient-to-br from-surface/60 to-brand-soft p-3 font-normal">
           <div className="flex items-center gap-3">
-            <Avatar className="size-11 shrink-0 border-2 border-white shadow-sm ring-1 ring-[#dce9e9]">
+            <Avatar className="size-11 shrink-0 border-2 border-white shadow-sm ring-1 ring-line">
               {user.image ? (
                 <AvatarImage src={user.image} alt={user.name} />
               ) : null}
-              <AvatarFallback className="bg-[#eaf3f3] text-xs font-bold text-[#193f5b]">
+              <AvatarFallback className="bg-brand-soft text-xs font-bold text-ink">
                 {getInitials(user.name)}
               </AvatarFallback>
             </Avatar>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#16303f]">
+              <p className="truncate text-[13px] font-semibold text-ink">
                 {user.name}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#6b838e]">
+              <p className="mt-0.5 truncate text-[11px] text-ink-muted">
                 {user.email}
               </p>
 
@@ -121,30 +121,30 @@ export default function DashboardUserMenu({
 
         {/* Account Section */}
         <div className="p-1 pt-2">
-          <p className="px-2.5 pb-1.5 text-[10px] font-bold tracking-[0.12em] text-[#8aa0aa] uppercase">
+          <p className="px-2.5 pb-1.5 text-[10px] font-bold tracking-[0.12em] text-ink-muted uppercase">
             Account
           </p>
 
           <DropdownMenuItem
             render={<Link href={profileHref} />}
-            className="group/item flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-[13px] font-medium text-[#35505e] outline-none transition-colors hover:bg-[#eaf3f3] focus:bg-[#eaf3f3] focus:text-[#193f5b]"
+            className="group/item flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-[13px] font-medium text-ink-soft outline-none transition-colors hover:bg-brand-soft focus:bg-brand-soft focus:text-ink"
           >
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#f1f7f7] text-[#5c7482] transition-colors group-hover/item:bg-white group-hover/item:text-[#2c706e] group-hover/item:shadow-sm">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-surface text-ink-soft transition-colors group-hover/item:bg-white group-hover/item:text-brand group-hover/item:shadow-sm">
               <UserRound className="size-4" />
             </span>
 
             <span className="flex-1">Profile Settings</span>
 
-            <ArrowUpRight className="size-3.5 text-[#a4b7be] transition-colors group-hover/item:text-[#2c706e]" />
+            <ArrowUpRight className="size-3.5 text-ink-muted transition-colors group-hover/item:text-brand" />
           </DropdownMenuItem>
         </div>
 
-        <DropdownMenuSeparator className="mx-1 bg-[#eef4f4]" />
+        <DropdownMenuSeparator className="mx-1 bg-line/70" />
 
         {/* Account Security */}
         <div className="flex items-center gap-2 px-3 py-2.5">
-          <ShieldCheck className="size-4 text-[#2c706e]" />
-          <span className="text-[11px] font-medium text-[#6b838e]">
+          <ShieldCheck className="size-4 text-brand" />
+          <span className="text-[11px] font-medium text-ink-muted">
             CareSync Account
           </span>
           <span
@@ -153,7 +153,7 @@ export default function DashboardUserMenu({
           />
         </div>
 
-        <DropdownMenuSeparator className="mx-1 bg-[#eef4f4]" />
+        <DropdownMenuSeparator className="mx-1 bg-line/70" />
 
         {/* Logout */}
         <div className="p-1 pt-2">

@@ -1,4 +1,4 @@
-
+﻿
 import { SlotFormDialog } from "./slot-form-dialog";
 import { SlotsCalendar } from "./slots-calendar";
 import type { Metadata } from "next";
@@ -95,7 +95,7 @@ export default async function OperatorSlotsPage() {
       value: totalSlots,
       description: "All created time slots",
       icon: CalendarDays,
-      iconClass: "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10",
+      iconClass: "bg-brand-soft text-brand ring-brand/10",
     },
     {
       title: "Available Slots",
@@ -122,8 +122,8 @@ export default async function OperatorSlotsPage() {
         description="Organize your availability and manage consultation hours."
         actions={
           <>
-            <div className="hidden items-center gap-1.5 rounded-full border border-[#e2ecec] bg-white px-3.5 py-2 text-xs font-semibold text-[#4e6773] shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)] md:flex">
-              <CalendarClock size={14} className="text-[#2c706e]" />
+            <div className="hidden items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink-soft shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)] md:flex">
+              <CalendarClock size={14} className="text-brand" />
               Weekly Schedule
             </div>
 
@@ -147,15 +147,15 @@ export default async function OperatorSlotsPage() {
           return (
             <div
               key={item.title}
-              className="group relative overflow-hidden rounded-2xl border border-[#e2ecec] bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9d8d6] hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]"
+              className="group relative overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_2px_4px_rgba(22,48,63,0.04),0_24px_44px_-24px_rgba(25,63,91,0.38)]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[12.5px] font-medium text-[#5c7482]">
+                  <p className="text-[12.5px] font-medium text-ink-soft">
                     {item.title}
                   </p>
 
-                  <h2 className="mt-3 text-[1.75rem] leading-none font-bold tracking-tight text-[#16303f] tabular-nums">
+                  <h2 className="mt-3 text-[1.75rem] leading-none font-bold tracking-tight text-ink tabular-nums">
                     {item.value}
                   </h2>
                 </div>
@@ -167,14 +167,14 @@ export default async function OperatorSlotsPage() {
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-between border-t border-[#eef4f4] pt-3">
-                <p className="text-xs text-[#6b838e]">
+              <div className="mt-3 flex items-center justify-between border-t border-line/70 pt-3">
+                <p className="text-xs text-ink-muted">
                   {item.description}
                 </p>
 
                 <ArrowUpRight
                   size={14}
-                  className="text-[#8aa0aa] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#2c706e]"
+                  className="text-ink-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand"
                 />
               </div>
             </div>
@@ -186,33 +186,33 @@ export default async function OperatorSlotsPage() {
       <SlotsCalendar slots={slots} />
 
       {/* All Created Slots */}
-      <section className="overflow-hidden rounded-2xl border border-[#e2ecec] bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
+      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)]">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-3 border-b border-[#eef4f4] px-5 py-4 sm:flex-row sm:items-center sm:px-6 sm:py-5">
+        <div className="flex flex-col justify-between gap-3 border-b border-line/70 px-5 py-4 sm:flex-row sm:items-center sm:px-6 sm:py-5">
           <div className="flex min-w-0 items-center gap-3.5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
               <CalendarClock size={20} />
             </span>
 
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#16303f]">
+              <h2 className="text-[15px] font-semibold tracking-tight text-ink">
                 All My Slots
               </h2>
 
-              <p className="mt-0.5 text-xs leading-relaxed text-[#6b838e]">
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                 View all your created consultation slots.
               </p>
             </div>
           </div>
 
-          <div className="w-fit rounded-full border border-[#2c706e]/15 bg-[#eaf3f3] px-3 py-1.5 text-[11px] leading-none font-semibold text-[#193f5b]">
+          <div className="w-fit rounded-full border border-brand/15 bg-brand-soft px-3 py-1.5 text-[11px] leading-none font-semibold text-ink">
             {totalSlots} {totalSlots === 1 ? "Slot" : "Slots"} Created
           </div>
         </div>
 
         {/* Slots List */}
         {sortedSlots.length > 0 ? (
-          <div className="divide-y divide-[#eef4f4]">
+          <div className="divide-y divide-line/70">
             {sortedSlots.map((slot, index) => (
               <div
                 key={
@@ -220,11 +220,11 @@ export default async function OperatorSlotsPage() {
                   slot.id ||
                   `${slot.date}-${slot.startTime}-${index}`
                 }
-                className="flex flex-col gap-4 px-5 py-4 transition-colors hover:bg-[#f7fbfb] sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                className="flex flex-col gap-4 px-5 py-4 transition-colors hover:bg-surface/50 sm:flex-row sm:items-center sm:justify-between sm:px-6"
               >
                 {/* Date and Time */}
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-br from-[#eaf3f3] to-[#dceceb] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+                  <div className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-br from-brand-soft to-line text-brand ring-1 ring-brand/10 ring-inset">
                     <CalendarDays size={15} />
 
                     <span className="mt-0.5 text-[10px] leading-none font-bold tabular-nums">
@@ -233,12 +233,12 @@ export default async function OperatorSlotsPage() {
                   </div>
 
                   <div className="min-w-0">
-                    <h3 className="text-[13px] font-semibold text-[#16303f]">
+                    <h3 className="text-[13px] font-semibold text-ink">
                       {formatDate(slot.date)}
                     </h3>
 
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#6b838e] tabular-nums">
-                      <Clock3 size={12} className="text-[#378a88]" />
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted tabular-nums">
+                      <Clock3 size={12} className="text-brand" />
 
                       {formatTime(slot.startTime)} -{" "}
                       {formatTime(slot.endTime)}
@@ -260,11 +260,11 @@ export default async function OperatorSlotsPage() {
                     )}
 
                     <div>
-                      <p className="text-[11px] text-[#6b838e]">
+                      <p className="text-[11px] text-ink-muted">
                         Mode
                       </p>
 
-                      <p className="text-xs font-semibold text-[#16303f]">
+                      <p className="text-xs font-semibold text-ink">
                         {slot.mode === "in-person"
                           ? "In-Person"
                           : "Online"}
@@ -278,12 +278,12 @@ export default async function OperatorSlotsPage() {
                     </div>
 
                     <div>
-                      <p className="text-[11px] text-[#6b838e]">
+                      <p className="text-[11px] text-ink-muted">
                         Consultation Fee
                       </p>
 
-                      <p className="text-xs font-bold text-[#16303f] tabular-nums">
-                        ৳{slot.fee}
+                      <p className="text-xs font-bold text-ink tabular-nums">
+                        à§³{slot.fee}
                       </p>
                     </div>
                   </div>
@@ -301,15 +301,15 @@ export default async function OperatorSlotsPage() {
           </div>
         ) : (
           <div className="flex flex-col items-center px-4 py-10 text-center sm:py-12">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-[#eaf3f3] text-[#2c706e] ring-1 ring-[#2c706e]/10 ring-inset">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
               <CalendarPlus size={26} strokeWidth={1.5} />
             </div>
 
-            <h3 className="mt-4 text-[15px] font-semibold tracking-tight text-[#16303f]">
+            <h3 className="mt-4 text-[15px] font-semibold tracking-tight text-ink">
               No slots created yet
             </h3>
 
-            <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#647c87]">
+            <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink-muted">
               Your created consultation slots will appear here. Start by
               adding your availability for patients.
             </p>

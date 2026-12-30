@@ -1,4 +1,4 @@
-
+﻿
 import Link from "next/link";
 import {
   Activity,
@@ -26,12 +26,12 @@ const quickActions = [
     description: "Manage your availability and consultation slots.",
     href: "/dashboard/operator/slots",
     icon: CalendarDays,
-    iconClass: "bg-[#eaf3f3] text-[#2c706e] ring-[#2c706e]/10",
+    iconClass: "bg-brand-soft text-brand ring-brand/10",
   },
   {
     title: "My Patients",
     description: "Access patient appointments and visit history.",
-    href: "/dashboard/operator/my-patients",
+    href: "/dashboard/operator/patients",
     icon: Users,
     iconClass: "bg-sky-50 text-sky-700 ring-sky-600/10",
   },
@@ -73,8 +73,8 @@ export default async function OperatorDashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <DashboardWelcome role="operator" />
 
-        <div className="flex w-fit items-center gap-2.5 rounded-2xl border border-[#e2ecec] bg-white/90 px-3.5 py-2.5 text-xs font-medium text-[#4e6773] shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-[#eaf3f3] text-[#2c706e]">
+        <div className="flex w-fit items-center gap-2.5 rounded-2xl border border-line bg-white/90 px-3.5 py-2.5 text-xs font-medium text-ink-soft shadow-[0_8px_20px_-16px_rgba(25,63,91,0.35)]">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-brand-soft text-brand">
             <CalendarDays className="size-3.5" />
           </span>
           {today}
@@ -86,19 +86,19 @@ export default async function OperatorDashboardPage() {
         <section aria-label="Practice overview">
           <div className="mb-4 flex items-end justify-between gap-3">
             <div>
-              <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#2c706e] uppercase">
+              <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-brand uppercase">
                 <span
-                  className="h-1 w-5 rounded-full bg-gradient-to-r from-[#193f5b] to-[#378a88]"
+                  className="h-1 w-5 rounded-full bg-gradient-to-r from-ink to-brand"
                   aria-hidden="true"
                 />
                 Dashboard Overview
               </p>
 
-              <h2 className="mt-2 text-[1.35rem] leading-tight font-bold tracking-tight text-[#16303f]">
+              <h2 className="mt-2 text-[1.35rem] leading-tight font-bold tracking-tight text-ink">
                 Practice Overview
               </h2>
 
-              <p className="mt-1 text-[13px] text-[#5c7482]">
+              <p className="mt-1 text-[13px] text-ink-soft">
                 Monitor your consultations and daily practice performance.
               </p>
             </div>
@@ -128,7 +128,7 @@ export default async function OperatorDashboardPage() {
                 variant="ghost"
                 size="sm"
                 render={<Link href="/dashboard/operator/schedule" />}
-                className="shrink-0 text-xs text-[#2c706e] hover:bg-[#eaf3f3] hover:text-[#193f5b]"
+                className="shrink-0 text-xs text-brand hover:bg-brand-soft hover:text-ink"
               >
                 View schedule
                 <ArrowUpRight className="size-3.5" />
@@ -136,21 +136,21 @@ export default async function OperatorDashboardPage() {
             }
           >
             {todaySchedule.length > 0 ? (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#cfe6e4] bg-gradient-to-r from-[#f6fafa] to-[#eaf3f3] p-4">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-gradient-to-r from-surface/60 to-brand-soft p-4">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#2c706e] shadow-sm ring-1 ring-[#2c706e]/10">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand shadow-sm ring-1 ring-brand/10">
                     <Clock3 className="size-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#16303f]">
+                    <p className="text-sm font-semibold text-ink">
                       {todaySchedule.length} scheduled slots
                     </p>
-                    <p className="mt-0.5 text-xs text-[#6b838e]">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       Your availability is configured for today.
                     </p>
                   </div>
                 </div>
-                <ArrowUpRight className="size-4 shrink-0 text-[#2c706e]" />
+                <ArrowUpRight className="size-4 shrink-0 text-brand" />
               </div>
             ) : (
               <DashboardEmptyState
@@ -183,8 +183,8 @@ export default async function OperatorDashboardPage() {
             className="h-full"
             action={
               <Link
-                href="/dashboard/operator/my-patients"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#2c706e] transition-colors hover:text-[#193f5b]"
+                href="/dashboard/operator/patients"
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand transition-colors hover:text-ink"
               >
                 View all
                 <ArrowUpRight className="size-3.5" />
@@ -192,16 +192,16 @@ export default async function OperatorDashboardPage() {
             }
           >
             {upcomingPatients.length > 0 ? (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-sky-200/70 bg-gradient-to-r from-sky-50/70 to-[#f6fafa] p-4">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-sky-200/70 bg-gradient-to-r from-sky-50/70 to-surface/60 p-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm ring-1 ring-sky-600/10">
                     <Users className="size-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#16303f]">
+                    <p className="text-sm font-semibold text-ink">
                       {upcomingPatients.length} appointment records
                     </p>
-                    <p className="mt-0.5 text-xs text-[#6b838e]">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       Open your patient list to view details.
                     </p>
                   </div>
@@ -218,7 +218,7 @@ export default async function OperatorDashboardPage() {
                     variant="outline"
                     size="sm"
                     render={
-                      <Link href="/dashboard/operator/my-patients" />
+                      <Link href="/dashboard/operator/patients" />
                     }
                   >
                     View patients
@@ -243,7 +243,7 @@ export default async function OperatorDashboardPage() {
             className="h-full"
           >
             {recentActivity.length > 0 ? (
-              <p className="text-sm text-[#5c7482]">
+              <p className="text-sm text-ink-soft">
                 {recentActivity.length} recent updates available.
               </p>
             ) : (
@@ -260,20 +260,20 @@ export default async function OperatorDashboardPage() {
         <DashboardReveal delay={0.15}>
           <section aria-labelledby="operator-actions-heading">
             <div className="mb-4">
-              <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#2c706e] uppercase">
+              <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-brand uppercase">
                 <span
-                  className="h-1 w-5 rounded-full bg-gradient-to-r from-[#193f5b] to-[#378a88]"
+                  className="h-1 w-5 rounded-full bg-gradient-to-r from-ink to-brand"
                   aria-hidden="true"
                 />
                 Workspace
               </p>
               <h2
                 id="operator-actions-heading"
-                className="mt-2 text-[1.35rem] leading-tight font-bold tracking-tight text-[#16303f]"
+                className="mt-2 text-[1.35rem] leading-tight font-bold tracking-tight text-ink"
               >
                 Practice Tools
               </h2>
-              <p className="mt-1 text-[13px] text-[#5c7482]">
+              <p className="mt-1 text-[13px] text-ink-soft">
                 Everything you need to manage your practice.
               </p>
             </div>
@@ -296,16 +296,16 @@ export default async function OperatorDashboardPage() {
                       </span>
 
                       <span className="min-w-0">
-                        <span className="block text-[13.5px] font-semibold text-[#16303f]">
+                        <span className="block text-[13.5px] font-semibold text-ink">
                           {action.title}
                         </span>
-                        <span className="mt-1 block text-xs leading-relaxed text-[#6b838e]">
+                        <span className="mt-1 block text-xs leading-relaxed text-ink-muted">
                           {action.description}
                         </span>
                       </span>
                     </span>
 
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f3f8f8] text-[#7b929d] transition-colors group-hover:bg-[#eaf3f3] group-hover:text-[#193f5b]">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-muted transition-colors group-hover:bg-brand-soft group-hover:text-ink">
                       <ArrowUpRight className="size-4" />
                     </span>
                   </Link>
@@ -324,10 +324,10 @@ export default async function OperatorDashboardPage() {
           </span>
 
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-[#16303f]">
+            <h3 className="text-sm font-semibold text-ink">
               Patient Feedback
             </h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#5c7482]">
+            <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
               Patient ratings and feedback will be displayed here when the
               platform feedback system becomes available.
             </p>

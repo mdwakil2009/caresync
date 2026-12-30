@@ -1,3 +1,4 @@
+﻿
 "use client";
 
 import Link from "next/link";
@@ -13,421 +14,306 @@ import {
 const quickLinks = [
   { name: "Home", href: "/" },
   { name: "Find Specialists", href: "/doctors" },
-  { name: "Clinics & Departments", href: "/#departments" },
-  { name: "How It Works", href: "/#how-it-works" },
-  { name: "AI Health Assistant", href: "/ai-assistant" },
-];
-
-const companyLinks = [
+  { name: "Medical Departments", href: "/departments" },
   { name: "About CareSync", href: "/about" },
-  { name: "Contact Support", href: "/#contact" },
-  { name: "Explore Specialists", href: "/doctors" },
+  { name: "Contact Us", href: "/#contact" },
 ];
 
-const commitments = [
+const serviceLinks = [
+  { name: "Book an Appointment", href: "/doctors" },
+  { name: "Online Consultation", href: "/doctors" },
+  { name: "Find a Specialist", href: "/doctors" },
+  { name: "Patient Support", href: "/#contact" },
+];
+
+const commitmentItems = [
   {
-    title: "Verified Specialists",
-    description:
-      "Connecting patients with qualified medical professionals.",
-    icon: Stethoscope,
-  },
-  {
-    title: "Secure Experience",
-    description:
-      "Supporting reliable booking and payment experiences.",
     icon: ShieldCheck,
+    title: "Verified Specialists",
+    description: "Trusted and verified healthcare professionals.",
   },
   {
-    title: "Connected Healthcare",
-    description:
-      "Making specialist care more accessible and convenient.",
+    icon: HeartPulse,
+    title: "Patient First",
+    description: "Your health and comfort come first.",
+  },
+  {
     icon: Activity,
+    title: "Connected Care",
+    description: "Healthcare access made simple and convenient.",
   },
 ];
 
-const footerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.12,
-    },
-  },
-};
+// Brand icons use inline SVG, not lucide-react.
+function SocialIcon({ type }: { type: string }) {
+  const common = {
+    width: 19,
+    height: 19,
+    viewBox: "0 0 24 24",
+    fill: "currentColor",
+    "aria-hidden": true as const,
+  };
 
-const columnVariants = {
-  hidden: {
-    opacity: 0,
-    y: 24,
+  switch (type) {
+    case "facebook":
+      return (
+        <svg {...common}>
+          <path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z" />
+        </svg>
+      );
+
+    case "instagram":
+      return (
+        <svg {...common}>
+          <rect
+            x="3"
+            y="3"
+            width="18"
+            height="18"
+            rx="5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <circle
+            cx="12"
+            cy="12"
+            r="4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <circle cx="17.5" cy="6.8" r="1.2" />
+        </svg>
+      );
+
+    case "linkedin":
+      return (
+        <svg {...common}>
+          <path d="M5.2 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3.5 10h3.4v10H3.5V10Zm5.5 0h3.3v1.4h.1a3.6 3.6 0 0 1 3.3-1.7c3.5 0 4.2 2.2 4.2 5V20h-3.4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5V20H9V10Z" />
+        </svg>
+      );
+
+    case "youtube":
+      return (
+        <svg {...common}>
+          <path d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.9 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.9 31 31 0 0 0-.5-4.9ZM9.8 15.5v-7l6 3.5-6 3.5Z" />
+        </svg>
+      );
+
+    default:
+      return null;
+  }
+}
+
+const socialLinks = [
+  {
+    name: "Facebook",
+    icon: "facebook",
+    href: "https://www.facebook.com/",
   },
+  {
+    name: "Instagram",
+    icon: "instagram",
+    href: "https://www.instagram.com/",
+  },
+  {
+    name: "LinkedIn",
+    icon: "linkedin",
+    href: "https://www.linkedin.com/",
+  },
+  {
+    name: "YouTube",
+    icon: "youtube",
+    href: "https://www.youtube.com/",
+  },
+];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 22 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.7,
-      ease: "easeOut" as const,
-    },
+    transition: { duration: 0.55, ease: "easeOut" as const },
   },
 };
 
-export default function Footer({ currentYear }: { currentYear: number }) {
+export default function Footer({
+  currentYear = new Date().getFullYear(),
+}: {
+  currentYear?: number;
+}) {
   const shouldReduceMotion = useReducedMotion();
 
-  const motionContainer = shouldReduceMotion
+  const animationProps = shouldReduceMotion
     ? {}
     : {
         initial: "hidden" as const,
         whileInView: "visible" as const,
-        viewport: { once: true, amount: 0.08 },
-        variants: footerVariants,
-      };
-
-  const motionItem = shouldReduceMotion
-    ? {}
-    : { variants: columnVariants };
-
-  const hoverAnimation = shouldReduceMotion
-    ? {}
-    : {
-        whileHover: { y: -4 },
-        whileTap: { scale: 0.96 },
-        transition: { type: "spring" as const, stiffness: 350, damping: 20 },
+        viewport: { once: true, amount: 0.15 },
+        variants: fadeUp,
       };
 
   return (
-    <footer className="relative isolate overflow-hidden bg-[#102C41] text-white">
-
-      {/* Animated Background */}
-
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <motion.div
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  x: [0, 25, 0],
-                  y: [0, 20, 0],
-                  scale: [1, 1.08, 1],
-                }
-          }
-          transition={{
-            duration: 16,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute -right-32 -top-40 h-96 w-96 rounded-full bg-[#378A88]/10 blur-[100px]"
-        />
-
-        <motion.div
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  x: [0, -20, 0],
-                  y: [0, -15, 0],
-                }
-          }
-          transition={{
-            duration: 19,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-[#378A88]/10 blur-[110px]"
-        />
-
-        <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border border-white/[0.045]" />
-        <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full border border-white/[0.045]" />
-        <div className="absolute -bottom-40 -left-32 h-96 w-96 rounded-full border border-white/[0.04]" />
-
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#76C7BB]/50 to-transparent" />
-      </div>
+    <footer className="relative overflow-hidden bg-ink text-white">
+      {/* Decorative background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-32 -top-36 h-80 w-80 rounded-full bg-teal-500/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl"
+      />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-
-        {/* Main Footer Content */}
-
-        <motion.div
-          {...motionContainer}
-          className="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-12 lg:py-16"
-        >
-
-          {/* Brand Column */}
-
-          <motion.div
-            {...motionItem}
-            className="max-w-sm"
-          >
-
-            {/* Logo */}
-
+        {/* Main footer */}
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.85fr_0.9fr_1.15fr] lg:gap-12 lg:py-16">
+          {/* Brand section */}
+          <motion.div {...animationProps} className="max-w-sm">
             <Link
               href="/"
-              aria-label="CareSync Home"
+              aria-label="CareSync home"
               className="group inline-flex items-center gap-3"
             >
-              <motion.div
-                {...hoverAnimation}
-                className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.07] text-[#76C7BB] transition-all duration-300 group-hover:border-[#76C7BB]/50 group-hover:bg-[#378A88]/20"
-              >
-                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                <HeartPulse
-                  className="relative h-7 w-7"
-                  strokeWidth={1.8}
-                />
-              </motion.div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-sky-400 text-ink shadow-lg shadow-teal-500/15 transition-transform duration-300 group-hover:scale-105">
+                <HeartPulse size={27} strokeWidth={2.5} />
+              </div>
 
               <div>
-                <span className="block text-[25px] font-bold tracking-tight text-white">
-                  Care<span className="text-[#76C7BB]">Sync</span>
+                <span className="block text-2xl font-extrabold tracking-tight">
+                  Care<span className="text-brand-accent">Sync</span>
                 </span>
-
-                <span className="block text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-400">
-                  Healthcare, Connected
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+                  Healthcare Connected
                 </span>
               </div>
             </Link>
 
-            {/* Brand Description */}
-
-            <p className="mt-6 text-[13px] leading-7 text-slate-300">
-              CareSync connects patients with verified medical specialists
-              through smarter appointments, secure payments and seamless
-              telehealth experiences.
+            <p className="mt-5 text-sm leading-7 text-slate-300">
+              Making quality healthcare more accessible through trusted
+              specialists, seamless appointments, and connected digital care.
             </p>
 
-            {/* Trust Indicator */}
-
-            <motion.div
-              whileHover={
-                shouldReduceMotion ? undefined : { scale: 1.025 }
-              }
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#76C7BB]/20 bg-[#378A88]/10 px-3.5 py-2 transition-colors hover:border-[#76C7BB]/40 hover:bg-[#378A88]/20"
-            >
-              <ShieldCheck className="h-4 w-4 text-[#76C7BB]" />
-
-              <span className="text-[10px] font-medium tracking-wide text-slate-300">
-                Your Care. Your Confidence.
-              </span>
-            </motion.div>
-
-            {/* Social Links */}
-
-            <div className="mt-7">
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+            {/* Social media */}
+            <div className="mt-6">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
                 Follow CareSync
               </p>
 
-              <div className="flex items-center gap-3">
-
-                {/* X Social Link */}
-
-                <motion.a
-                  href="https://x.com/your-username"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="CareSync on X"
-                  {...hoverAnimation}
-                  className="group flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-white transition-all duration-300 hover:border-[#76C7BB]/50 hover:bg-[#378A88] hover:text-white"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-[17px] w-[17px] transition-transform duration-300 group-hover:rotate-[-8deg]"
-                    fill="currentColor"
-                    aria-hidden="true"
+              <div className="flex items-center gap-2.5">
+                {socialLinks.map((social) => (
+                  <motion.a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit CareSync on ${social.name}`}
+                    title={social.name}
+                    whileHover={shouldReduceMotion ? undefined : {
+                      y: -4,
+                      scale: 1.08,
+                    }}
+                    whileTap={shouldReduceMotion ? undefined : {
+                      scale: 0.94,
+                    }}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-slate-300 transition-colors duration-300 hover:border-brand-accent/40 hover:bg-brand-accent hover:text-ink"
                   >
-                    <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.847h-7.406l-5.8-7.584-6.637 7.584H.474l8.6-9.83L0 1.153h7.594l5.243 6.932zm-1.291 19.49h2.039L6.486 3.24H4.298z" />
-                  </svg>
-                </motion.a>
-
+                    <SocialIcon type={social.icon} />
+                  </motion.a>
+                ))}
               </div>
             </div>
           </motion.div>
 
-          {/* Explore Links */}
-
-          <motion.div {...motionItem}>
-            <h3 className="mb-6 flex items-center gap-2 text-[13px] font-bold text-white">
-              <span className="h-5 w-1 rounded-full bg-[#378A88]" />
+          {/* Explore links */}
+          <motion.div {...animationProps}>
+            <h3 className="mb-5 text-sm font-bold tracking-wide text-white">
               Explore
             </h3>
 
-            <ul className="space-y-4">
+            <ul className="space-y-3">
               {quickLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="group inline-flex items-center gap-2 text-[12px] text-slate-300 transition-colors duration-300 hover:text-[#76C7BB]"
+                    className="group inline-flex items-center gap-1.5 text-sm text-slate-300 transition-colors duration-200 hover:text-brand-accent"
                   >
-                    <span className="h-1 w-1 shrink-0 rounded-full bg-slate-500 transition-all duration-300 group-hover:w-2 group-hover:bg-[#76C7BB]" />
-
-                    <span className="transition-transform duration-300 group-hover:translate-x-1">
-                      {link.name}
-                    </span>
-
-                    <ArrowUpRight className="h-3 w-3 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                    <span>{link.name}</span>
+                    <ArrowUpRight
+                      size={13}
+                      className="opacity-0 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                    />
                   </Link>
                 </li>
               ))}
             </ul>
           </motion.div>
 
-          {/* Company Links */}
-
-          <motion.div {...motionItem}>
-            <h3 className="mb-6 flex items-center gap-2 text-[13px] font-bold text-white">
-              <span className="h-5 w-1 rounded-full bg-[#378A88]" />
-              Company
+          {/* Services */}
+          <motion.div {...animationProps}>
+            <h3 className="mb-5 text-sm font-bold tracking-wide text-white">
+              Our Services
             </h3>
 
-            <ul className="space-y-4">
-              {companyLinks.map((link) => (
+            <ul className="space-y-3">
+              {serviceLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="group inline-flex items-center gap-2 text-[12px] text-slate-300 transition-colors duration-300 hover:text-[#76C7BB]"
+                    className="group inline-flex items-center gap-1.5 text-sm text-slate-300 transition-colors duration-200 hover:text-brand-accent"
                   >
-                    <span className="h-1 w-1 shrink-0 rounded-full bg-slate-500 transition-all duration-300 group-hover:w-2 group-hover:bg-[#76C7BB]" />
-
-                    <span className="transition-transform duration-300 group-hover:translate-x-1">
-                      {link.name}
-                    </span>
-
-                    <ArrowUpRight className="h-3 w-3 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                    <span>{link.name}</span>
+                    <ArrowUpRight
+                      size={13}
+                      className="opacity-0 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                    />
                   </Link>
                 </li>
               ))}
             </ul>
-
-            {/* Support Note */}
-
-            <div className="mt-7 border-t border-white/[0.08] pt-5">
-              <p className="text-[11px] leading-6 text-slate-400">
-                Need assistance? Our support team is here to help.
-              </p>
-
-              <Link
-                href="/#contact"
-                className="group mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#76C7BB] transition-colors hover:text-white"
-              >
-                Get in touch
-
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            </div>
           </motion.div>
 
-          {/* Healthcare Column */}
-
-          <motion.div {...motionItem}>
-            <h3 className="mb-6 flex items-center gap-2 text-[13px] font-bold text-white">
-              <span className="h-5 w-1 rounded-full bg-[#378A88]" />
-              Our Commitment
+          {/* Commitment */}
+          <motion.div {...animationProps}>
+            <h3 className="mb-5 text-sm font-bold tracking-wide text-white">
+              Why CareSync?
             </h3>
 
-            <div className="space-y-3">
-              {commitments.map((item, index) => {
+            <div className="space-y-4">
+              {commitmentItems.map((item) => {
                 const Icon = item.icon;
 
                 return (
-                  <motion.div
-                    key={item.title}
-                    initial={false}
-                    whileHover={
-                      shouldReduceMotion
-                        ? undefined
-                        : { x: 5, backgroundColor: "rgba(255,255,255,0.045)" }
-                    }
-                    transition={{ duration: 0.25 }}
-                    className="group flex items-start gap-3 rounded-xl border border-transparent p-2 transition-colors duration-300 hover:border-white/[0.08]"
-                  >
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-[#76C7BB] transition-all duration-300 group-hover:bg-[#378A88]/25 group-hover:text-white">
-                      <Icon
-                        className="h-4 w-4 transition-transform duration-300 group-hover:scale-110"
-                        strokeWidth={1.8}
-                      />
+                  <div key={item.title} className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 text-brand-accent">
+                      <Icon size={17} />
                     </div>
 
                     <div>
-                      <h4 className="text-xs font-semibold text-white">
+                      <h4 className="text-sm font-semibold text-white">
                         {item.title}
                       </h4>
-
-                      <p className="mt-1 text-[11px] leading-5 text-slate-400">
+                      <p className="mt-1 text-xs leading-5 text-slate-400">
                         {item.description}
                       </p>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
           </motion.div>
-        </motion.div>
+        </div>
 
-        {/* Health Disclaimer */}
-
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-          className="border-t border-white/10 py-6"
-        >
-          <div className="group relative flex flex-col gap-3 overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.035] p-4 transition-colors duration-300 hover:border-[#76C7BB]/20 sm:flex-row sm:items-start sm:gap-4 sm:p-5">
-
-            <div className="absolute inset-y-0 left-0 w-[2px] bg-[#378A88]" />
-
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#378A88]/15 text-[#76C7BB] transition-transform duration-300 group-hover:scale-105">
-              <ShieldCheck className="h-[18px] w-[18px]" />
-            </div>
-
-            <div>
-              <h4 className="text-[11px] font-bold uppercase tracking-[0.12em] text-white">
-                Important Health Disclaimer
-              </h4>
-
-              <p className="mt-2 text-[11px] leading-6 text-slate-400 sm:text-xs">
-                CareSync is a healthcare booking and telehealth platform.
-                Information provided through the platform and AI Health
-                Assistant is for informational purposes only and does not
-                replace professional medical advice, diagnosis or treatment.
-                AI-generated guidance is not a medical diagnosis. CareSync
-                is not an emergency service. For urgent medical assistance,
-                contact your local emergency services immediately.
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Copyright Bar */}
-
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 text-center sm:flex-row sm:text-left">
-
-          <p className="text-[11px] text-slate-400">
-            © {currentYear}{" "}
-            <span className="font-semibold text-white">CareSync.</span>{" "}
-            All rights reserved.
+        {/* Bottom bar */}
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 py-5 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-slate-400">
+            © {currentYear} CareSync. All rights reserved.
           </p>
 
-          <div className="flex items-center gap-2 text-[11px] text-slate-400">
-            <span>Made for better healthcare</span>
-
-            <motion.span
-              animate={
-                shouldReduceMotion
-                  ? undefined
-                  : { scale: [1, 1.2, 1] }
-              }
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="inline-flex"
-            >
-              <HeartPulse className="h-3.5 w-3.5 text-[#76C7BB]" />
-            </motion.span>
-
-            <span>with care.</span>
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <Stethoscope size={14} className="text-brand-accent" />
+            <span>Better care, connected.</span>
           </div>
         </div>
       </div>

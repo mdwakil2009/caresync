@@ -1,4 +1,4 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
+﻿import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
@@ -8,16 +8,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[0_12px_24px_-14px_rgba(25,63,91,0.75)] hover:bg-[#234f6f] hover:shadow-[0_16px_28px_-14px_rgba(25,63,91,0.75)]",
+          "bg-primary text-primary-foreground shadow-[0_12px_24px_-14px_rgba(25,63,91,0.75)] hover:bg-brand hover:shadow-[0_16px_28px_-14px_rgba(25,63,91,0.75)]",
         outline:
-          "border-[#d5e3e3] bg-white text-[#193f5b] shadow-[0_1px_2px_rgba(22,48,63,0.04)] hover:border-[#378a88]/45 hover:bg-[#eaf3f3] hover:text-[#193f5b] aria-expanded:bg-[#eaf3f3] aria-expanded:text-[#193f5b] dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-line bg-white text-ink shadow-[0_1px_2px_rgba(22,48,63,0.04)] hover:border-brand/45 hover:bg-brand-soft hover:text-ink aria-expanded:bg-brand-soft aria-expanded:text-ink dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[#dcebeb] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-line aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "text-[#4e6773] hover:bg-[#eaf3f3] hover:text-[#193f5b] aria-expanded:bg-[#eaf3f3] aria-expanded:text-[#193f5b] dark:hover:bg-muted/50",
+          "text-ink-soft hover:bg-brand-soft hover:text-ink aria-expanded:bg-brand-soft aria-expanded:text-ink dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/15 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-[#2c706e] underline-offset-4 hover:text-[#193f5b] hover:underline",
+        link: "text-brand underline-offset-4 hover:text-ink hover:underline",
       },
       size: {
         default:

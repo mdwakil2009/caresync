@@ -1,239 +1,82 @@
-
+﻿
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
+  type Variants,
 } from "framer-motion";
 import {
-  ArrowLeft,
   ArrowRight,
-  BadgeCheck,
+  Baby,
+  Bone,
   Brain,
-  CalendarDays,
-  CheckCircle2,
-  Clock3,
+  Building2,
+  Check,
+  CreditCard,
   HeartPulse,
   MapPin,
   Search,
   ShieldCheck,
   Sparkles,
   Stethoscope,
+  UserRound,
   Video,
-  Wallet,
-  UserRoundCheck,
-  Building2,
-  ClipboardCheck,
+  type LucideIcon,
 } from "lucide-react";
 
-const specialties = [
-  "Cardiology",
-  "Neurology",
-  "Pediatrics",
-  "Dermatology",
-  "Orthopedics",
-  "General Medicine",
+// --------------------------------------------------
+// Data
+// --------------------------------------------------
+
+const specialties: { name: string; icon: LucideIcon }[] = [
+  { name: "Cardiology", icon: HeartPulse },
+  { name: "Neurology", icon: Brain },
+  { name: "Pediatrics", icon: Baby },
+  { name: "Dermatology", icon: UserRound },
+  { name: "Orthopedics", icon: Bone },
+  { name: "General Medicine", icon: Stethoscope },
 ];
 
-const slides = [
-  {
-    eyebrow: "WELCOME TO CARESYNC",
-    title: "Healthcare Made",
-    highlight: "Simple & Personal.",
-    description:
-      "CareSync connects patients with verified medical specialists. Explore doctors, compare consultation options, check available appointments, and take the next step toward better healthcare—all from one platform.",
-    background:
-      "https://plus.unsplash.com/premium_vector-1682270091935-677cd4ff2f4e?q=80&w=1460&auto=format&fit=crop",
-    image:
-      "https://images.unsplash.com/vector-1777542387075-0f3f71ebf98e?q=80&w=1084&auto=format&fit=crop",
-    imageBadge: "YOUR HEALTHCARE PARTNER",
-    imageTitle: "Better Care Begins With the Right Connection.",
-    imageSubtitle: "CARESYNC HEALTHCARE",
-    panelTitle: "Healthcare in One Place",
-    panelDescription:
-      "Discover specialists and manage your care journey.",
-    floatingTop: "Verified Specialists",
-    floatingTopDescription: "Explore trusted medical professionals",
-    floatingBottom: "Easy Appointments",
-    floatingBottomDescription: "Online and in-person consultation",
-    primaryAction: "Find Doctors",
-    primaryRoute: "/doctors",
-    secondaryAction: "Explore Departments",
-    secondaryRoute: "/departments",
-    theme: "navy",
-    features: [
-      { icon: ShieldCheck, label: "Verified Doctors" },
-      { icon: CalendarDays, label: "Easy Booking" },
-    ],
-  },
-  {
-    eyebrow: "SPECIALIST DISCOVERY",
-    title: "The Right Specialist",
-    highlight: "For Your Health.",
-    description:
-      "Finding the right doctor should not be complicated. Browse medical specialists by department, condition, location, and consultation fee. Explore doctor profiles and choose a specialist based on your healthcare needs.",
-    background:
-      "https://images.unsplash.com/photo-1758691462743-f9fc9e430d39?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-    image:
-      "https://plus.unsplash.com/premium_photo-1661764878654-3d0fc2eefcca?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-    imageBadge: "SPECIALIST DISCOVERY",
-    imageTitle: "Explore Doctors. Make Informed Choices.",
-    imageSubtitle: "FIND YOUR SPECIALIST",
-    panelTitle: "Explore Medical Specialists",
-    panelDescription:
-      "Search doctors by specialty, location, and fee.",
-    floatingTop: "Doctor Discovery",
-    floatingTopDescription: "Find relevant specialists",
-    floatingBottom: "Multiple Departments",
-    floatingBottomDescription: "Explore different medical fields",
-    primaryAction: "Explore Doctors",
-    primaryRoute: "/doctors",
-    secondaryAction: "View Departments",
-    secondaryRoute: "/departments",
-    theme: "teal",
-    features: [
-      { icon: Stethoscope, label: "Specialist Search" },
-      { icon: MapPin, label: "Location Filters" },
-    ],
-  },
-  {
-    eyebrow: "ONLINE & IN-PERSON CONSULTATION",
-    title: "Healthcare That",
-    highlight: "Fits Your Life.",
-    description:
-      "Access healthcare in a way that works for you. CareSync supports online consultations for remote access and in-person appointments for clinic visits, helping patients choose a suitable consultation mode.",
-    background:
-      "https://images.unsplash.com/photo-1758691462668-046fd85ceac9?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-    image:
-      "https://plus.unsplash.com/premium_photo-1661670161789-f3d20b78fcab?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-    imageBadge: "FLEXIBLE HEALTHCARE",
-    imageTitle: "Connect With Care, Wherever You Are.",
-    imageSubtitle: "ONLINE & IN-PERSON CARE",
-    panelTitle: "Choose Your Consultation Mode",
-    panelDescription:
-      "Select online or in-person care based on your needs.",
-    floatingTop: "Online Consultation",
-    floatingTopDescription: "Connect remotely with doctors",
-    floatingBottom: "Clinic Appointment",
-    floatingBottomDescription: "Plan an in-person visit",
-    primaryAction: "Find a Doctor",
-    primaryRoute: "/doctors",
-    secondaryAction: "How It Works",
-    secondaryRoute: "/#how-it-works",
-    theme: "blue",
-    features: [
-      { icon: Video, label: "Online Consultation" },
-      { icon: Building2, label: "In-Person Visit" },
-    ],
-  },
-  {
-    eyebrow: "AI HEALTH ASSISTANT",
-    title: "Understand Your",
-    highlight: "Health Better.",
-    description:
-      "Not sure where to start? Describe your symptoms to the CareSync AI Health Assistant and receive initial health information and suggested medical departments to explore. It helps guide your next step—not replace a doctor.",
-    background:
-      "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=1800&q=85",
-    image:
-      "https://images.squarespace-cdn.com/content/v1/67852f0a63cc36083471c14c/9ad0873f-9b8e-4de2-89bd-76f159e90d60/Medical%2BWeight%2BLoss%2Bin%2BNew%2BRochelle%2C%2BNY",
-    imageBadge: "AI-POWERED HEALTH SUPPORT",
-    imageTitle: "A Smarter First Step Toward Care.",
-    imageSubtitle: "CARESYNC AI ASSISTANT",
-    panelTitle: "AI-Guided Initial Support",
-    panelDescription:
-      "Get initial information and explore relevant departments.",
-    floatingTop: "Smart Health Guidance",
-    floatingTopDescription: "Describe your symptoms",
-    floatingBottom: "Department Suggestions",
-    floatingBottomDescription: "Explore relevant specialists",
-    primaryAction: "Talk to AI Assistant",
-    primaryRoute: "/ai-assistant",
-    secondaryAction: "Find Specialists",
-    secondaryRoute: "/doctors",
-    theme: "purple",
-    features: [
-      { icon: Brain, label: "AI Health Guidance" },
-      { icon: Stethoscope, label: "Department Suggestions" },
-    ],
-  },
-  {
-    eyebrow: "APPOINTMENT & PAYMENT",
-    title: "Your Next Visit",
-    highlight: "Starts Right Here.",
-    description:
-      "CareSync makes appointment booking easier. Explore a doctor's available slots, choose a convenient date and time, select your consultation mode, and complete the payment process to confirm your appointment.",
-    background:
-      "https://images.unsplash.com/photo-1758691463331-2ac00e6f676f?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-    image:
-      "https://lirp.cdn-website.com/147c595d/dms3rep/multi/opt/vecteezy_asian-doctors-are-telemedicine-for-patients-via-videocall_6449737-1920w.JPG",
-    imageBadge: "SIMPLE BOOKING JOURNEY",
-    imageTitle: "Plan Your Appointment With Confidence.",
-    imageSubtitle: "BOOK YOUR CONSULTATION",
-    panelTitle: "A Clear Booking Experience",
-    panelDescription:
-      "Choose a slot, select your visit type, and complete payment.",
-    floatingTop: "Available Slots",
-    floatingTopDescription: "Choose a suitable appointment time",
-    floatingBottom: "Payment Process",
-    floatingBottomDescription: "Complete your booking securely",
-    primaryAction: "Book an Appointment",
-    primaryRoute: "/doctors",
-    secondaryAction: "Explore Doctors",
-    secondaryRoute: "/doctors",
-    theme: "gold",
-    features: [
-      { icon: CalendarDays, label: "Available Slots" },
-      { icon: Wallet, label: "Online Payment" },
-    ],
-  },
+const trustPoints = [
+  "Admin-verified specialists",
+  "Online & in-person visits",
+  "Secure Stripe payments",
 ];
 
-const accentColors: Record<string, string> = {
-  navy: "#A8DCD5",
-  teal: "#8FE0D2",
-  blue: "#A8D5FF",
-  purple: "#D6C5FF",
-  gold: "#F5D99B",
-};
+const steps = [
+  { id: "find", label: "Find Doctor", title: "Choose a department" },
+  { id: "slot", label: "Pick Slot", title: "Select a time that suits you" },
+  { id: "pay", label: "Payment", title: "Pay securely to book" },
+  { id: "consult", label: "Consult", title: "Meet your specialist" },
+] as const;
 
-const slideVariants = {
-  initial: {
-    opacity: 0,
-    x: 45,
-    scale: 0.985,
-    filter: "blur(5px)",
-  },
-  animate: {
-    opacity: 1,
-    x: 0,
-    scale: 1,
-    filter: "blur(0px)",
-  },
-  exit: {
-    opacity: 0,
-    x: -35,
-    scale: 0.99,
-    filter: "blur(4px)",
-  },
-};
+type StepId = (typeof steps)[number]["id"];
 
-const textContainerVariants = {
+const sampleSlots = ["10:00 AM", "11:30 AM", "04:00 PM", "06:30 PM"];
+
+// --------------------------------------------------
+// Motion Variants
+// --------------------------------------------------
+
+const container: Variants = {
   hidden: {},
   visible: {
     transition: {
       staggerChildren: 0.09,
-      delayChildren: 0.08,
+      delayChildren: 0.1,
     },
   },
 };
 
-const textItemVariants = {
+const rise: Variants = {
   hidden: {
     opacity: 0,
-    y: 22,
+    y: 24,
     filter: "blur(5px)",
   },
   visible: {
@@ -241,162 +84,404 @@ const textItemVariants = {
     y: 0,
     filter: "blur(0px)",
     transition: {
-      duration: 0.55,
-      ease: [0.22, 1, 0.36, 1] as const,
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
 };
 
-const cardVariants = {
+const cardEntrance: Variants = {
   hidden: {
     opacity: 0,
-    x: 45,
-    y: 15,
-    scale: 0.94,
+    y: 35,
+    scale: 0.96,
   },
   visible: {
     opacity: 1,
-    x: 0,
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.75,
-      delay: 0.12,
-      ease: [0.22, 1, 0.36, 1] as const,
+      duration: 0.8,
+      delay: 0.2,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
 };
 
-const featureContainerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
+// --------------------------------------------------
+// Specialist Search
+// --------------------------------------------------
 
-const featureVariants = {
-  hidden: {
-    opacity: 0,
-    y: 12,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.4,
-      ease: "easeOut" as const,
-    },
-  },
-};
-
-export default function HeroSection() {
+function SpecialistSearch() {
   const router = useRouter();
-  const shouldReduceMotion = useReducedMotion();
+  const [query, setQuery] = useState("");
+  const [city, setCity] = useState("");
 
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [specialty, setSpecialty] = useState("");
-  const [location, setLocation] = useState("");
-
-  const currentSlide = slides[activeSlide];
-  const accentColor = accentColors[currentSlide.theme];
-
-  const nextSlide = () => {
-    setActiveSlide((prev) => (prev + 1) % slides.length);
-  };
-
-  const previousSlide = () => {
-    setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  useEffect(() => {
-    if (isPaused || shouldReduceMotion) return;
-
-    const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % slides.length);
-    }, 6500);
-
-    return () => window.clearInterval(timer);
-  }, [isPaused, shouldReduceMotion]);
-
-  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     const params = new URLSearchParams();
+    const term = query.trim();
 
-    if (specialty.trim()) {
-      params.set("search", specialty.trim());
-    }
-
-    if (location.trim()) {
-      params.set("location", location.trim());
-    }
-
-    router.push(
-      `/doctors${params.toString() ? `?${params.toString()}` : ""}`,
+    const match = specialties.find(
+      (item) => item.name.toLowerCase() === term.toLowerCase(),
     );
+
+    if (match) params.set("specialization", match.name);
+    else if (term) params.set("search", term);
+
+    if (city.trim()) params.set("location", city.trim());
+
+    const qs = params.toString();
+    router.push(qs ? `/doctors?${qs}` : "/doctors");
   };
 
-  const handleDepartment = (department: string) => {
-    router.push(
-      `/doctors?specialization=${encodeURIComponent(department)}`,
+  const field =
+    "flex min-w-0 items-center gap-3 rounded-xl px-3.5 py-2 transition-all duration-300 focus-within:bg-teal-50 focus-within:ring-2 focus-within:ring-teal-600/30";
+
+  return (
+    <motion.form
+      role="search"
+      aria-label="Find a specialist"
+      onSubmit={handleSubmit}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.25 }}
+      className="grid gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-lg shadow-ink/[0.08] sm:grid-cols-[1.2fr_1fr_auto]"
+    >
+      <label className={field}>
+        <Stethoscope size={18} className="shrink-0 text-teal-700" />
+
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-bold text-ink">
+            Specialty or condition
+          </span>
+
+          <input
+            type="text"
+            name="specialty"
+            list="hero-specialties"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="e.g. Cardiology"
+            className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+          />
+        </span>
+      </label>
+
+      <label className={field}>
+        <MapPin size={18} className="shrink-0 text-teal-700" />
+
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-bold text-ink">
+            City
+          </span>
+
+          <input
+            type="text"
+            name="city"
+            autoComplete="address-level2"
+            value={city}
+            onChange={(event) => setCity(event.target.value)}
+            placeholder="e.g. Dhaka"
+            className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+          />
+        </span>
+      </label>
+
+      <motion.button
+        type="submit"
+        whileHover={{ scale: 1.035 }}
+        whileTap={{ scale: 0.96 }}
+        className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 text-sm font-bold text-white transition-colors hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+      >
+        <Search size={16} />
+        Search
+      </motion.button>
+
+      <datalist id="hero-specialties">
+        {specialties.map((item) => (
+          <option key={item.name} value={item.name} />
+        ))}
+      </datalist>
+    </motion.form>
+  );
+}
+
+// --------------------------------------------------
+// Booking Journey Preview
+// --------------------------------------------------
+
+function StepPanel({ step }: { step: StepId }) {
+  if (step === "find") {
+    return (
+      <ul className="grid grid-cols-2 gap-2">
+        {specialties.map(({ name, icon: Icon }, index) => (
+          <motion.li
+            key={name}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.045 }}
+          >
+            <Link
+              href={`/doctors?specialization=${encodeURIComponent(name)}`}
+              className="flex h-full items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-[11px] font-bold text-ink transition-all duration-300 hover:border-teal-600/40 hover:bg-teal-50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 sm:text-xs"
+            >
+              <Icon size={16} className="shrink-0 text-teal-700" />
+              {name}
+            </Link>
+          </motion.li>
+        ))}
+      </ul>
     );
-  };
+  }
 
-  const handleSlideChange = (index: number) => {
-    setActiveSlide(index);
-  };
+  if (step === "slot") {
+    return (
+      <div>
+        <p className="mb-3 text-[11px] leading-5 text-slate-500">
+          Each doctor publishes their own available times and fee.
+        </p>
 
-  const motionTransition = shouldReduceMotion
-    ? { duration: 0 }
-    : undefined;
+        <ul className="grid grid-cols-2 gap-2">
+          {sampleSlots.map((slot, index) => (
+            <motion.li
+              key={slot}
+              whileHover={{ scale: 1.035 }}
+              className={`rounded-xl border p-3 text-center text-xs font-bold ${
+                index === 1
+                  ? "border-teal-700 bg-teal-700 text-white shadow-md shadow-teal-700/15"
+                  : "border-slate-200 bg-white text-ink"
+              }`}
+            >
+              {slot}
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  if (step === "pay") {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+        <dl className="space-y-3 text-xs">
+          {[
+            ["Consultation fee", "Set by doctor"],
+            ["Payment gateway", "Stripe"],
+            ["Receipt", "In payment history"],
+          ].map(([term, value]) => (
+            <div key={term} className="flex justify-between gap-3">
+              <dt className="text-slate-500">{term}</dt>
+              <dd className="text-right font-bold text-ink">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-4 flex items-center gap-2 rounded-xl bg-teal-50 p-2.5 text-[11px] font-semibold text-teal-800">
+          <CreditCard size={15} className="shrink-0" />
+          Your payment status is saved with the booking.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <ul className="space-y-2">
+      {[
+        { icon: Video, title: "Online video", text: "Consult from home" },
+        { icon: Building2, title: "In-person", text: "Visit the clinic" },
+        {
+          icon: ShieldCheck,
+          title: "Booking record",
+          text: "Status saved to your account",
+        },
+      ].map(({ icon: Icon, title, text }, index) => (
+        <motion.li
+          key={title}
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: index * 0.07 }}
+          className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-2.5"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 shadow-sm">
+            <Icon size={17} />
+          </span>
+
+          <span>
+            <span className="block text-xs font-bold text-ink">
+              {title}
+            </span>
+            <span className="block text-[10px] text-slate-500">
+              {text}
+            </span>
+          </span>
+        </motion.li>
+      ))}
+    </ul>
+  );
+}
+
+// --------------------------------------------------
+// Booking Journey
+// --------------------------------------------------
+
+function BookingJourney() {
+  const reduceMotion = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const step = steps[active];
+
+  return (
+    <motion.div
+      whileHover={reduceMotion ? undefined : { y: -5 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className="relative rounded-[26px] bg-gradient-to-br from-ink via-brand to-teal-700 p-3 shadow-xl shadow-ink/20 sm:p-3.5"
+    >
+      {/* Card header */}
+      <div className="flex items-center justify-between px-2 pb-3 pt-1.5 text-white">
+        <div>
+          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-teal-200">
+            How CareSync works
+          </p>
+
+          <p className="mt-1 text-base font-bold">
+            From search to consultation
+          </p>
+        </div>
+
+        <motion.div
+          animate={
+            reduceMotion
+              ? undefined
+              : {
+                  rotate: [0, 8, -8, 0],
+                  scale: [1, 1.08, 1],
+                }
+          }
+          transition={{
+            duration: 4,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-teal-100"
+        >
+          <HeartPulse size={19} />
+        </motion.div>
+      </div>
+
+      {/* Main card */}
+      <div className="rounded-[21px] bg-white p-3.5 sm:p-4">
+        {/* Step progress */}
+        <div className="grid grid-cols-4 gap-2">
+          {steps.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActive(index)}
+              aria-pressed={index === active}
+              className="group min-w-0 rounded-lg pb-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            >
+              <span
+                className={`block h-1.5 rounded-full transition-all duration-500 ${
+                  index <= active ? "bg-teal-600" : "bg-slate-200"
+                }`}
+              />
+
+              <span
+                className={`mt-2 block text-[9px] font-bold transition-colors sm:text-[10px] ${
+                  index === active ? "text-ink" : "text-slate-400"
+                }`}
+              >
+                {index + 1}. {item.label}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Animated content */}
+        <div className="mt-4 min-h-[218px]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={step.id}
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0, x: 20, filter: "blur(3px)" }
+              }
+              animate={{
+                opacity: 1,
+                x: 0,
+                filter: "blur(0px)",
+              }}
+              exit={
+                reduceMotion
+                  ? undefined
+                  : { opacity: 0, x: -20, filter: "blur(3px)" }
+              }
+              transition={{
+                duration: 0.3,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              <h2 className="mb-3 text-sm font-extrabold text-ink">
+                {step.title}
+              </h2>
+
+              <StepPanel step={step.id} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+          <span className="text-[10px] font-medium text-slate-400">
+            Illustrative preview
+          </span>
+
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => setActive((active + 1) % steps.length)}
+            className="flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-[10px] font-bold text-white transition-colors hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+          >
+            {active === steps.length - 1 ? "Start again" : "Next step"}
+            <ArrowRight size={13} />
+          </motion.button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// --------------------------------------------------
+// Hero Section
+// --------------------------------------------------
+
+export default function HeroSection() {
+  const reduceMotion = useReducedMotion();
 
   return (
     <section
-      aria-label="CareSync introduction"
-      className="relative isolate overflow-hidden bg-[#102B3D] lg:h-[min(620px,calc(100svh-80px))] lg:min-h-[540px]"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocusCapture={() => setIsPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsPaused(false);
-        }
-      }}
+      aria-labelledby="hero-heading"
+      className="relative isolate overflow-hidden bg-gradient-to-b from-surface via-white to-white lg:min-h-[calc(100svh-76px)]"
     >
-      {/* Animated Background */}
-      <AnimatePresence mode="sync">
-        <motion.div
-          key={`background-${activeSlide}`}
-          initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 1.08 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            duration: shouldReduceMotion ? 0 : 1.2,
-            ease: "easeInOut",
-          }}
-          className="absolute inset-0 -z-30 bg-cover bg-center"
-          style={{
-            backgroundImage: `url('${currentSlide.background}')`,
-          }}
-        />
-      </AnimatePresence>
+      {/* Background grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(15,118,110,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,118,110,0.055)_1px,transparent_1px)] bg-[size:42px_42px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]"
+      />
 
-      {/* Background overlay */}
-      <div className="absolute inset-0 -z-20 bg-gradient-to-r from-[#102B3D]/95 via-[#102B3D]/90 to-[#102B3D]/75" />
-      <div className="absolute inset-0 -z-20 bg-[#102B3D]/20" />
-
-      {/* Decorative elements */}
+      {/* Animated background lights */}
       <motion.div
+        aria-hidden="true"
         animate={
-          shouldReduceMotion
+          reduceMotion
             ? undefined
             : {
-                x: [0, 20, 0],
-                y: [0, -15, 0],
+                x: [0, -25, 0],
+                y: [0, 20, 0],
                 scale: [1, 1.08, 1],
               }
         }
@@ -405,16 +490,17 @@ export default function HeroSection() {
           repeat: Infinity,
           ease: "easeInOut",
         }}
-        className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[420px] w-[420px] rounded-full bg-[#378A88]/20 blur-[120px]"
+        className="pointer-events-none absolute -right-36 -top-36 -z-10 h-[390px] w-[390px] rounded-full bg-teal-300/20 blur-[100px]"
       />
 
       <motion.div
+        aria-hidden="true"
         animate={
-          shouldReduceMotion
+          reduceMotion
             ? undefined
             : {
-                x: [0, -15, 0],
-                y: [0, 15, 0],
+                x: [0, 20, 0],
+                y: [0, -15, 0],
               }
         }
         transition={{
@@ -422,819 +508,116 @@ export default function HeroSection() {
           repeat: Infinity,
           ease: "easeInOut",
         }}
-        className="pointer-events-none absolute -bottom-48 -left-32 -z-10 h-[420px] w-[420px] rounded-full bg-[#193F5B]/80 blur-[100px]"
+        className="pointer-events-none absolute -bottom-40 -left-32 -z-10 h-[350px] w-[350px] rounded-full bg-sky-300/15 blur-[100px]"
       />
 
-      {/* Main wrapper */}
-      <div className="mx-auto flex min-h-[720px] max-w-[1440px] flex-col justify-center px-5 pb-7 pt-10 sm:min-h-[680px] sm:px-8 lg:h-full lg:min-h-0 lg:px-12 lg:py-7 xl:px-16">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={activeSlide}
-            variants={slideVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : {
-                    duration: 0.55,
-                    ease: [0.22, 1, 0.36, 1],
-                  }
-            }
-            className="grid flex-1 items-center gap-10 lg:min-h-0 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12"
+      {/* Main layout */}
+      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 md:gap-10 lg:min-h-[calc(100svh-76px)] lg:grid-cols-[1.12fr_0.88fr] lg:gap-9 lg:px-8 lg:py-6 xl:gap-12">
+        {/* Left content */}
+        <motion.div
+          variants={container}
+          initial={reduceMotion ? false : "hidden"}
+          animate="visible"
+          className="min-w-0"
+        >
+          {/* Eyebrow */}
+          <motion.p
+            variants={rise}
+            className="inline-flex items-center gap-2 rounded-full border border-teal-700/15 bg-white/90 px-3 py-1.5 text-[10px] font-bold text-teal-800 shadow-sm backdrop-blur-sm sm:text-xs"
           >
-            {/* LEFT CONTENT */}
-            <motion.div
-              variants={textContainerVariants}
-              initial="hidden"
-              animate="visible"
-              className="relative z-10 flex flex-col justify-center"
-            >
-              {/* Eyebrow */}
-              <motion.div
-                variants={textItemVariants}
-                className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1.5 backdrop-blur-md"
-              >
-                <motion.span
-                  animate={
-                    shouldReduceMotion
-                      ? undefined
-                      : { scale: [1, 1.15, 1] }
-                  }
-                  transition={{
-                    duration: 2.5,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                >
-                  <HeartPulse size={14} style={{ color: accentColor }} />
-                </motion.span>
+            <ShieldCheck size={14} />
+            Telehealth & specialist care booking
+          </motion.p>
 
-                <span className="text-[9px] font-bold tracking-[1.6px] text-[#D3E9E6]">
-                  {currentSlide.eyebrow}
+          {/* Heading */}
+          <motion.h1
+            id="hero-heading"
+            variants={rise}
+            className="mt-4 max-w-[680px] text-[50px] font-extrabold leading-[1.12] tracking-tight text-ink sm:text-[42px] lg:mt-4 lg:text-[43px] xl:text-[49px] 2xl:text-[54px]"
+          >
+            Find the right specialist.{" "}
+            <span className="bg-gradient-to-r from-teal-700 via-teal-600 to-sky-700 bg-clip-text text-transparent">
+              Book with confidence.
+            </span>
+          </motion.h1>
+
+          {/* Description */}
+          <motion.p
+            variants={rise}
+            className="mt-4 max-w-xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7 lg:mt-4 lg:text-[14px] lg:leading-6 xl:text-[15px]"
+          >
+            Explore verified doctors, compare consultation fees and available
+            slots, then book an online video or in-person visit in one place.
+          </motion.p>
+
+          {/* Search */}
+          <motion.div variants={rise} className="mt-5 lg:mt-5">
+            <SpecialistSearch />
+          </motion.div>
+
+          {/* Trust points */}
+          <motion.ul
+            variants={rise}
+            className="mt-4 flex flex-wrap gap-x-4 gap-y-2 lg:gap-x-3"
+          >
+            {trustPoints.map((point) => (
+              <li
+                key={point}
+                className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-700 sm:text-xs"
+              >
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-teal-700 text-white">
+                  <Check size={10} strokeWidth={3.5} />
+                </span>
+                {point}
+              </li>
+            ))}
+          </motion.ul>
+
+          {/* AI Assistant */}
+          <motion.div variants={rise} className="mt-5 lg:mt-5">
+            <Link
+              href="/ai-assistant"
+              className="group flex max-w-xl items-center gap-3 rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-white to-indigo-50/90 p-3 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-900/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            >
+              <motion.span
+                whileHover={{ rotate: 8, scale: 1.08 }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-indigo-600 text-white shadow-md shadow-indigo-900/10"
+              >
+                <Sparkles size={19} />
+              </motion.span>
+
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-bold text-ink sm:text-sm">
+                  Not sure which doctor you need?
                 </span>
 
-                <BadgeCheck size={14} style={{ color: accentColor }} />
-              </motion.div>
+                <span className="mt-0.5 block text-[10px] text-slate-600 sm:text-xs">
+                  Ask the AI Health Assistant to suggest a department.
+                </span>
+              </span>
 
-              {/* Heading */}
-              <motion.h1
-                variants={textItemVariants}
-                className="max-w-[620px] text-[36px] font-extrabold leading-[1.1] tracking-[-1.7px] text-white sm:text-[43px] lg:text-[44px] xl:text-[51px]"
-              >
-                {currentSlide.title}
-
-                <motion.span
-                  initial={
-                    shouldReduceMotion
-                      ? false
-                      : { opacity: 0, y: 15 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0 : 0.7,
-                    delay: 0.2,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="mt-1 block font-serif font-medium italic tracking-[-1px]"
-                  style={{ color: accentColor }}
-                >
-                  {currentSlide.highlight}
-                </motion.span>
-              </motion.h1>
-
-              {/* Description */}
-              <motion.p
-                variants={textItemVariants}
-                className="mt-4 max-w-[540px] text-[12px] leading-[1.85] text-slate-300 sm:text-[13px] lg:max-w-[510px]"
-              >
-                {currentSlide.description}
-              </motion.p>
-
-              {/* Search Form - First Slide */}
-              {activeSlide === 0 && (
-                <motion.form
-                  variants={textItemVariants}
-                  onSubmit={handleSearch}
-                  whileHover={
-                    shouldReduceMotion ? undefined : { y: -2 }
-                  }
-                  className="mt-5 max-w-[610px] rounded-xl border border-white/20 bg-white p-1.5 shadow-[0_15px_45px_rgba(0,0,0,0.2)]"
-                >
-                  <div className="grid gap-1.5 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
-                    <div className="flex min-w-0 items-center gap-2.5 rounded-lg bg-[#F3F7F6] px-3 py-2.5">
-                      <Stethoscope
-                        size={17}
-                        className="shrink-0 text-[#378A88]"
-                      />
-
-                      <div className="min-w-0 flex-1">
-                        <label
-                          htmlFor="hero-specialty"
-                          className="mb-0.5 block text-[9px] font-bold text-[#193F5B]"
-                        >
-                          Specialist / Condition
-                        </label>
-
-                        <input
-                          id="hero-specialty"
-                          type="text"
-                          list="hero-specialty-options"
-                          value={specialty}
-                          onChange={(e) => setSpecialty(e.target.value)}
-                          placeholder="Search specialty..."
-                          className="w-full bg-transparent text-[11px] text-[#193F5B] outline-none placeholder:text-slate-400"
-                        />
-
-                        <datalist id="hero-specialty-options">
-                          {specialties.map((item) => (
-                            <option key={item} value={item} />
-                          ))}
-                        </datalist>
-                      </div>
-                    </div>
-
-                    <div className="flex min-w-0 items-center gap-2.5 rounded-lg bg-[#F3F7F6] px-3 py-2.5 sm:border-l sm:border-slate-200">
-                      <MapPin
-                        size={17}
-                        className="shrink-0 text-[#378A88]"
-                      />
-
-                      <div className="min-w-0 flex-1">
-                        <label
-                          htmlFor="hero-location"
-                          className="mb-0.5 block text-[9px] font-bold text-[#193F5B]"
-                        >
-                          Location
-                        </label>
-
-                        <input
-                          id="hero-location"
-                          type="text"
-                          value={location}
-                          onChange={(e) => setLocation(e.target.value)}
-                          placeholder="Enter your city"
-                          className="w-full bg-transparent text-[11px] text-[#193F5B] outline-none placeholder:text-slate-400"
-                        />
-                      </div>
-                    </div>
-
-                    <motion.button
-                      type="submit"
-                      whileHover={
-                        shouldReduceMotion
-                          ? undefined
-                          : { scale: 1.035, y: -2 }
-                      }
-                      whileTap={
-                        shouldReduceMotion ? undefined : { scale: 0.96 }
-                      }
-                      className="flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#378A88] px-4 text-[11px] font-bold text-white transition-colors hover:bg-[#286F6D]"
-                    >
-                      <Search size={15} />
-                      Find Doctors
-                    </motion.button>
-                  </div>
-                </motion.form>
-              )}
-
-              {/* Popular specialties */}
-              {activeSlide === 0 && (
-                <motion.div
-                  variants={textItemVariants}
-                  className="mt-4 max-w-[610px]"
-                >
-                  <div className="mb-2 flex items-center justify-between">
-                    <p className="text-[9px] font-bold uppercase tracking-[1.4px] text-slate-400">
-                      Explore Specialties
-                    </p>
-
-                    <motion.button
-                      type="button"
-                      whileHover={
-                        shouldReduceMotion ? undefined : { x: 4 }
-                      }
-                      onClick={() => router.push("/doctors")}
-                      className="text-[10px] font-semibold text-[#A8DCD5] transition hover:text-white"
-                    >
-                      All Doctors
-                      <ArrowRight size={12} className="ml-1 inline" />
-                    </motion.button>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {specialties.map((item, index) => (
-                      <motion.button
-                        key={item}
-                        type="button"
-                        initial={
-                          shouldReduceMotion
-                            ? false
-                            : { opacity: 0, scale: 0.85, y: 8 }
-                        }
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        transition={{
-                          duration: shouldReduceMotion ? 0 : 0.35,
-                          delay: 0.25 + index * 0.055,
-                        }}
-                        whileHover={
-                          shouldReduceMotion
-                            ? undefined
-                            : { y: -3, scale: 1.04 }
-                        }
-                        whileTap={
-                          shouldReduceMotion ? undefined : { scale: 0.95 }
-                        }
-                        onClick={() => handleDepartment(item)}
-                        className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1.5 text-[9px] font-medium text-slate-200 transition-colors hover:border-[#A8DCD5] hover:bg-[#378A88]/30 hover:text-white"
-                      >
-                        {item}
-                      </motion.button>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Feature points */}
-              {activeSlide !== 0 && (
-                <motion.div
-                  variants={featureContainerVariants}
-                  initial="hidden"
-                  animate="visible"
-                  className="mt-5 grid max-w-[500px] grid-cols-1 gap-2 sm:grid-cols-2"
-                >
-                  {currentSlide.features.map((feature) => {
-                    const FeatureIcon = feature.icon;
-
-                    return (
-                      <motion.div
-                        key={feature.label}
-                        variants={featureVariants}
-                        whileHover={
-                          shouldReduceMotion
-                            ? undefined
-                            : { y: -4, x: 2 }
-                        }
-                        className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.07] px-3 py-2.5 backdrop-blur-md"
-                      >
-                        <div
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                          style={{
-                            backgroundColor: `${accentColor}20`,
-                            color: accentColor,
-                          }}
-                        >
-                          <FeatureIcon size={16} />
-                        </div>
-
-                        <span className="text-[10px] font-semibold text-slate-100">
-                          {feature.label}
-                        </span>
-
-                        <CheckCircle2
-                          size={13}
-                          className="ml-auto shrink-0"
-                          style={{ color: accentColor }}
-                        />
-                      </motion.div>
-                    );
-                  })}
-                </motion.div>
-              )}
-
-              {/* Action buttons */}
-              <motion.div
-                variants={textItemVariants}
-                className="mt-5 flex flex-wrap items-center gap-2.5"
-              >
-                <motion.button
-                  type="button"
-                  onClick={() => router.push(currentSlide.primaryRoute)}
-                  whileHover={
-                    shouldReduceMotion
-                      ? undefined
-                      : { y: -3, scale: 1.025 }
-                  }
-                  whileTap={
-                    shouldReduceMotion ? undefined : { scale: 0.96 }
-                  }
-                  className="group inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#378A88] px-4 py-2.5 text-[10px] font-bold text-white shadow-lg shadow-black/10 transition-colors hover:bg-[#286F6D] sm:px-5 sm:text-[11px]"
-                >
-                  {currentSlide.primaryAction}
-
-                  <motion.span
-                    animate={
-                      shouldReduceMotion ? undefined : { x: [0, 3, 0] }
-                    }
-                    transition={{
-                      duration: 1.5,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                  >
-                    <ArrowRight size={14} />
-                  </motion.span>
-                </motion.button>
-
-                <motion.button
-                  type="button"
-                  onClick={() => router.push(currentSlide.secondaryRoute)}
-                  whileHover={
-                    shouldReduceMotion
-                      ? undefined
-                      : { y: -3, scale: 1.025 }
-                  }
-                  whileTap={
-                    shouldReduceMotion ? undefined : { scale: 0.96 }
-                  }
-                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/[0.07] px-4 py-2.5 text-[10px] font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/40 hover:bg-white/15 sm:px-5 sm:text-[11px]"
-                >
-                  {activeSlide === 3 && <Sparkles size={13} />}
-                  {currentSlide.secondaryAction}
-                </motion.button>
-              </motion.div>
-
-              {/* AI Disclaimer */}
-              {activeSlide === 3 && (
-                <motion.p
-                  initial={
-                    shouldReduceMotion ? false : { opacity: 0, y: 8 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.4 }}
-                  className="mt-3 max-w-[480px] text-[9px] leading-5 text-slate-400"
-                >
-                  AI guidance provides initial information only. It does not
-                  replace professional medical advice, diagnosis, or treatment.
-                </motion.p>
-              )}
-            </motion.div>
-
-            {/* RIGHT VISUAL */}
-            <motion.div
-              variants={cardVariants}
-              initial="hidden"
-              animate="visible"
-              className="relative mx-auto w-full max-w-[390px] lg:ml-auto lg:mr-3"
-            >
-              {/* Decorative ring */}
-              <motion.div
-                animate={
-                  shouldReduceMotion
-                    ? undefined
-                    : { rotate: 360 }
-                }
-                transition={{
-                  duration: 35,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-                className="pointer-events-none absolute -right-5 -top-5 -z-10 h-24 w-24 rounded-full border-[12px]"
-                style={{ borderColor: `${accentColor}25` }}
+              <ArrowRight
+                size={16}
+                className="shrink-0 text-indigo-600 transition-transform duration-300 group-hover:translate-x-1"
               />
+            </Link>
 
-              {/* Main visual card */}
-              <motion.div
-                whileHover={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                        y: -5,
-                        rotateX: 1,
-                        rotateY: -1,
-                      }
-                }
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                className={`relative overflow-hidden border p-2 shadow-[0_25px_70px_rgba(0,0,0,0.3)] backdrop-blur-xl ${
-                  activeSlide === 2
-                    ? "rounded-[28px] border-[#A8D5FF]/30 bg-[#D9ECFF]/10"
-                    : activeSlide === 3
-                      ? "rounded-[30px] border-[#D6C5FF]/30 bg-[#D6C5FF]/10"
-                      : activeSlide === 4
-                        ? "rounded-xl border-[#F5D99B]/30 bg-[#F5D99B]/10"
-                        : activeSlide === 1
-                          ? "rounded-[24px] border-[#8FE0D2]/30 bg-[#8FE0D2]/10"
-                          : "rounded-[22px] border-white/20 bg-white/10"
-                }`}
-              >
-                {/* Image */}
-                <div
-                  className={`group relative aspect-[1.28/1] overflow-hidden bg-[#193F5B] ${
-                    activeSlide === 2
-                      ? "rounded-[22px]"
-                      : activeSlide === 3
-                        ? "rounded-[24px]"
-                        : activeSlide === 4
-                          ? "rounded-lg"
-                          : "rounded-[15px]"
-                  }`}
-                >
-                  <motion.img
-                    src={currentSlide.image}
-                    alt={currentSlide.imageTitle}
-                    initial={
-                      shouldReduceMotion
-                        ? false
-                        : { scale: 1.12 }
-                    }
-                    animate={{ scale: 1 }}
-                    transition={{
-                      duration: shouldReduceMotion ? 0 : 1.2,
-                      ease: "easeOut",
-                    }}
-                    className="absolute inset-0 h-full w-full object-cover object-center"
-                  />
-
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.7, delay: 0.2 }}
-                    className={`absolute inset-0 ${
-                      activeSlide === 3
-                        ? "bg-gradient-to-t from-[#24183F]/95 via-[#24183F]/20 to-transparent"
-                        : activeSlide === 4
-                          ? "bg-gradient-to-t from-[#342817]/95 via-[#342817]/15 to-transparent"
-                          : activeSlide === 1
-                            ? "bg-gradient-to-t from-[#102B3D]/90 via-[#102B3D]/10 to-transparent"
-                            : "bg-gradient-to-t from-[#102B3D]/90 via-transparent to-[#102B3D]/10"
-                    }`}
-                  />
-
-                  {/* Image badge */}
-                  <motion.div
-                    initial={
-                      shouldReduceMotion
-                        ? false
-                        : { opacity: 0, x: -12 }
-                    }
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.5, delay: 0.3 }}
-                    className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1.5 shadow-sm"
-                  >
-                    <motion.span
-                      animate={
-                        shouldReduceMotion
-                          ? undefined
-                          : { opacity: [1, 0.45, 1] }
-                      }
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                      }}
-                      className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: accentColor }}
-                    />
-
-                    <span className="text-[8px] font-bold tracking-wide text-[#193F5B]">
-                      {currentSlide.imageBadge}
-                    </span>
-                  </motion.div>
-
-                  {/* Image text */}
-                  <motion.div
-                    initial={
-                      shouldReduceMotion
-                        ? false
-                        : { opacity: 0, y: 20 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.6,
-                      delay: 0.25,
-                      ease: "easeOut",
-                    }}
-                    className="absolute bottom-4 left-4 right-4"
-                  >
-                    <div className="mb-1.5 flex items-center gap-1.5">
-                      {activeSlide === 3 ? (
-                        <Sparkles size={14} style={{ color: accentColor }} />
-                      ) : activeSlide === 4 ? (
-                        <CalendarDays
-                          size={14}
-                          style={{ color: accentColor }}
-                        />
-                      ) : (
-                        <BadgeCheck
-                          size={14}
-                          style={{ color: accentColor }}
-                        />
-                      )}
-
-                      <span
-                        className="text-[8px] font-bold uppercase tracking-[1.3px]"
-                        style={{ color: accentColor }}
-                      >
-                        {currentSlide.imageSubtitle}
-                      </span>
-                    </div>
-
-                    <h2 className="max-w-[290px] font-serif text-[24px] font-semibold leading-[1.15] text-white sm:text-[27px]">
-                      {currentSlide.imageTitle}
-                    </h2>
-                  </motion.div>
-                </div>
-
-                {/* Information panel */}
-                <div className="px-3 pb-2 pt-3">
-                  <motion.div
-                    initial={
-                      shouldReduceMotion
-                        ? false
-                        : { opacity: 0, y: 10 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45, delay: 0.35 }}
-                    className="flex items-center gap-2.5"
-                  >
-                    <motion.div
-                      whileHover={
-                        shouldReduceMotion
-                          ? undefined
-                          : { rotate: 8, scale: 1.08 }
-                      }
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                      style={{
-                        backgroundColor: `${accentColor}20`,
-                        color: accentColor,
-                      }}
-                    >
-                      {activeSlide === 0 ? (
-                        <ShieldCheck size={18} />
-                      ) : activeSlide === 1 ? (
-                        <UserRoundCheck size={18} />
-                      ) : activeSlide === 2 ? (
-                        <Video size={18} />
-                      ) : activeSlide === 3 ? (
-                        <Brain size={18} />
-                      ) : (
-                        <ClipboardCheck size={18} />
-                      )}
-                    </motion.div>
-
-                    <div className="min-w-0">
-                      <h3 className="text-[11px] font-bold text-white">
-                        {currentSlide.panelTitle}
-                      </h3>
-
-                      <p className="mt-0.5 text-[9px] leading-4 text-slate-300">
-                        {currentSlide.panelDescription}
-                      </p>
-                    </div>
-
-                    <motion.div
-                      animate={
-                        shouldReduceMotion ? undefined : { x: [0, 4, 0] }
-                      }
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                      className="ml-auto shrink-0"
-                    >
-                      <ArrowRight
-                        size={15}
-                        style={{ color: accentColor }}
-                      />
-                    </motion.div>
-                  </motion.div>
-
-                  <motion.div
-                    variants={featureContainerVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="mt-3 grid grid-cols-2 gap-2 border-t border-white/15 pt-3"
-                  >
-                    {currentSlide.features.map((feature) => {
-                      const FeatureIcon = feature.icon;
-
-                      return (
-                        <motion.div
-                          key={feature.label}
-                          variants={featureVariants}
-                          className="flex min-w-0 items-center gap-1.5"
-                        >
-                          <FeatureIcon
-                            size={13}
-                            className="shrink-0"
-                            style={{ color: accentColor }}
-                          />
-
-                          <span className="text-[9px] font-medium text-slate-200">
-                            {feature.label}
-                          </span>
-                        </motion.div>
-                      );
-                    })}
-                  </motion.div>
-                </div>
-              </motion.div>
-
-              {/* Floating top card */}
-              <motion.div
-                animate={
-                  shouldReduceMotion ? undefined : { y: [0, -7, 0] }
-                }
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                initial={
-                  shouldReduceMotion
-                    ? false
-                    : { opacity: 0, x: -20 }
-                }
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="absolute -left-3 top-[23%] z-10 flex items-center gap-2 rounded-lg border border-slate-100 bg-white p-2.5 shadow-xl sm:-left-7"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E8F4F1] text-[#378A88]">
-                  {activeSlide === 3 ? (
-                    <Brain size={16} />
-                  ) : activeSlide === 2 ? (
-                    <Video size={16} />
-                  ) : (
-                    <BadgeCheck size={16} />
-                  )}
-                </div>
-
-                <div>
-                  <p className="text-[9px] font-bold text-[#193F5B]">
-                    {currentSlide.floatingTop}
-                  </p>
-
-                  <p className="mt-0.5 text-[8px] text-slate-400">
-                    {currentSlide.floatingTopDescription}
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Floating bottom card */}
-              <motion.div
-                animate={
-                  shouldReduceMotion ? undefined : { y: [0, 7, 0] }
-                }
-                transition={{
-                  duration: 4.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: 0.5,
-                }}
-                initial={
-                  shouldReduceMotion
-                    ? false
-                    : { opacity: 0, x: 20 }
-                }
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="absolute -bottom-3 -right-2 z-10 flex items-center gap-2 rounded-lg border border-slate-100 bg-white p-2.5 shadow-xl sm:-right-5 sm:bottom-[22%]"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E8F4F1] text-[#378A88]">
-                  {activeSlide === 4 ? (
-                    <Clock3 size={16} />
-                  ) : activeSlide === 1 ? (
-                    <Stethoscope size={16} />
-                  ) : (
-                    <HeartPulse size={16} />
-                  )}
-                </div>
-
-                <div>
-                  <p className="text-[9px] font-bold text-[#193F5B]">
-                    {currentSlide.floatingBottom}
-                  </p>
-
-                  <p className="mt-0.5 text-[8px] text-slate-400">
-                    {currentSlide.floatingBottomDescription}
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Bottom decoration */}
-              <motion.div
-                animate={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                        scale: [1, 1.2, 1],
-                        opacity: [0.5, 0.8, 0.5],
-                      }
-                }
-                transition={{
-                  duration: 5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="pointer-events-none absolute -bottom-5 -left-5 -z-10 h-20 w-20 rounded-full blur-xl"
-                style={{ backgroundColor: `${accentColor}25` }}
-              />
-            </motion.div>
+            <p className="mt-1.5 max-w-xl text-[11px] leading-4 text-slate-500">
+              AI guidance does not replace professional medical advice. In an
+              emergency, go to the nearest hospital.
+            </p>
           </motion.div>
-        </AnimatePresence>
+        </motion.div>
 
-        {/* SLIDER CONTROLS */}
-        <div className="relative z-20 mt-8 flex shrink-0 items-center justify-between border-t border-white/10 pt-4 lg:mt-5">
-          {/* Slide counter */}
-          <div className="flex items-center gap-2">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={activeSlide}
-                initial={
-                  shouldReduceMotion
-                    ? false
-                    : { opacity: 0, y: 8 }
-                }
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={motionTransition ?? { duration: 0.2 }}
-                className="text-[12px] font-bold text-white"
-              >
-                {String(activeSlide + 1).padStart(2, "0")}
-              </motion.span>
-            </AnimatePresence>
-
-            <span className="text-[10px] text-slate-500">/</span>
-
-            <span className="text-[10px] text-slate-400">
-              {String(slides.length).padStart(2, "0")}
-            </span>
-
-            <span className="ml-2 hidden text-[9px] font-medium uppercase tracking-[1.5px] text-slate-400 sm:inline">
-              Explore CareSync
-            </span>
-          </div>
-
-          {/* Pagination */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {slides.map((slide, index) => (
-              <motion.button
-                key={slide.eyebrow}
-                type="button"
-                onClick={() => handleSlideChange(index)}
-                aria-label={`Go to slide ${index + 1}: ${slide.eyebrow}`}
-                aria-current={activeSlide === index ? "true" : undefined}
-                whileHover={
-                  shouldReduceMotion ? undefined : { scale: 1.2 }
-                }
-                whileTap={
-                  shouldReduceMotion ? undefined : { scale: 0.85 }
-                }
-                className={`relative h-1.5 rounded-full transition-all duration-300 ${
-                  activeSlide === index
-                    ? "w-7 bg-[#A8DCD5] sm:w-8"
-                    : "w-1.5 bg-white/35 hover:bg-white/70"
-                }`}
-              >
-                {activeSlide === index && !shouldReduceMotion && (
-                  <motion.span
-                    layoutId="hero-active-indicator"
-                    className="absolute inset-0 rounded-full bg-[#A8DCD5]"
-                    transition={{
-                      type: "spring",
-                      stiffness: 350,
-                      damping: 30,
-                    }}
-                  />
-                )}
-              </motion.button>
-            ))}
-          </div>
-
-          {/* Navigation */}
-          <div className="flex items-center gap-2">
-            <motion.button
-              type="button"
-              onClick={previousSlide}
-              aria-label="Previous slide"
-              whileHover={
-                shouldReduceMotion ? undefined : { scale: 1.08, x: -2 }
-              }
-              whileTap={
-                shouldReduceMotion ? undefined : { scale: 0.9 }
-              }
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-[#A8DCD5] hover:bg-white/10 sm:h-9 sm:w-9"
-            >
-              <ArrowLeft size={14} />
-            </motion.button>
-
-            <motion.button
-              type="button"
-              onClick={nextSlide}
-              aria-label="Next slide"
-              whileHover={
-                shouldReduceMotion ? undefined : { scale: 1.08, x: 2 }
-              }
-              whileTap={
-                shouldReduceMotion ? undefined : { scale: 0.9 }
-              }
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#378A88] text-white transition-colors hover:bg-[#286F6D] sm:h-9 sm:w-9"
-            >
-              <ArrowRight size={14} />
-            </motion.button>
-          </div>
-        </div>
+        {/* Right booking preview */}
+        <motion.div
+          variants={cardEntrance}
+          initial={reduceMotion ? false : "hidden"}
+          animate="visible"
+          className="mx-auto w-full min-w-0 max-w-[470px] lg:max-w-[450px] xl:max-w-[470px]"
+        >
+          <BookingJourney />
+        </motion.div>
       </div>
     </section>
   );

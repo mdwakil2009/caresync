@@ -11,7 +11,14 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
-  fallback: ["Arial", "Helvetica", "sans-serif"],
+  fallback: [
+    "Noto Sans Bengali",
+    "Hind Siliguri",
+    "Nirmala UI",
+    "Arial",
+    "Helvetica",
+    "sans-serif",
+  ],
 });
 
 export const metadata: Metadata = {
@@ -44,9 +51,10 @@ export default function RootLayout({
         <Chatbot />
 
         <Toaster
-          position="top-right"
+          position="top-center"
           richColors
           closeButton
+          duration={4000}
           offset={20}
           mobileOffset={14}
         />

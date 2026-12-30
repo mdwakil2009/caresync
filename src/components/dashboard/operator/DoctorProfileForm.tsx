@@ -2,35 +2,38 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { ElementType, ReactNode, ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
-  ArrowUpRight,
+  ArrowRight,
+  Award,
+  BriefcaseMedical,
+  Building2,
   Camera,
+  Check,
   CheckCircle2,
+  Clock3,
   FileText,
+  GraduationCap,
   ImagePlus,
   LoaderCircle,
   Mail,
+  MapPin,
   Phone,
   Save,
   ShieldCheck,
-  UserRound,
-  BriefcaseMedical,
-  GraduationCap,
-  Award,
-  MapPin,
-  Wallet,
-  Building2,
   Stethoscope,
-  Clock3,
+  UserRound,
+  Wallet,
 } from "lucide-react";
-import { notify } from "@/lib/toast";
+import type { LucideIcon } from "lucide-react";
 
+import { notify } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+
 import {
   updateMyProfile,
   uploadProfileImage,
@@ -61,51 +64,79 @@ type DoctorProfileFormProps = {
   doctor: DoctorProfile;
 };
 
-type SectionHeadingProps = {
-  icon: ElementType;
-  title: string;
-  description: string;
-  number: string;
-};
-
-type FieldLabelProps = {
-  htmlFor: string;
-  icon: ElementType;
+type FieldProps = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
   children: ReactNode;
   required?: boolean;
-  suffix?: ReactNode;
+  hint?: string;
 };
 
 const inputClass =
-  "h-12 w-full rounded-xl border-line bg-surface/60 px-4 text-sm text-ink shadow-none transition-all placeholder:text-ink-muted/70 hover:border-brand/40 focus-visible:border-brand focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-brand/20 disabled:border-line disabled:bg-surface disabled:text-ink-muted disabled:opacity-100";
+  "h-12 w-full rounded-xl border border-line bg-surface/40 px-4 text-sm text-ink shadow-none transition-colors placeholder:text-ink-muted/70 hover:border-brand/40 focus-visible:border-brand focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-brand/15 disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70";
 
-const sectionClass =
-  "rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(22,48,63,0.04),0_14px_32px_-24px_rgba(25,63,91,0.35)] sm:p-7";
+const textareaClass =
+  "min-h-36 w-full resize-y rounded-xl border border-line bg-surface/40 px-4 py-3 text-sm leading-6 text-ink shadow-none transition-colors placeholder:text-ink-muted/70 hover:border-brand/40 focus-visible:border-brand focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-brand/15";
 
-function SectionHeading({
+function Field({
+  id,
+  label,
+  icon: Icon,
+  children,
+  required,
+  hint,
+}: FieldProps) {
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <label
+          htmlFor={id}
+          className="flex items-center gap-2 text-[13px] font-semibold text-ink"
+        >
+          <Icon className="size-4 text-brand" />
+          {label}
+          {required && <span className="text-red-500">*</span>}
+        </label>
+      </div>
+
+      {children}
+
+      {hint && (
+        <p className="mt-2 text-[11px] leading-5 text-ink-muted">{hint}</p>
+      )}
+    </div>
+  );
+}
+
+function SectionHeader({
+  number,
   icon: Icon,
   title,
   description,
-  number,
-}: SectionHeadingProps) {
+}: {
+  number: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+}) {
   return (
-    <div className="mb-7 flex items-start gap-4 border-b border-line/70 pb-5">
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10 ring-inset">
-        <Icon className="size-5" />
+    <div className="mb-6 flex items-start gap-3.5 border-b border-line/80 pb-5">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+        <Icon className="size-[19px]" />
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-bold tracking-tight text-ink sm:text-lg">
+          <h3 className="text-base font-bold tracking-tight text-ink">
             {title}
           </h3>
-
           <span className="rounded-md bg-surface px-2 py-0.5 text-[10px] font-bold tracking-wider text-ink-muted">
             {number}
           </span>
         </div>
 
-        <p className="mt-1 text-xs leading-5 text-ink-muted sm:text-[13px]">
+        <p className="mt-1 text-xs leading-5 text-ink-muted">
           {description}
         </p>
       </div>
@@ -113,35 +144,206 @@ function SectionHeading({
   );
 }
 
-function FieldLabel({
-  htmlFor,
-  icon: Icon,
-  children,
-  required = false,
-  suffix,
-}: FieldLabelProps) {
+function ProfileCard({
+  name,
+  image,
+  initials,
+  email,
+  specialization,
+  statusLabel,
+  statusClass,
+  isUploading,
+  isSaving,
+  onUpload,
+}: {
+  name: string;
+  image: string;
+  initials: string;
+  email: string;
+  specialization: string;
+  statusLabel: string;
+  statusClass: string;
+  isUploading: boolean;
+  isSaving: boolean;
+  onUpload: () => void;
+}) {
   return (
-    <div className="mb-2.5 flex min-h-5 items-center justify-between gap-2">
-      <label
-        htmlFor={htmlFor}
-        className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-ink"
-      >
-        <Icon className="size-4 shrink-0 text-brand" />
-        <span>{children}</span>
-        {required && <span className="text-red-500">*</span>}
-      </label>
+    <div className="overflow-hidden rounded-2xl border border-line bg-white">
+      <div className="relative h-24 overflow-hidden bg-[#193F5B]">
+        <div className="absolute -right-8 -top-20 size-52 rounded-full border border-white/10" />
+        <div className="absolute -right-1 -top-12 size-36 rounded-full border border-white/10" />
+        <div className="absolute -bottom-16 left-8 size-32 rounded-full bg-[#378A88]/30 blur-2xl" />
 
-      {suffix}
+        <div className="absolute left-5 top-5 flex items-center gap-2 text-[10px] font-bold tracking-[0.18em] text-white/75">
+          <Stethoscope className="size-3.5" />
+          CARESYNC
+        </div>
+      </div>
+
+      <div className="px-5 pb-5">
+        <div className="-mt-11 flex items-end justify-between gap-3">
+          <div className="relative size-[88px] shrink-0">
+            <div className="flex size-full items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-brand text-2xl font-bold text-white">
+              {image ? (
+                <Image
+                  src={image}
+                  alt={name || "Doctor"}
+                  width={88}
+                  height={88}
+                  unoptimized
+                  className="size-full object-cover"
+                />
+              ) : (
+                initials || <UserRound className="size-9" />
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={onUpload}
+              disabled={isUploading || isSaving}
+              aria-label="Change profile photo"
+              className="absolute -bottom-1.5 -right-1.5 flex size-8 items-center justify-center rounded-lg border-2 border-white bg-brand text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
+            >
+              {isUploading ? (
+                <LoaderCircle className="size-4 animate-spin" />
+              ) : (
+                <Camera className="size-4" />
+              )}
+            </button>
+          </div>
+
+          <span
+            className={`mb-1 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-bold ${statusClass}`}
+          >
+            <CheckCircle2 className="size-3.5" />
+            {statusLabel}
+          </span>
+        </div>
+
+        <div className="mt-4">
+          <h2 className="break-words text-lg font-bold tracking-tight text-ink">
+            {name || "Doctor Profile"}
+          </h2>
+
+          <p className="mt-1 break-all text-xs text-ink-muted">{email}</p>
+
+          <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-lg bg-brand-soft px-3 py-2 text-xs font-semibold text-brand">
+            <BriefcaseMedical className="size-3.5 shrink-0" />
+            <span className="truncate">
+              {specialization || "Medical Professional"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-5 border-t border-line pt-4">
+          <button
+            type="button"
+            onClick={onUpload}
+            disabled={isUploading || isSaving}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-brand/40 hover:bg-brand-soft hover:text-brand disabled:opacity-50"
+          >
+            <ImagePlus className="size-4" />
+            {isUploading ? "Uploading photo..." : "Change profile photo"}
+          </button>
+
+          <p className="mt-2 text-center text-[10px] text-ink-muted">
+            JPG or PNG · Maximum 5MB
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
 
-function FormField({
-  children,
+function CompletionCard({
+  name,
+  image,
+  phone,
+  degree,
+  specialization,
+  bmdcNumber,
+  clinicName,
+  clinicAddress,
+  bio,
 }: {
-  children: ReactNode;
+  name: string;
+  image: string;
+  phone: string;
+  degree: string;
+  specialization: string;
+  bmdcNumber: string;
+  clinicName: string;
+  clinicAddress: string;
+  bio: string;
 }) {
-  return <div className="min-w-0">{children}</div>;
+  const items = [
+    { label: "Full name", complete: Boolean(name.trim()) },
+    { label: "Profile photo", complete: Boolean(image) },
+    { label: "Contact number", complete: Boolean(phone.trim()) },
+    { label: "Medical degree", complete: Boolean(degree.trim()) },
+    { label: "Specialization", complete: Boolean(specialization.trim()) },
+    { label: "BMDC number", complete: Boolean(bmdcNumber.trim()) },
+    { label: "Clinic information", complete: Boolean(clinicName.trim() && clinicAddress.trim()) },
+    { label: "Professional bio", complete: Boolean(bio.trim()) },
+  ];
+
+  const completed = items.filter((item) => item.complete).length;
+  const percentage = Math.round((completed / items.length) * 100);
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-ink">Profile completion</p>
+          <p className="mt-1 text-xs text-ink-muted">
+            Keep your profile up to date.
+          </p>
+        </div>
+
+        <span className="text-lg font-bold tabular-nums text-brand">
+          {percentage}%
+        </span>
+      </div>
+
+      <div
+        className="mt-4 h-2 overflow-hidden rounded-full bg-surface"
+        role="progressbar"
+        aria-valuenow={percentage}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Profile completion"
+      >
+        <div
+          className="h-full rounded-full bg-brand transition-all duration-300"
+          style={{ width: `${percentage}%` }}
+        />
+      </div>
+
+      <div className="mt-5 space-y-3">
+        {items.map((item) => (
+          <div
+            key={item.label}
+            className="flex items-center justify-between gap-3"
+          >
+            <span
+              className={`text-xs ${
+                item.complete ? "text-ink" : "text-ink-muted"
+              }`}
+            >
+              {item.label}
+            </span>
+
+            {item.complete ? (
+              <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+            ) : (
+              <span className="size-4 shrink-0 rounded-full border border-line" />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function DoctorProfileForm({
@@ -152,26 +354,20 @@ export default function DoctorProfileForm({
 
   const [name, setName] = useState(doctor.user?.name || "");
   const [phone, setPhone] = useState(doctor.user?.phone || "");
-  const [profileImage, setProfileImage] = useState(
-    doctor.user?.image || "",
-  );
+  const [profileImage, setProfileImage] = useState(doctor.user?.image || "");
 
   const [degree, setDegree] = useState(doctor.degree || "");
   const [specialization, setSpecialization] = useState(
     doctor.specialization || "",
   );
-  const [bmdcNumber, setBmdcNumber] = useState(
-    doctor.bmdcNumber || "",
-  );
+  const [bmdcNumber, setBmdcNumber] = useState(doctor.bmdcNumber || "");
   const [experience, setExperience] = useState(
     String(doctor.experience ?? ""),
   );
   const [consultationFee, setConsultationFee] = useState(
     String(doctor.consultationFee ?? ""),
   );
-  const [clinicName, setClinicName] = useState(
-    doctor.clinicName || "",
-  );
+  const [clinicName, setClinicName] = useState(doctor.clinicName || "");
   const [clinicAddress, setClinicAddress] = useState(
     doctor.clinicAddress || "",
   );
@@ -316,416 +512,361 @@ export default function DoctorProfileForm({
 
   const statusClass =
     doctor.status === "approved"
-      ? "border-emerald-200/70 bg-emerald-50 text-emerald-700"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
       : doctor.status === "rejected"
-        ? "border-red-200/70 bg-red-50 text-red-600"
-        : "border-amber-200/70 bg-amber-50 text-amber-700";
+        ? "border-red-200 bg-red-50 text-red-600"
+        : "border-amber-200 bg-amber-50 text-amber-700";
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 pb-8 sm:space-y-7">
-      {/* Profile Header */}
-      <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(22,48,63,0.04),0_18px_40px_-28px_rgba(25,63,91,0.4)]">
-        <div className="cs-profile-cover relative h-28 overflow-hidden sm:h-32">
-          <div
-            className="absolute -top-16 -right-8 size-56 rounded-full border border-brand/10"
-            aria-hidden="true"
-          />
-          <div
-            className="absolute -top-8 -right-2 size-40 rounded-full border border-brand/10"
-            aria-hidden="true"
-          />
-          <div
-            className="absolute -bottom-20 -left-10 size-48 rounded-full bg-brand-accent/10 blur-2xl"
-            aria-hidden="true"
-          />
+    <div className="mx-auto w-full max-w-7xl space-y-6 pb-10">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleImageChange}
+        className="hidden"
+      />
 
-          <div className="absolute top-5 left-5 flex items-center gap-2 text-[10.5px] font-bold tracking-[0.16em] text-ink-soft sm:left-7">
-            <Stethoscope className="size-4" />
-            CARESYNC / DOCTOR PROFILE
-          </div>
-        </div>
-
-        <div className="px-5 pb-6 sm:px-7">
-          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end">
-            <div className="relative size-24 shrink-0 sm:size-28">
-              <div className="flex size-full items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-gradient-to-br from-ink to-brand text-2xl font-bold text-white shadow-[0_18px_36px_-18px_rgba(25,63,91,0.6)]">
-                {profileImage ? (
-                  <Image
-                    src={profileImage}
-                    alt={name || "Doctor"}
-                    width={112}
-                    height={112}
-                    unoptimized
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  initials || <UserRound className="size-10" />
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading || isSaving}
-                aria-label="Upload profile photo"
-                className="absolute -right-2 -bottom-2 flex size-9 items-center justify-center rounded-xl border-2 border-white bg-brand text-white shadow-md transition hover:bg-brand-dark disabled:opacity-60"
-              >
-                {isUploading ? (
-                  <LoaderCircle className="size-4 animate-spin" />
-                ) : (
-                  <Camera className="size-4" />
-                )}
-              </button>
-            </div>
-
-            <div className="min-w-0 flex-1 pb-1">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
-                  {name || "Doctor Profile"}
-                </h2>
-
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusClass}`}
-                >
-                  <CheckCircle2 className="size-3.5" />
-                  {statusLabel}
-                </span>
-              </div>
-
-              <p className="mt-1.5 text-sm break-all text-ink-muted">
-                {doctor.user?.email}
-              </p>
-
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-ink-soft">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/60 px-2.5 py-1">
-                  <BriefcaseMedical className="size-3.5 text-brand" />
-                  {specialization || "Medical Professional"}
-                </span>
-
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/60 px-2.5 py-1">
-                  <GraduationCap className="size-3.5 text-brand" />
-                  {degree || "Qualification"}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-line bg-surface px-3.5 py-2.5 text-xs font-semibold text-brand sm:self-end">
-              <ShieldCheck className="size-4" />
-              Secure Account
-            </div>
-          </div>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleImageChange}
-            className="hidden"
-          />
-
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-4">
-            <div>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading || isSaving}
-                className="inline-flex items-center gap-2 text-xs font-semibold text-brand transition hover:text-ink disabled:opacity-50"
-              >
-                <ImagePlus className="size-4" />
-                {isUploading ? "Uploading photo..." : "Change profile photo"}
-              </button>
-
-              <p className="mt-1 text-[11px] text-ink-muted">
-                JPG or PNG · Maximum 5MB
-              </p>
-            </div>
-
-            <p className="text-xs text-ink-muted">
-              Keep your professional information up to date.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Personal Information */}
-        <section className={sectionClass}>
-          <SectionHeading
-            icon={UserRound}
-            title="Personal Information"
-            description="Your basic account details and contact information."
-            number="01"
-          />
-
-          <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
-            <FormField>
-              <FieldLabel htmlFor="doctor-name" icon={UserRound} required>
-                Full Name
-              </FieldLabel>
-              <Input
-                id="doctor-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Enter your full name"
-                required
-                maxLength={100}
-                className={inputClass}
-              />
-            </FormField>
-
-            <FormField>
-              <FieldLabel htmlFor="doctor-email" icon={Mail}>
-                Email Address
-              </FieldLabel>
-              <Input
-                id="doctor-email"
-                type="email"
-                value={doctor.user?.email || ""}
-                disabled
-                className={inputClass}
-              />
-              <p className="mt-2 text-[11px] text-ink-muted">
-                Registered email cannot be changed here.
-              </p>
-            </FormField>
-
-            <FormField>
-              <FieldLabel htmlFor="doctor-phone" icon={Phone}>
-                Phone Number
-              </FieldLabel>
-              <Input
-                id="doctor-phone"
-                type="tel"
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-                placeholder="Enter your phone number"
-                className={inputClass}
-              />
-            </FormField>
-          </div>
-        </section>
-
-        {/* Professional Information */}
-        <section className={sectionClass}>
-          <SectionHeading
-            icon={BriefcaseMedical}
-            title="Professional Information"
-            description="Your medical qualifications, specialization and consultation details."
-            number="02"
-          />
-
-          <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
-            <FormField>
-              <FieldLabel htmlFor="doctor-degree" icon={GraduationCap} required>
-                Medical Degree
-              </FieldLabel>
-              <Input
-                id="doctor-degree"
-                value={degree}
-                onChange={(event) => setDegree(event.target.value)}
-                placeholder="e.g. MBBS, FCPS"
-                required
-                maxLength={150}
-                className={inputClass}
-              />
-            </FormField>
-
-            <FormField>
-              <FieldLabel
-                htmlFor="doctor-specialization"
-                icon={Stethoscope}
-                required
-              >
-                Specialization
-              </FieldLabel>
-              <Input
-                id="doctor-specialization"
-                value={specialization}
-                onChange={(event) => setSpecialization(event.target.value)}
-                placeholder="e.g. Cardiology"
-                required
-                maxLength={150}
-                className={inputClass}
-              />
-            </FormField>
-
-            <FormField>
-              <FieldLabel htmlFor="doctor-bmdc" icon={Award} required>
-                BMDC Registration Number
-              </FieldLabel>
-              <Input
-                id="doctor-bmdc"
-                value={bmdcNumber}
-                onChange={(event) => setBmdcNumber(event.target.value)}
-                placeholder="Enter BMDC number"
-                required
-                maxLength={100}
-                className={inputClass}
-              />
-            </FormField>
-
-            <FormField>
-              <FieldLabel htmlFor="doctor-experience" icon={Clock3} required>
-                Years of Experience
-              </FieldLabel>
-              <Input
-                id="doctor-experience"
-                type="number"
-                min="0"
-                value={experience}
-                onChange={(event) => setExperience(event.target.value)}
-                placeholder="e.g. 5"
-                required
-                className={inputClass}
-              />
-            </FormField>
-
-            <FormField>
-              <FieldLabel
-                htmlFor="doctor-fee"
-                icon={Wallet}
-                required
-                suffix={
-                  <span className="text-[11px] font-medium text-ink-muted">
-                    BDT (à§³)
-                  </span>
-                }
-              >
-                Consultation Fee
-              </FieldLabel>
-
-              <div className="relative">
-                <span className="absolute top-1/2 left-4 -translate-y-1/2 text-sm font-bold text-brand">
-                  à§³
-                </span>
-                <Input
-                  id="doctor-fee"
-                  type="number"
-                  min="0"
-                  value={consultationFee}
-                  onChange={(event) => setConsultationFee(event.target.value)}
-                  placeholder="Enter consultation fee"
-                  required
-                  className={`${inputClass} pl-9`}
-                />
-              </div>
-            </FormField>
-          </div>
-        </section>
-
-        {/* Clinic Information */}
-        <section className={sectionClass}>
-          <SectionHeading
-            icon={Building2}
-            title="Clinic Information"
-            description="Where patients can find you for consultation."
-            number="03"
-          />
-
-          <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
-            <FormField>
-              <FieldLabel htmlFor="doctor-clinic" icon={Building2} required>
-                Clinic / Hospital Name
-              </FieldLabel>
-              <Input
-                id="doctor-clinic"
-                value={clinicName}
-                onChange={(event) => setClinicName(event.target.value)}
-                placeholder="Enter clinic name"
-                required
-                maxLength={150}
-                className={inputClass}
-              />
-            </FormField>
-
-            <FormField>
-              <FieldLabel htmlFor="doctor-address" icon={MapPin} required>
-                Clinic Address
-              </FieldLabel>
-              <Input
-                id="doctor-address"
-                value={clinicAddress}
-                onChange={(event) => setClinicAddress(event.target.value)}
-                placeholder="Enter clinic address"
-                required
-                maxLength={250}
-                className={inputClass}
-              />
-            </FormField>
-          </div>
-        </section>
-
-        {/* Professional Bio */}
-        <section className={sectionClass}>
-          <SectionHeading
-            icon={FileText}
-            title="Professional Biography"
-            description="Introduce your professional background and medical practice."
-            number="04"
-          />
-
-          <div>
-            <div className="mb-2.5 flex items-center justify-between gap-3">
-              <label
-                htmlFor="doctor-bio"
-                className="text-[13px] font-semibold text-ink"
-              >
-                About You
-              </label>
-
-              <span className="text-xs font-medium text-ink-muted tabular-nums">
-                {bio.length}/500
-              </span>
-            </div>
-
-            <Textarea
-              id="doctor-bio"
-              value={bio}
-              onChange={(event) => setBio(event.target.value)}
-              placeholder="Write a short professional introduction about your medical experience, expertise and approach to patient care..."
-              rows={6}
-              maxLength={500}
-              className="min-h-36 w-full resize-y rounded-xl border-line bg-surface/60 px-4 py-3 text-sm leading-6 text-ink shadow-none transition-all placeholder:text-ink-muted/70 hover:border-brand/40 focus-visible:border-brand focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-brand/20"
+      <form onSubmit={handleSubmit}>
+        <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
+          {/* Left column */}
+          <aside className="space-y-5 lg:sticky lg:top-6">
+            <ProfileCard
+              name={name}
+              image={profileImage}
+              initials={initials}
+              email={doctor.user?.email || ""}
+              specialization={specialization}
+              statusLabel={statusLabel}
+              statusClass={statusClass}
+              isUploading={isUploading}
+              isSaving={isSaving}
+              onUpload={() => fileInputRef.current?.click()}
             />
-          </div>
-        </section>
 
-        {/* Save Actions */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-gradient-to-r from-brand-soft to-white p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <div className="flex items-start gap-3.5">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand shadow-sm ring-1 ring-brand/10">
-              <ShieldCheck className="size-5" />
+            <CompletionCard
+              name={name}
+              image={profileImage}
+              phone={phone}
+              degree={degree}
+              specialization={specialization}
+              bmdcNumber={bmdcNumber}
+              clinicName={clinicName}
+              clinicAddress={clinicAddress}
+              bio={bio}
+            />
+
+            <div className="rounded-2xl border border-brand/15 bg-brand-soft/60 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand">
+                  <ShieldCheck className="size-[18px]" />
+                </div>
+
+                <div>
+                  <p className="text-xs font-bold text-ink">
+                    Account protection
+                  </p>
+                  <p className="mt-1 text-[11px] leading-5 text-ink-muted">
+                    Your verification status and account permissions are
+                    managed by CareSync administrators.
+                  </p>
+                </div>
+              </div>
             </div>
+          </aside>
 
-            <div>
-              <p className="text-sm font-semibold text-ink">
-                Your profile is protected
-              </p>
-              <p className="mt-1 max-w-md text-xs leading-5 text-ink-soft">
-                Verification status and account permissions can only be
-                managed by CareSync administrators.
-              </p>
+          {/* Right column */}
+          <div className="min-w-0 space-y-5">
+            {/* Personal information */}
+            <section className="rounded-2xl border border-line bg-white p-5 sm:p-7">
+              <SectionHeader
+                number="01"
+                icon={UserRound}
+                title="Personal Information"
+                description="Your basic account details and contact information."
+              />
+
+              <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
+                <Field
+                  id="doctor-name"
+                  label="Full Name"
+                  icon={UserRound}
+                  required
+                >
+                  <Input
+                    id="doctor-name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    placeholder="Enter your full name"
+                    required
+                    maxLength={100}
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field
+                  id="doctor-email"
+                  label="Email Address"
+                  icon={Mail}
+                  hint="Your registered email address cannot be changed here."
+                >
+                  <Input
+                    id="doctor-email"
+                    type="email"
+                    value={doctor.user?.email || ""}
+                    disabled
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field
+                  id="doctor-phone"
+                  label="Phone Number"
+                  icon={Phone}
+                >
+                  <Input
+                    id="doctor-phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    placeholder="Enter your phone number"
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+            </section>
+
+            {/* Professional information */}
+            <section className="rounded-2xl border border-line bg-white p-5 sm:p-7">
+              <SectionHeader
+                number="02"
+                icon={BriefcaseMedical}
+                title="Professional Information"
+                description="Your qualifications, medical expertise and consultation details."
+              />
+
+              <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
+                <Field
+                  id="doctor-degree"
+                  label="Medical Degree"
+                  icon={GraduationCap}
+                  required
+                >
+                  <Input
+                    id="doctor-degree"
+                    value={degree}
+                    onChange={(event) => setDegree(event.target.value)}
+                    placeholder="e.g. MBBS, FCPS"
+                    required
+                    maxLength={150}
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field
+                  id="doctor-specialization"
+                  label="Specialization"
+                  icon={Stethoscope}
+                  required
+                >
+                  <Input
+                    id="doctor-specialization"
+                    value={specialization}
+                    onChange={(event) => setSpecialization(event.target.value)}
+                    placeholder="e.g. Cardiology"
+                    required
+                    maxLength={150}
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field
+                  id="doctor-bmdc"
+                  label="BMDC Registration Number"
+                  icon={Award}
+                  required
+                >
+                  <Input
+                    id="doctor-bmdc"
+                    value={bmdcNumber}
+                    onChange={(event) => setBmdcNumber(event.target.value)}
+                    placeholder="Enter your BMDC number"
+                    required
+                    maxLength={100}
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field
+                  id="doctor-experience"
+                  label="Years of Experience"
+                  icon={Clock3}
+                  required
+                >
+                  <Input
+                    id="doctor-experience"
+                    type="number"
+                    min="0"
+                    value={experience}
+                    onChange={(event) => setExperience(event.target.value)}
+                    placeholder="e.g. 5"
+                    required
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field
+                  id="doctor-fee"
+                  label="Consultation Fee"
+                  icon={Wallet}
+                  required
+                  hint="Enter your consultation fee in Bangladeshi Taka."
+                >
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-brand">
+                      ৳
+                    </span>
+
+                    <Input
+                      id="doctor-fee"
+                      type="number"
+                      min="0"
+                      value={consultationFee}
+                      onChange={(event) =>
+                        setConsultationFee(event.target.value)
+                      }
+                      placeholder="Enter consultation fee"
+                      required
+                      className={`${inputClass} pl-9`}
+                    />
+                  </div>
+                </Field>
+              </div>
+            </section>
+
+            {/* Clinic information */}
+            <section className="rounded-2xl border border-line bg-white p-5 sm:p-7">
+              <SectionHeader
+                number="03"
+                icon={Building2}
+                title="Clinic Information"
+                description="Your workplace and consultation location."
+              />
+
+              <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
+                <Field
+                  id="doctor-clinic"
+                  label="Clinic / Hospital Name"
+                  icon={Building2}
+                  required
+                >
+                  <Input
+                    id="doctor-clinic"
+                    value={clinicName}
+                    onChange={(event) => setClinicName(event.target.value)}
+                    placeholder="Enter clinic or hospital name"
+                    required
+                    maxLength={150}
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field
+                  id="doctor-address"
+                  label="Clinic Address"
+                  icon={MapPin}
+                  required
+                >
+                  <Input
+                    id="doctor-address"
+                    value={clinicAddress}
+                    onChange={(event) => setClinicAddress(event.target.value)}
+                    placeholder="Enter clinic address"
+                    required
+                    maxLength={250}
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+            </section>
+
+            {/* Biography */}
+            <section className="rounded-2xl border border-line bg-white p-5 sm:p-7">
+              <SectionHeader
+                number="04"
+                icon={FileText}
+                title="Professional Biography"
+                description="Help patients understand your background and approach to care."
+              />
+
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <label
+                    htmlFor="doctor-bio"
+                    className="text-[13px] font-semibold text-ink"
+                  >
+                    About You
+                  </label>
+
+                  <span className="text-xs tabular-nums text-ink-muted">
+                    {bio.length}/500
+                  </span>
+                </div>
+
+                <Textarea
+                  id="doctor-bio"
+                  value={bio}
+                  onChange={(event) => setBio(event.target.value)}
+                  placeholder="Write a short introduction about your medical experience, expertise and approach to patient care..."
+                  rows={6}
+                  maxLength={500}
+                  className={textareaClass}
+                />
+
+                <p className="mt-2 text-[11px] leading-5 text-ink-muted">
+                  Keep your biography clear, professional and easy for
+                  patients to understand.
+                </p>
+              </div>
+            </section>
+
+            {/* Save section */}
+            <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                  <Save className="size-[18px]" />
+                </div>
+
+                <div>
+                  <p className="text-sm font-bold text-ink">
+                    Ready to update your profile?
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-ink-muted">
+                    Review your information before saving your changes.
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSaving || isUploading}
+                className="h-12 w-full shrink-0 rounded-xl px-6 text-sm font-semibold sm:w-auto"
+              >
+                {isSaving ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin" />
+                    Saving Changes...
+                  </>
+                ) : (
+                  <>
+                    <Save className="size-4" />
+                    Save Changes
+                    <ArrowRight className="size-4" />
+                  </>
+                )}
+              </Button>
             </div>
           </div>
-
-          <Button
-            type="submit"
-            disabled={isSaving || isUploading}
-            className="h-12 shrink-0 rounded-xl px-7 font-semibold"
-          >
-            {isSaving ? (
-              <>
-                <LoaderCircle className="size-4 animate-spin" />
-                Saving Changes...
-              </>
-            ) : (
-              <>
-                <Save className="size-4" />
-                Save Changes
-                <ArrowUpRight className="size-4" />
-              </>
-            )}
-          </Button>
         </div>
       </form>
     </div>

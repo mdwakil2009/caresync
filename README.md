@@ -1,144 +1,373 @@
-# CareSync — Frontend
 
-CareSync is a healthcare appointment platform for patients, doctors/operators, and administrators. This repository contains the Next.js App Router frontend. The Express/MongoDB API lives in the sibling `caresync-server` repository.
+# CareSync — Next-Gen Telehealth & Specialist Care Booking Platform
 
-## Tech Stack
+<p align="center">
+  <strong>Connected Healthcare. Simplified Access.</strong>
+  <br />
+  Discover verified specialists, book consultations, and manage your healthcare journey in one place.
+</p>
 
-- **Framework:** Next.js 16.5.3 (App Router, Turbopack)
-- **UI:** React 19, TypeScript (strict), Tailwind CSS v4 (CSS-first tokens in `src/app/globals.css`)
-- **Animation:** Framer Motion
-- **Notifications:** Sonner via the shared helpers in `src/lib/toast.ts`
-- **Auth:** BetterAuth (email/password + Google OAuth) with JWT bearer tokens for backend API calls
-- **Payments:** Stripe Checkout (redirect flow)
-- **AI Assistant:** CareSync AI service through the backend (`POST /api/ai/chat`); no Gemini/API key is exposed to the browser
+<p align="center">
+  <a href="https://caresync-seven-neon.vercel.app">
+    <strong>🌐 Live Website</strong>
+  </a>
+</p>
 
-## Features
+---
 
-### Public site
+## 📌 Project Overview
 
-- Landing page with hero, trust metrics, how-it-works, featured doctors, departments, and contact sections
-- Doctor directory with search, department, location, fee, and sort filters
-- Doctor profile pages with available slots and booking entry point
-- Departments and About pages
-- Contact form that stores support tickets in MongoDB
-- Bangla/English-capable CareSync AI Assistant page (`/ai-assistant`, login required); the global chatbot widget is also available in the main layout
+CareSync is a full-stack, role-based healthcare platform designed to make specialist healthcare more accessible and convenient.
 
-### Patient
+Patients can explore verified medical specialists, search by department, location, and consultation fee, check available appointment slots, and book online or in-person consultations.
 
-- Dashboard with appointment overview
-- Book a slot, complete Stripe Checkout, and view booking/receipt status
-- Appointment history, payment history, and cancel flow
-- Profile management with avatar upload (ImgBB)
+The platform also provides an AI-powered Health Assistant for general health guidance and department recommendations.
 
-### Doctor / Operator
+Doctors (Operators) can manage their professional profiles and consultation schedules, while administrators can manage doctors, users, appointments, and platform analytics.
 
-- Approved doctors operate through the **Operator** role
-- Dashboard overview and analytics/earnings (confirmed + completed appointments)
-- Slot management (create/edit/delete) with overlap validation against active slots
-- Patient list from confirmed/completed appointments
-- Mark a confirmed appointment as **Completed** (`PATCH /api/appointments/:id/complete`)
-- Profile management with professional details and avatar upload
+## 🌐 Live Website
 
-### Admin
+**Live URL:** https://caresync-seven-neon.vercel.app
 
-- Dashboard summary and analytics
-- Doctor verification workflow and doctor directory
-- Department management
-- User management (role changes, suspend/reactivate)
-- Appointment and payment/transaction views
-- Contact-message inbox with unread badge/bell, filterable list, detail dialog (full message, read/unread, status), and `?ticket=` deep links
-- Profile and password management
+**Client Repository:** [Add Frontend GitHub URL]
 
-## Project Structure
+**Server Repository:** [Add Backend GitHub URL]
 
-```text
-src/
-  app/
-    (auth)/           Login and Register pages
-    (main)/           Public pages (home, about, departments, doctors, ai-assistant)
-    appointments/     Booking, success, and cancel pages
-    dashboard/        Role-based dashboards (admin, operator, patient)
-    api/auth/         BetterAuth route handler
-  components/
-    Home/             Landing page sections
-    Shared/           Navbar, Footer, SectionHeading
-    appointments/     Booking and appointment UI
-    chatbot/          Global AI chat widget
-    dashboard/        Admin/operator/patient dashboard components
-    ui/               Reusable UI primitives
-  hooks/              Dashboard and auth hooks
-  lib/
-    actions/          Server actions that call the Express API with JWT
-    ai/               Shared browser-side AI chat client
-    auth.ts           BetterAuth server configuration
-    auth-client.ts    BetterAuth client
-    toast.ts          Central Sonner toast helpers (dedupe, duration, promise)
-  config/             Dashboard navigation metadata
-  types/              Shared TypeScript types
-```
+---
 
-## Getting Started
+## ✨ Key Features
+
+### 👤 Patient / User
+
+- Browse verified medical specialists.
+- Search doctors by specialty and location.
+- Filter doctors by consultation fees.
+- Explore medical departments.
+- View detailed doctor profiles.
+- Check available appointment slots.
+- Book online and in-person consultations.
+- Complete secure appointment payments using Stripe.
+- View and manage personal appointments.
+- Update personal profile information.
+- Access the AI Health Assistant.
+- Receive general health guidance and department suggestions.
+
+### 🩺 Doctor / Operator
+
+- Register as a healthcare professional.
+- Submit professional information for verification.
+- Access a dedicated Operator Dashboard after approval.
+- Create and manage consultation schedules.
+- Set consultation dates, times, fees, and consultation modes.
+- View upcoming appointments.
+- Manage professional activities.
+- Track appointment statistics and earnings.
+
+### 🛡️ Administrator
+
+- Access a dedicated Admin Dashboard.
+- Review pending doctor applications.
+- Approve or reject doctor verification requests.
+- Manage doctors and user accounts.
+- Suspend and reactivate accounts.
+- Manage medical departments.
+- Monitor platform appointments.
+- Review payment transactions.
+- View platform-wide analytics and revenue statistics.
+
+### 🤖 AI Health Assistant
+
+- Interactive AI-powered chat interface.
+- Answer general healthcare-related questions.
+- Provide initial health guidance.
+- Suggest relevant medical departments.
+- Help users discover appropriate specialists.
+- Include medical safety disclaimers.
+
+**Medical Disclaimer:** AI-generated responses are informational only and do not replace professional medical advice, diagnosis, or treatment.
+
+---
+
+## 📄 Main Pages
+
+| Page | Description |
+|---|---|
+| Home | Platform introduction and specialist discovery |
+| Find Specialists | Browse and search medical specialists |
+| Departments | Explore medical specialties |
+| About | Learn about CareSync |
+| How It Works | Understand the booking process |
+| AI Assistant | AI-powered health guidance |
+| Contact | Contact and support information |
+| Patient Dashboard | Manage appointments and profile |
+| Operator Dashboard | Manage consultation schedules |
+| Admin Dashboard | Manage the entire platform |
+
+---
+
+## 🛠️ Technology Stack
+
+### Frontend
+
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Lucide React
+- Framer Motion
+- Better Auth
+- Sonner
+- Stripe Integration
+
+### Backend
+
+- Node.js
+- Express.js
+- MongoDB
+- Better Auth
+- Stripe API
+- JWT Authentication
+- Google Gemini AI Integration
+
+---
+
+## 🚀 Getting Started
+
+Follow these instructions to run the project locally.
 
 ### Prerequisites
 
-- Node.js 20+ (Node 24 used during development)
-- MongoDB database reachable via `MONGODB_URL` (shared with the backend)
-- Running `caresync-server` instance and a Stripe test account
+Make sure you have installed:
 
-### Setup
+- Node.js
+- npm
+- Git
+- MongoDB access
+- CareSync Backend API
 
-1. Install dependencies:
+### 1. Clone the Repository
 
-   ```bash
-   npm install
-   ```
+```bash
+git clone <YOUR_FRONTEND_REPOSITORY_URL>
+```
 
-2. Create `.env.local` (or `.env`) from `.env.example` and fill in real values.
-   Never commit real credentials.
+### 2. Navigate to the Project Directory
 
-3. Start the backend (`caresync-server`) first, then start the frontend:
+```bash
+cd caresync
+```
 
-   ```bash
-   npm run dev
-   ```
+### 3. Install Dependencies
 
-4. Open <http://localhost:3000>.
+```bash
+npm install
+```
 
-### Environment Variables
+### 4. Configure Environment Variables
 
-| Variable | Purpose |
-| --- | --- |
-| `BETTER_AUTH_SECRET` | Secret used by BetterAuth to sign sessions/tokens |
-| `BETTER_AUTH_URL` | Public base URL of the frontend (e.g. `http://localhost:3000`) |
-| `MONGODB_URL` | MongoDB connection string (shared with the backend) |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `NEXT_PUBLIC_IMGBB_API_KEY` | ImgBB API key for profile image uploads |
-| `NEXT_PUBLIC_API_URL` | Base URL of the Express backend (e.g. `http://localhost:5000`) |
+Create a `.env.local` file in the root directory.
 
-## Scripts
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+BETTER_AUTH_URL=http://localhost:3000
+```
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Next.js dev server |
-| `npm run build` | Production build + type check |
-| `npm run start` | Serve the production build |
-| `npm run lint` | Run ESLint |
-| `npx tsc --noEmit` | TypeScript check |
+**Environment Variables:**
 
-## Roles and Access
+| Variable | Description |
+|---|---|
+| NEXT_PUBLIC_API_URL | Backend API URL |
+| BETTER_AUTH_URL | Better Auth application URL |
 
-- **User (Patient):** public pages + patient dashboard, booking, payments, profile
-- **Operator (Doctor):** approved doctor accounts; slots, patients, earnings, profile
-- **Admin:** verification, users, departments, appointments, transactions, messages, profile
+Add any additional variables required by your project configuration.
 
-Access is enforced by the backend (`verifyToken` / `verifyRole`) and the dashboard layouts redirect users without the required role.
+Never expose private API keys or database credentials in frontend code.
 
-## Known Limitations
+### 5. Start Development Server
 
-- **Stripe only:** payments use Stripe Checkout. Other gateways are not implemented.
-- **Prescription page** (`/dashboard/operator/prescriptions`) is a placeholder screen; no prescription records are stored yet.
-- **Saved Specialists** (`/dashboard/patient/saved-specialists`) is a placeholder screen; no saved-specialist records are stored yet.
-- **AI Assistant** requires a live backend with `GEMINI_API_KEY` configured. Without it the API returns an error and the UI shows an error/retry state.
-- **Deployment:** production deployment has not been verified in this workspace. `npm run build` succeeds locally.
-- **Secrets:** ensure `.env`, `.env.local`, and any local QA/session artifacts are not committed.
+```bash
+npm run dev
+```
+
+Open your browser:
+
+```text
+http://localhost:3000
+```
+
+### 6. Build for Production
+
+```bash
+npm run build
+```
+
+### 7. Run Production Server
+
+```bash
+npm run start
+```
+
+---
+
+## 🔐 Authentication & Authorization
+
+CareSync uses Better Auth for authentication and role-based access control.
+
+Supported account roles:
+
+- **Admin:** Platform administration.
+- **Operator:** Doctor and specialist management.
+- **User:** Patient account and appointment management.
+
+Protected dashboards and sensitive operations require appropriate authentication and authorization.
+
+---
+
+## 💳 Payment Integration
+
+CareSync integrates Stripe for secure appointment payments.
+
+Payment workflow:
+
+1. Patient selects an available consultation slot.
+2. Patient proceeds to appointment booking.
+3. Backend creates a Stripe Checkout Session.
+4. Patient completes payment through Stripe.
+5. Backend verifies the payment.
+6. Appointment and payment records are updated.
+
+Stripe secret keys and webhook secrets are stored securely on the backend.
+
+---
+
+## 🤖 AI Integration
+
+CareSync includes an AI Health Assistant powered by Google Gemini.
+
+The AI Assistant helps users:
+
+- Understand general health concerns.
+- Receive initial health guidance.
+- Identify potentially relevant medical departments.
+- Discover available specialists.
+
+All AI requests are processed through the backend API.
+
+AI-generated guidance does not replace professional medical consultation.
+
+---
+
+## 🔒 Security
+
+- Environment variables for sensitive configuration.
+- Role-based access control.
+- Protected backend API endpoints.
+- Secure authentication.
+- Server-side payment verification.
+- Slot collision and double-booking prevention.
+- CORS configuration.
+- Secure handling of API credentials.
+
+---
+
+## 👨‍💻 Demo Credentials
+
+### Admin Account
+
+| Field | Credentials |
+|---|---|
+| Email | admin@caresync.com |
+| Password | Admin@1234 |
+
+### Doctor / Operator Account
+
+| Field | Credentials |
+|---|---|
+| Email | [Add Doctor Email] |
+| Password | [Add Doctor Password] |
+
+### Patient Account
+
+| Field | Credentials |
+|---|---|
+| Email | [Add Patient Email] |
+| Password | [Add Patient Password] |
+
+**Note:** Replace the Doctor and Patient placeholders with working demo account credentials before submitting the assignment.
+
+---
+
+## 🌍 Deployment
+
+Frontend Deployment: **Vercel**
+
+Live Website:
+
+https://caresync-seven-neon.vercel.app
+
+Deployment configuration:
+
+1. Connect the frontend GitHub repository to Vercel.
+2. Configure environment variables.
+3. Set the deployed backend API URL.
+4. Configure the backend CORS origin.
+5. Deploy the application.
+6. Test authentication, dashboards, appointments, and payment functionality.
+
+---
+
+## 🎯 Assignment Requirements
+
+CareSync is developed according to the core requirements of Assignment-10_CAT_0001.
+
+| Requirement | Implementation |
+|---|---|
+| Role-Based Authentication | Better Auth |
+| MongoDB Integration | MongoDB |
+| Doctor Search & Filtering | Backend API |
+| Pagination | Server-side pagination |
+| Appointment Booking | Appointment API |
+| Slot Collision Prevention | Backend validation |
+| JWT Middleware | Protected API routes |
+| MongoDB Aggregation | Analytics API |
+| Payment Integration | Stripe |
+| AI Health Assistant | Gemini API |
+| Responsive Design | Tailwind CSS |
+
+---
+
+## 📊 GitHub Commit Requirements
+
+The assignment requires meaningful commits in both repositories.
+
+| Repository | Minimum Commits |
+|---|---:|
+| Frontend Repository | 20 |
+| Backend Repository | 12 |
+
+Use meaningful commit messages that describe actual development changes.
+
+---
+
+## 🔮 Future Improvements
+
+- Downloadable PDF consultation invoices.
+- Saved specialist / wishlist functionality.
+- Persistent dark and light theme preferences.
+- Enhanced patient consultation history.
+
+---
+
+## ⚖️ Disclaimer
+
+CareSync is an educational healthcare platform developed for Assignment-10_CAT_0001.
+
+The platform and its AI Health Assistant are not substitutes for professional medical advice, diagnosis, or treatment.
+
+---
+
+<p align="center">
+  <strong>CareSync — Better Care, Connected.</strong>
+  <br />
+  Making specialist healthcare more accessible through technology.
+</p>

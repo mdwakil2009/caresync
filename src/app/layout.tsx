@@ -1,4 +1,5 @@
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
@@ -48,7 +49,9 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col font-sans">
         {children}
 
-        <Chatbot />
+        <Suspense fallback={null}>
+          <Chatbot />
+        </Suspense>
 
         <Toaster
           position="top-center"

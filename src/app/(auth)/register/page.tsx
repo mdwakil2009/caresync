@@ -1447,7 +1447,7 @@
 
           <div>
             <label htmlFor="consultationFee" className={labelClass}>
-              Fee (à§³)
+              Fee (৳)
             </label>
             <PremiumInput
               id="consultationFee"
@@ -1799,6 +1799,7 @@
           password: formData.password,
           phone: formData.phone.trim(),
           ...(formData.image.trim() ? { image: formData.image.trim() } : {}),
+          callbackURL: "/",
         });
 
         if (error) {
@@ -1858,7 +1859,8 @@
             description: "Your application is waiting for admin approval.",
           });
 
-          router.push("/dashboard");
+          router.replace("/");
+          router.refresh();
           return;
         }
 
@@ -1867,7 +1869,8 @@
           description: "Welcome to CareSync.",
         });
 
-        router.push("/dashboard");
+        router.replace("/");
+        router.refresh();
       } catch (error) {
         const message =
           error instanceof Error

@@ -111,7 +111,7 @@ const formatCurrency = (amount?: number) => {
     return "Not listed";
   }
 
-  return `à§³${amount.toLocaleString("en-BD")}`;
+  return `৳${amount.toLocaleString("en-BD")}`;
 };
 
 const getInitials = (name?: string | null) =>

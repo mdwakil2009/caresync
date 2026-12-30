@@ -119,7 +119,7 @@ function getPageItems(current: number, total: number) {
 function formatFee(fee?: number) {
   if (fee == null) return "Not listed";
 
-  return `à§³${fee.toLocaleString("en-BD")}`;
+  return `৳${fee.toLocaleString("en-BD")}`;
 }
 
 const initialOf = (name?: string) =>
@@ -411,14 +411,24 @@ export default async function DoctorsPage({
               </p>
             </div>
 
-            {result.success && (
-              <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-teal-100 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <Users className="size-4 text-teal-700" />
-                <span className="text-xs font-bold text-ink dark:text-white">
-                  Showing {doctors.length} of {totalCount}
-                </span>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {result.success && (
+                <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-teal-100 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                  <Users className="size-4 text-teal-700" />
+                  <span className="text-xs font-bold text-ink dark:text-white">
+                    Showing {doctors.length} of {totalCount}
+                  </span>
+                </div>
+              )}
+
+              <Link
+                href="/ai-assistant"
+                className="inline-flex w-fit items-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3 text-xs font-bold text-teal-800 shadow-sm transition-colors hover:border-teal-500 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:border-teal-900 dark:bg-teal-950/60 dark:text-teal-200 dark:hover:bg-teal-950"
+              >
+                <Sparkles className="size-4" />
+                Ask AI Assistant
+              </Link>
+            </div>
           </div>
 
           {/* Error state */}
@@ -481,13 +491,13 @@ export default async function DoctorsPage({
 
             /* Doctor cards */
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {doctors.map((doctor, index) => (
                 <Reveal
                   key={doctor.id}
                   lift
                   delay={(index % 3) * 0.08}
-                  className="h-full"
+                  className="h-full min-w-0"
                 >
                   <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
 
@@ -535,7 +545,7 @@ export default async function DoctorsPage({
 
                     {/* Doctor details */}
 
-                    <div className="flex flex-1 flex-col px-2.5 pt-4 pb-2">
+                    <div className="flex min-w-0 flex-1 flex-col px-2.5 pt-4 pb-2">
 
                       {/* Specialty */}
 

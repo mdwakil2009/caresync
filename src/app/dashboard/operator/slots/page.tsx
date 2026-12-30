@@ -283,7 +283,7 @@ export default async function OperatorSlotsPage() {
                       </p>
 
                       <p className="text-xs font-bold text-ink tabular-nums">
-                        à§³{slot.fee}
+                        ৳{slot.fee}
                       </p>
                     </div>
                   </div>

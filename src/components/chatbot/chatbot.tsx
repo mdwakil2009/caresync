@@ -160,8 +160,20 @@ function useKeyboardOffset(active: boolean): CSSProperties | undefined {
 
 export default function Chatbot() {
   const pathname = usePathname();
-  const hiddenOnPage =
-    pathname === "/ai-assistant" || pathname.startsWith("/ai-assistant/");
+
+  // Hide floating chatbot on /doctors (including trailing slash & nested routes)
+  // and on the dedicated /ai-assistant page.
+  const normalizedPath = (pathname ?? "").toLowerCase();
+
+  const isDoctorsPage =
+    normalizedPath === "/doctors" ||
+    normalizedPath.startsWith("/doctors/");
+
+  const isAIAssistantPage =
+    normalizedPath === "/ai-assistant" ||
+    normalizedPath.startsWith("/ai-assistant/");
+
+  const hiddenOnPage = isDoctorsPage || isAIAssistantPage;
 
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(loadStoredMessages);
@@ -172,6 +184,16 @@ export default function Chatbot() {
   const [showTeaser, setShowTeaser] = useState(false);
   const [showJump, setShowJump] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [wasHidden, setWasHidden] = useState(hiddenOnPage);
+
+  // Close the window and clear the teaser when navigating onto a hidden route.
+  if (wasHidden !== hiddenOnPage) {
+    setWasHidden(hiddenOnPage);
+    if (hiddenOnPage) {
+      setIsOpen(false);
+      setShowTeaser(false);
+    }
+  }
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -198,6 +220,7 @@ export default function Chatbot() {
 
   // Show the rotating teaser a moment after the page loads.
   useEffect(() => {
+    if (hiddenOnPage) return;
     try {
       if (window.sessionStorage.getItem(TEASER_KEY)) return;
     } catch {
@@ -205,7 +228,7 @@ export default function Chatbot() {
     }
     const timer = window.setTimeout(() => setShowTeaser(true), 1800);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [hiddenOnPage]);
 
   const dismissTeaser = () => {
     setShowTeaser(false);
@@ -243,6 +266,10 @@ export default function Chatbot() {
   }, [isOpen, messages, isLoading, error, scrollToLatest]);
 
   useEffect(() => {
+    if (hiddenOnPage) {
+      wasOpenRef.current = false;
+      return;
+    }
     if (!isOpen) {
       // Return keyboard focus to the launcher after closing.
       if (wasOpenRef.current) launcherRef.current?.focus({ preventScroll: true });
@@ -265,7 +292,7 @@ export default function Chatbot() {
       window.clearTimeout(timer);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, hiddenOnPage]);
 
   // Resize the composer to fit its text (also restores a draft on reopen).
   const fitTextarea = useCallback(() => {

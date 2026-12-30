@@ -576,7 +576,7 @@ export function SlotsCalendar({
                       Consultation Fee
                     </span>
                     <span className="text-sm font-bold text-ink tabular-nums">
-                      à§³{slot.fee}
+                      ৳{slot.fee}
                     </span>
                   </div>
 

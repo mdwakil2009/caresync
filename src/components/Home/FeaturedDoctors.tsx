@@ -202,7 +202,7 @@ function DoctorCard({ doctor }: { doctor: FeaturedDoctor }) {
                 </span>
 
                 <span className="mt-0.5 block text-xl font-extrabold leading-tight text-ink">
-                  à§³{doctor.consultationFee.toLocaleString("en-US")}
+                  ৳{doctor.consultationFee.toLocaleString("en-US")}
                 </span>
               </p>
 

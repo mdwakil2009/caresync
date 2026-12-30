@@ -218,8 +218,8 @@ export function DoctorFilters({
     { key: "search" as const, label: values.search },
     { key: "specialization" as const, label: values.specialization },
     { key: "location" as const, label: values.location },
-    { key: "minFee" as const, label: values.minFee && `Min à§³${values.minFee}` },
-    { key: "maxFee" as const, label: values.maxFee && `Max à§³${values.maxFee}` },
+    { key: "minFee" as const, label: values.minFee && `Min ৳${values.minFee}` },
+    { key: "maxFee" as const, label: values.maxFee && `Max ৳${values.maxFee}` },
   ].filter((entry) => entry.label);
 
   return (
@@ -356,7 +356,7 @@ export function DoctorFilters({
                     type="number"
                     min="0"
                     aria-label={key === "minFee" ? "Minimum fee" : "Maximum fee"}
-                    placeholder={key === "minFee" ? "Min fee à§³" : "Max fee à§³"}
+                    placeholder={key === "minFee" ? "Min fee ৳" : "Max fee ৳"}
                     value={draft[key]}
                     onChange={(event) => update(key, event.target.value)}
                     className={fieldClass}
